@@ -29,9 +29,8 @@ from app.services.artifact_tags import preload_tag_cache, sync_auto_tags  # noqa
 from app.services.catalog_seed import _curator_account, _ensure_presidents  # noqa: E402
 from app.services.facet_hints import apply_facet_hints_if_empty  # noqa: E402
 from app.services.id_codes import (  # noqa: E402
+    accession_codes_from_label,
     is_gallery_owner_label,
-    looks_like_id_code,
-    normalize_id_code,
     owner_for_id_code,
 )
 from app.services.photo_uploads import PHOTOS_ROOT, ensure_photo_dir  # noqa: E402
@@ -150,27 +149,28 @@ def _read_xlsb_com(path: Path, *, export_photos: bool = False) -> list[dict]:
                     shape_by_row = {}
             for r in range(1, min(n_rows, 400) + 1):
                 acc = str(ws.Cells(r, 1).Text or "").strip()
-                if not looks_like_id_code(acc):
+                codes = accession_codes_from_label(acc)
+                if not codes:
                     continue
                 desc = str(ws.Cells(r, 2).Text or "").strip()
                 remarks = str(ws.Cells(r, 4).Text or "").strip()
                 image_url = PLACEHOLDER_IMAGE
-                code = normalize_id_code(acc)
                 if export_photos:
                     shape = shape_by_row.get(r) or shape_by_row.get(r - 1) or shape_by_row.get(r + 1)
                     if shape is not None:
-                        dest = PHOTOS_ROOT / f"import_{code}.png"
+                        dest = PHOTOS_ROOT / f"import_{codes[0]}.png"
                         if _export_shape_png(shape, dest):
                             image_url = f"/curator-media/artifacts/{dest.name}"
-                rows.append(
-                    {
-                        "id_code": code,
-                        "description": desc,
-                        "remarks": remarks,
-                        "owner_name": _resolve_owner(id_code=code, sheet_owner=owner),
-                        "image_url": image_url,
-                    }
-                )
+                for code in codes:
+                    rows.append(
+                        {
+                            "id_code": code,
+                            "description": desc,
+                            "remarks": remarks,
+                            "owner_name": _resolve_owner(id_code=code, sheet_owner=owner),
+                            "image_url": image_url,
+                        }
+                    )
         wb.Close(False)
     finally:
         excel.Quit()
@@ -186,18 +186,19 @@ def _read_xlsx(path: Path) -> list[dict]:
         owner = _owner_for_sheet(ws.title)
         for row in ws.iter_rows(min_row=1, max_col=4, values_only=True):
             acc = str(row[0] or "").strip()
-            if not looks_like_id_code(acc):
+            codes = accession_codes_from_label(acc)
+            if not codes:
                 continue
-            code = normalize_id_code(acc)
-            rows.append(
-                {
-                    "id_code": code,
-                    "description": str(row[1] or "").strip(),
-                    "remarks": str(row[3] or "").strip() if len(row) > 3 else "",
-                    "owner_name": _resolve_owner(id_code=code, sheet_owner=owner),
-                    "image_url": PLACEHOLDER_IMAGE,
-                }
-            )
+            for code in codes:
+                rows.append(
+                    {
+                        "id_code": code,
+                        "description": str(row[1] or "").strip(),
+                        "remarks": str(row[3] or "").strip() if len(row) > 3 else "",
+                        "owner_name": _resolve_owner(id_code=code, sheet_owner=owner),
+                        "image_url": PLACEHOLDER_IMAGE,
+                    }
+                )
     return rows
 
 
@@ -207,21 +208,22 @@ def _read_csv(path: Path) -> list[dict]:
         reader = csv.DictReader(fh)
         for row in reader:
             acc = row.get("id_code") or row.get("accession") or row.get("ACCESSION NO.") or ""
-            if not looks_like_id_code(acc):
+            codes = accession_codes_from_label(acc)
+            if not codes:
                 continue
-            code = normalize_id_code(acc)
-            rows.append(
-                {
-                    "id_code": code,
-                    "description": (row.get("description") or row.get("DESCRIPTION") or "").strip(),
-                    "remarks": (row.get("remarks") or row.get("REMARKS") or "").strip(),
-                    "owner_name": _resolve_owner(
-                        id_code=code,
-                        csv_owner=(row.get("owner_name") or "").strip(),
-                    ),
-                    "image_url": PLACEHOLDER_IMAGE,
-                }
-            )
+            for code in codes:
+                rows.append(
+                    {
+                        "id_code": code,
+                        "description": (row.get("description") or row.get("DESCRIPTION") or "").strip(),
+                        "remarks": (row.get("remarks") or row.get("REMARKS") or "").strip(),
+                        "owner_name": _resolve_owner(
+                            id_code=code,
+                            csv_owner=(row.get("owner_name") or "").strip(),
+                        ),
+                        "image_url": PLACEHOLDER_IMAGE,
+                    }
+                )
     return rows
 
 

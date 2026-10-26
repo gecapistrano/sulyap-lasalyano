@@ -17,16 +17,50 @@ function isLocalHall() {
   return host === '127.0.0.1' || host === 'localhost'
 }
 
+export function accessionCodesFromLabel(value) {
+  const raw = String(value || '').trim().toUpperCase().replace(/\s+/g, '')
+  if (!raw) return []
+  const found = []
+  const seen = new Set()
+  const looks = (code) => /^[A-Z]{1,4}\d{1,4}$/.test(code)
+  const add = (code) => {
+    const item = String(code || '').trim().toUpperCase().replace(/\s+/g, '')
+    if (!item || seen.has(item) || !looks(item)) return
+    seen.add(item)
+    found.push(item)
+  }
+  add(raw)
+  let lastPrefix = ''
+  for (const part of raw.split(/[-_/]+/)) {
+    if (looks(part)) {
+      lastPrefix = (part.match(/^[A-Z]+/) || [''])[0]
+      add(part)
+    } else if (lastPrefix && /^\d{1,4}$/.test(part)) {
+      add(lastPrefix + part)
+    }
+  }
+  return found
+}
+
+function firstVendoredCode(idCode) {
+  const raw = String(idCode || '').trim().toUpperCase()
+  const codes = raw ? [raw, ...accessionCodesFromLabel(raw)] : accessionCodesFromLabel(idCode)
+  for (const code of codes) {
+    if (VENDORED_GLBS.has(code)) return code
+  }
+  return ''
+}
+
 export function hasVendoredCatalogModel(idCode) {
-  const code = String(idCode || '').trim().toUpperCase()
-  return VENDORED_GLBS.has(code)
+  return Boolean(firstVendoredCode(idCode))
 }
 
 export function catalogModelSrc(modelUrl, idCode) {
   const value = typeof modelUrl === 'string' ? modelUrl.trim() : ''
-  const code = String(idCode || '').trim().toUpperCase()
+  const vendored = firstVendoredCode(idCode)
+  if (vendored) return `/models/catalog/${encodeURIComponent(vendored)}.glb?v=hq1`
+  const code = accessionCodesFromLabel(idCode)[0] || String(idCode || '').trim().toUpperCase()
   if (value.startsWith('/') && !/^https?:\/\//i.test(value)) return value
-  if (VENDORED_GLBS.has(code)) return `/models/catalog/${encodeURIComponent(code)}.glb?v=hq1`
   if (code && isLocalHall()) return `/media/models/${encodeURIComponent(code)}.glb`
   if (!value) return ''
   const cfg = configOf()

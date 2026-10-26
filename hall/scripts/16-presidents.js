@@ -1,6 +1,6 @@
 /* President profile — catalog-backed by ?id= / /presidents/:slug / #hash */
 import { createModelStage } from './scan/model-stage.js?v=18';
-import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=5';
+import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=6';
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2';
 
 (function () {

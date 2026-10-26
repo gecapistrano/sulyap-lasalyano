@@ -522,6 +522,7 @@ function initScanPage() {
 
   const video = qs('#scanVideo', root)
   const overlay = qs('#scanOverlay', root)
+  const zoomWrap = qs('.scan-video-zoom', root)
   const viewport = qs('#scanViewport', root)
   const zoomLayer = qs('#scanZoomLayer', root)
   const zoomBtn = qs('#scanZoomBtn', root)
@@ -614,9 +615,29 @@ function initScanPage() {
 
   const zoom = createScanZoom()
   const previewZoomRef = { current: 1 }
-  const ZOOM_EASE_MS = 320
+  const ZOOM_DIRECT_IDLE_MS = 120
   let zoomGesture = false
-  let zoomEaseT = 0
+  let zoomDirectT = 0
+
+  function beginZoomDirect() {
+    root.classList.add('is-zoom-direct')
+    window.clearTimeout(zoomDirectT)
+    zoomDirectT = 0
+  }
+
+  function endZoomDirectNow() {
+    window.clearTimeout(zoomDirectT)
+    zoomDirectT = 0
+    root.classList.remove('is-zoom-direct')
+  }
+
+  function endZoomDirectSoon() {
+    window.clearTimeout(zoomDirectT)
+    zoomDirectT = window.setTimeout(() => {
+      root.classList.remove('is-zoom-direct')
+      zoomDirectT = 0
+    }, ZOOM_DIRECT_IDLE_MS)
+  }
 
   function paintZoomChrome() {
     if (!zoomBtn) return
@@ -638,25 +659,18 @@ function initScanPage() {
     previewZoomRef.current = level
     state.previewZoom = level
     root.style.setProperty('--scan-camera-zoom', level.toFixed(3))
+    const scale = 'scale(' + level + ')'
+    if (zoomWrap) zoomWrap.style.transform = scale
+    if (overlay) overlay.style.transform = scale
     paintZoomChrome()
   }
 
   function setPreviewZoomLevel(nextZoom, opts) {
     const prev = previewZoomRef.current
     const ease = Boolean(opts && opts.ease) && !zoomGesture && !reduceMotion()
-    if (ease) {
-      root.classList.add('is-zoom-ease')
-      window.clearTimeout(zoomEaseT)
-      zoomEaseT = window.setTimeout(() => {
-        root.classList.remove('is-zoom-ease')
-        zoomEaseT = 0
-      }, ZOOM_EASE_MS)
-    } else {
-      root.classList.remove('is-zoom-ease')
-      if (zoomEaseT) {
-        window.clearTimeout(zoomEaseT)
-        zoomEaseT = 0
-      }
+    if (ease && root.classList.contains('is-zoom-direct')) {
+      endZoomDirectNow()
+      void root.offsetWidth
     }
     zoom.apply(nextZoom)
     applyZoomCss()
@@ -1641,7 +1655,7 @@ function initScanPage() {
     zoomLayer.addEventListener('touchstart', (event) => {
       if (state.cameraState !== 'granted' || state.mode !== 'SCANNING' || event.touches.length < 2) return
       zoomGesture = true
-      root.classList.remove('is-zoom-ease')
+      beginZoomDirect()
       state.pinch = { startSpan: pinchSpan(event.touches), startZoom: zoom.shown }
       event.preventDefault()
     }, { passive: false })
@@ -1657,16 +1671,20 @@ function initScanPage() {
       if (event.touches.length < 2) {
         state.pinch = null
         zoomGesture = false
+        endZoomDirectNow()
       }
     })
     zoomLayer.addEventListener('touchcancel', () => {
       state.pinch = null
       zoomGesture = false
+      endZoomDirectNow()
     })
     zoomLayer.addEventListener('wheel', (event) => {
       if (state.cameraState !== 'granted' || state.mode !== 'SCANNING') return
       event.preventDefault()
+      beginZoomDirect()
       setPreviewZoomLevel(zoom.shown * (1 - event.deltaY * 0.001))
+      endZoomDirectSoon()
     }, { passive: false })
   }
 

@@ -1,7 +1,6 @@
 const ZOOM_STEPS = [1, 2, 3]
 const ZOOM_MIN = 1
 const ZOOM_MAX = 3
-export const ZOOM_MS = 320
 
 export function clampScanZoom(z) {
   const n = Number(z)
@@ -24,49 +23,18 @@ export function zoomLabel(z) {
   return `×${t.toFixed(1)}`
 }
 
-function easeOutCubic(t) {
-  return 1 - (1 - t) ** 3
-}
-
 export function createScanZoom() {
   let shown = 1
-  let target = 1
-  let from = 1
-  let animStart = 0
-  let buttonJump = false
 
-  function apply(nextZoom, opts) {
-    const next = clampScanZoom(nextZoom)
-    const fromButton = Boolean(opts && opts.fromButton)
-    const immediate = Boolean(opts && opts.immediate) || !fromButton
-    target = next
-    buttonJump = fromButton && !immediate
-    if (immediate) {
-      shown = next
-      from = next
-      buttonJump = false
-      animStart = 0
-      return
-    }
-    from = shown
-    animStart = 0
-  }
-
-  function tick(now) {
-    if (animStart === 0 && shown === target) return
-    const t = Math.min(1, Number(now) / ZOOM_MS)
-    shown = from + (target - from) * easeOutCubic(t)
-    if (t >= 1) {
-      shown = target
-      buttonJump = false
-    }
+  function apply(nextZoom) {
+    shown = clampScanZoom(nextZoom)
   }
 
   return {
     apply,
-    tick,
+    tick() {},
     get shown() { return shown },
-    get target() { return target },
-    get label() { return zoomLabel(buttonJump ? target : shown) },
+    get target() { return shown },
+    get label() { return zoomLabel(shown) },
   }
 }

@@ -31,19 +31,27 @@
   isolation:isolate;
 }
 
-/* Primary layer: full-viewport camera */
+/* Clip the feed, then scale a wrapper — never transform the <video> layer. */
+.scan-video-clip{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+.scan-video-zoom{
+  position:absolute;
+  inset:0;
+  transform:scale(var(--scan-camera-zoom, 1));
+  transform-origin:center center;
+}
 .scan-video{
   position:absolute;
   inset:0;
   width:100%;
   height:100%;
   object-fit:cover;
-  z-index:0;
   pointer-events:none;
-  transform:scale(var(--scan-camera-zoom, 1)) translateZ(0);
-  transform-origin:center center;
-  will-change:transform;
-  backface-visibility:hidden;
   transition:opacity .3s ease, visibility .3s ease;
 }
 
@@ -175,6 +183,7 @@
   50%{ opacity:.95; }
 }
 
+.scan-page.is-booting .scan-video-clip,
 .scan-page.is-booting .scan-video,
 .scan-page.is-booting .scan-viewport,
 .scan-page.is-booting .scan-status,
@@ -498,9 +507,8 @@
   inset:0;
   z-index:8;
   pointer-events:none;
-  transform:scale(var(--scan-camera-zoom, 1)) translateZ(0);
+  transform:scale(var(--scan-camera-zoom, 1));
   transform-origin:center center;
-  backface-visibility:hidden;
 }
 
 .scan-outline{
@@ -873,6 +881,7 @@
 }
 
 /* Result view: keep the KG atmosphere behind the 3D stage; hide only the camera UI */
+.scan-shell.is-result .scan-video-clip,
 .scan-shell.is-result .scan-video,
 .scan-shell.is-result .scan-viewport,
 .scan-shell.is-result .scan-status{
@@ -880,6 +889,7 @@
   visibility:hidden;
   pointer-events:none;
 }
+.scan-shell.is-leaving-result .scan-video-clip,
 .scan-shell.is-leaving-result .scan-video,
 .scan-shell.is-leaving-result .scan-viewport,
 .scan-shell.is-leaving-result .scan-status{
@@ -1077,6 +1087,8 @@
   .scan-back-x,
   .scan-title-rest,
   .scan-title-code,
+  .scan-video-clip,
+  .scan-video-zoom,
   .scan-video,
   .scan-viewport,
   .scan-status,

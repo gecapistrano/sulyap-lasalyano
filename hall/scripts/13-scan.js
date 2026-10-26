@@ -517,152 +517,9 @@ function setFadingText(el, value) {
   el.style.opacity = '1'
 }
 
-const DUST_IDLE = { pause() {}, resume() {}, destroy() {} }
-
-/** Sparse digital dust stars over the camera (KG atmosphere vibe; pointer-events none). */
-function initScanDust(root) {
-  const canvas = qs('#scanDust', root)
-  if (!canvas) return DUST_IDLE
-  const ctx = canvas.getContext('2d', { alpha: true })
-  if (!ctx) return DUST_IDLE
-
-  const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)')
-  let reduced = reducedMQ.matches
-  let dpr = 1
-  let w = 0
-  let h = 0
-  let particles = []
-  let raf = 0
-  let running = false
-
-  function countForSize() {
-    const area = w * h
-    return Math.max(18, Math.min(48, Math.round(area / 22000)))
-  }
-
-  function spawnParticle() {
-    const depth = 0.3 + Math.random() * 0.7
-    return {
-      x: Math.random(),
-      y: Math.random(),
-      z: depth,
-      r: (0.35 + Math.random() * 1.2) * depth,
-      a: 0.1 + Math.random() * 0.32 * depth,
-      tw: 0.35 + Math.random() * 1.1,
-      ph: Math.random() * Math.PI * 2,
-      drift: (Math.random() - 0.5) * 0.0001,
-      rise: -0.00003 - Math.random() * 0.00006,
-    }
-  }
-
-  function resize() {
-    const rect = root.getBoundingClientRect()
-    dpr = Math.min(window.devicePixelRatio || 1, 2)
-    w = Math.max(1, Math.floor(rect.width))
-    h = Math.max(1, Math.floor(rect.height))
-    canvas.width = Math.floor(w * dpr)
-    canvas.height = Math.floor(h * dpr)
-    canvas.style.width = `${w}px`
-    canvas.style.height = `${h}px`
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    const n = reduced ? Math.min(12, countForSize()) : countForSize()
-    particles = []
-    for (let i = 0; i < n; i += 1) particles.push(spawnParticle())
-  }
-
-  function drawFrame(t) {
-    ctx.clearRect(0, 0, w, h)
-    for (let i = 0; i < particles.length; i += 1) {
-      const p = particles[i]
-      if (!reduced) {
-        p.x += p.drift
-        p.y += p.rise
-        if (p.y < -0.02) {
-          p.y = 1.02
-          p.x = Math.random()
-        }
-        if (p.x < -0.02) p.x = 1.02
-        if (p.x > 1.02) p.x = -0.02
-      }
-      const pulse = 0.55 + 0.45 * Math.sin(t * 0.001 * p.tw + p.ph)
-      const alpha = p.a * pulse
-      ctx.beginPath()
-      ctx.fillStyle = `rgba(232,244,236,${alpha})`
-      ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    /* Static distant pinpoints */
-    ctx.fillStyle = 'rgba(201,184,164,0.1)'
-    for (let i = 0; i < 10; i += 1) {
-      const sx = ((i * 97) % 100) / 100
-      const sy = ((i * 53) % 70) / 100
-      ctx.fillRect(sx * w, sy * h, 1.1, 1.1)
-    }
-  }
-
-  function loop(t) {
-    if (!running) return
-    drawFrame(t || 0)
-    raf = requestAnimationFrame(loop)
-  }
-
-  function start() {
-    if (running) return
-    running = true
-    raf = requestAnimationFrame(loop)
-  }
-
-  function stop() {
-    running = false
-    if (raf) cancelAnimationFrame(raf)
-    raf = 0
-  }
-
-  function onReducedChange() {
-    reduced = reducedMQ.matches
-    resize()
-    if (reduced) {
-      drawFrame(performance.now())
-      stop()
-    } else {
-      start()
-    }
-  }
-
-  function onVis() {
-    if (document.hidden) stop()
-    else if (!reduced) start()
-  }
-
-  resize()
-  if (reduced) drawFrame(0)
-  else start()
-
-  window.addEventListener('resize', resize, { passive: true })
-  reducedMQ.addEventListener('change', onReducedChange)
-  document.addEventListener('visibilitychange', onVis)
-
-  return {
-    pause() {
-      stop()
-    },
-    resume() {
-      if (!reduced && !document.hidden) start()
-    },
-    destroy() {
-      stop()
-      window.removeEventListener('resize', resize)
-      reducedMQ.removeEventListener('change', onReducedChange)
-      document.removeEventListener('visibilitychange', onVis)
-    },
-  }
-}
-
 function initScanPage() {
   const root = qs('#liveScan')
   if (!root) return
-  const dust = initScanDust(root)
-  if (document.body.classList.contains('is-booting')) dust.pause()
 
   const video = qs('#scanVideo', root)
   const overlay = qs('#scanOverlay', root)
@@ -915,7 +772,6 @@ function initScanPage() {
     window.setTimeout(() => {
       if (typeof window.slFinishLoadbar === 'function') window.slFinishLoadbar(bootEl)
       document.body.classList.remove('is-booting')
-      dust.resume()
       if (state.cameraState === 'granted' && state.mode === 'SCANNING') startInferenceLoop()
       if (!bootEl || bootEl.classList.contains('is-done')) return
       bootEl.classList.add('is-done')
@@ -1234,7 +1090,7 @@ function initScanPage() {
 
   function ensureModelStage() {
     if (modelStage || !modelHost) return modelStage
-    modelStage = createModelStage(modelHost)
+    modelStage = createModelStage(modelHost, { sparkles: false })
     return modelStage
   }
 
@@ -1674,14 +1530,11 @@ function initScanPage() {
       }
       state.inferenceBusy = true
       let nextDelay = INFERENCE_GAP_MS
-      let pausedDust = false
       try {
         if (!state.modelReady) {
           nextDelay = 120
           return
         }
-        dust.pause()
-        pausedDust = true
         const capturedAt = performance.now()
         const pred = await classifyRdItemsFrame(video, {
           zoom: hardwareZoomRef.current ? 1 : previewZoomRef.current,
@@ -1700,7 +1553,6 @@ function initScanPage() {
       } catch {
         /* Keep scanning if one frame fails. */
       } finally {
-        if (pausedDust) dust.resume()
         state.inferenceBusy = false
         lastInferAt = performance.now()
         paintScanMonitor()

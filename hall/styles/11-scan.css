@@ -45,6 +45,10 @@
   transform:scale(var(--scan-camera-zoom, 1));
   transform-origin:center center;
 }
+.scan-shell.is-zoom-ease .scan-video-zoom,
+.scan-shell.is-zoom-ease .scan-overlay{
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+}
 .scan-video{
   position:absolute;
   inset:0;
@@ -1087,6 +1091,7 @@
   .scan-back-x,
   .scan-title-rest,
   .scan-title-code,
+  .scan-overlay,
   .scan-video-clip,
   .scan-video-zoom,
   .scan-video,

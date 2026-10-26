@@ -614,7 +614,9 @@ function initScanPage() {
 
   const zoom = createScanZoom()
   const previewZoomRef = { current: 1 }
+  const ZOOM_EASE_MS = 320
   let zoomGesture = false
+  let zoomEaseT = 0
 
   function paintZoomChrome() {
     if (!zoomBtn) return
@@ -639,8 +641,23 @@ function initScanPage() {
     paintZoomChrome()
   }
 
-  function setPreviewZoomLevel(nextZoom) {
+  function setPreviewZoomLevel(nextZoom, opts) {
     const prev = previewZoomRef.current
+    const ease = Boolean(opts && opts.ease) && !zoomGesture && !reduceMotion()
+    if (ease) {
+      root.classList.add('is-zoom-ease')
+      window.clearTimeout(zoomEaseT)
+      zoomEaseT = window.setTimeout(() => {
+        root.classList.remove('is-zoom-ease')
+        zoomEaseT = 0
+      }, ZOOM_EASE_MS)
+    } else {
+      root.classList.remove('is-zoom-ease')
+      if (zoomEaseT) {
+        window.clearTimeout(zoomEaseT)
+        zoomEaseT = 0
+      }
+    }
     zoom.apply(nextZoom)
     applyZoomCss()
     if (Math.abs(zoom.shown - prev) < 0.45) return
@@ -1617,13 +1634,14 @@ function initScanPage() {
       event.preventDefault()
       event.stopPropagation()
       if (state.cameraState !== 'granted' || state.mode !== 'SCANNING') return
-      setPreviewZoomLevel(nextZoomStep(zoom.shown))
+      setPreviewZoomLevel(nextZoomStep(zoom.shown), { ease: true })
     })
   }
   if (zoomLayer) {
     zoomLayer.addEventListener('touchstart', (event) => {
       if (state.cameraState !== 'granted' || state.mode !== 'SCANNING' || event.touches.length < 2) return
       zoomGesture = true
+      root.classList.remove('is-zoom-ease')
       state.pinch = { startSpan: pinchSpan(event.touches), startZoom: zoom.shown }
       event.preventDefault()
     }, { passive: false })

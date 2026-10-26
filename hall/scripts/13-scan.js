@@ -4,13 +4,13 @@
  */
 import {
   analyzeModelBoxSignals,
-  clampPreviewZoom,
   classifyRdItemsFrame,
   getRdModelClasses,
   mapModelBoxToOverlayPercent,
   MODEL_INPUT_SIZE,
   preloadRdScanner,
 } from './scan/rd-classifier.js?v=4'
+import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=1'
 import { createModelStage } from './scan/model-stage.js?v=17'
 import { catalogModelSrc } from './catalog-models.js?v=4'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2'
@@ -612,44 +612,18 @@ function initScanPage() {
     { video: true, audio: false },
   ]
 
-  const ZOOM_STEPS = [1, 2, 3]
-  const ZOOM_MAX = ZOOM_STEPS[ZOOM_STEPS.length - 1]
-  const ZOOM_MS = 320
+  const zoom = createScanZoom()
   const previewZoomRef = { current: 1 }
-  let zoomShown = 1
-  let zoomTarget = 1
-  let zoomFrom = 1
-  let zoomAnimStart = 0
   let zoomRaf = 0
+  let zoomAnimStart = 0
   let zoomGesture = false
-  let zoomButtonJump = false
-
-  function clampScanZoom(z) {
-    return Math.min(ZOOM_MAX, clampPreviewZoom(z))
-  }
-
-  function nextZoomStep(z) {
-    const t = clampScanZoom(z)
-    if (t < 1.95) return 2
-    if (t < 2.95) return 3
-    return 1
-  }
-
-  function zoomLabel(z) {
-    const t = clampScanZoom(z)
-    for (const step of ZOOM_STEPS) {
-      if (Math.abs(t - step) < 0.08) return `×${step}`
-    }
-    return `×${t.toFixed(1)}`
-  }
 
   function paintZoomChrome() {
     if (!zoomBtn) return
     const live = state.cameraState === 'granted' && state.mode === 'SCANNING'
     zoomBtn.hidden = !live
-    const shown = zoomButtonJump ? zoomTarget : zoomShown
-    const next = nextZoomStep(shown)
-    const label = zoomLabel(shown)
+    const next = nextZoomStep(zoom.target)
+    const label = zoom.label
     zoomBtn.textContent = label
     zoomBtn.setAttribute(
       'aria-label',
@@ -659,55 +633,36 @@ function initScanPage() {
     )
   }
 
-  function applyZoomCss(z) {
-    const level = clampScanZoom(z)
+  function applyZoomCss() {
+    const level = zoom.shown
     previewZoomRef.current = level
     state.previewZoom = level
     root.style.setProperty('--scan-camera-zoom', level.toFixed(4))
     paintZoomChrome()
   }
 
-  function easeOutCubic(t) {
-    return 1 - (1 - t) ** 3
-  }
-
   function tickZoom(now) {
     zoomRaf = 0
-    if (zoomGesture || reduceMotion()) {
-      zoomShown = zoomTarget
-      zoomButtonJump = false
-      applyZoomCss(zoomShown)
-      return
+    zoom.tick(now - zoomAnimStart)
+    applyZoomCss()
+    if (Math.abs(zoom.shown - zoom.target) > 0.004) {
+      zoomRaf = requestAnimationFrame(tickZoom)
     }
-    const t = Math.min(1, (now - zoomAnimStart) / ZOOM_MS)
-    zoomShown = zoomFrom + (zoomTarget - zoomFrom) * easeOutCubic(t)
-    if (t >= 1) {
-      zoomShown = zoomTarget
-      zoomButtonJump = false
-    }
-    applyZoomCss(zoomShown)
-    if (t < 1) zoomRaf = requestAnimationFrame(tickZoom)
   }
 
   function setPreviewZoomLevel(nextZoom, opts) {
-    const next = clampScanZoom(nextZoom)
-    const immediate = Boolean(opts && opts.immediate) || zoomGesture || reduceMotion()
-    zoomTarget = next
-    zoomButtonJump = Boolean(opts && opts.fromButton) && !immediate
-    if (immediate) {
-      zoomShown = next
-      zoomFrom = next
-      zoomButtonJump = false
-      applyZoomCss(zoomShown)
-      if (zoomRaf) {
-        cancelAnimationFrame(zoomRaf)
-        zoomRaf = 0
-      }
+    const fromButton = Boolean(opts && opts.fromButton) && !reduceMotion() && !zoomGesture
+    zoom.apply(nextZoom, { fromButton, immediate: !fromButton })
+    applyZoomCss()
+    if (fromButton) {
+      zoomAnimStart = performance.now()
+      if (!zoomRaf) zoomRaf = requestAnimationFrame(tickZoom)
       return
     }
-    zoomFrom = zoomShown
-    zoomAnimStart = performance.now()
-    if (!zoomRaf) zoomRaf = requestAnimationFrame(tickZoom)
+    if (zoomRaf) {
+      cancelAnimationFrame(zoomRaf)
+      zoomRaf = 0
+    }
   }
 
   function stopStream() {
@@ -1422,7 +1377,7 @@ function initScanPage() {
       }
 
       state.stream = stream
-      setPreviewZoomLevel(zoomTarget, { immediate: true })
+      setPreviewZoomLevel(zoom.target, { immediate: true })
       if (video) {
         video.srcObject = stream
         video.play().catch(() => {})
@@ -1593,6 +1548,10 @@ function initScanPage() {
 
     const runInference = async () => {
       if (state.inferenceBusy || state.loopCancelled) return
+      if (zoomGesture) {
+        scheduleNext(32)
+        return
+      }
       if (!video) {
         scheduleNext()
         return
@@ -1674,14 +1633,14 @@ function initScanPage() {
       event.preventDefault()
       event.stopPropagation()
       if (state.cameraState !== 'granted' || state.mode !== 'SCANNING') return
-      setPreviewZoomLevel(nextZoomStep(zoomShown), { fromButton: true })
+      setPreviewZoomLevel(nextZoomStep(zoom.shown), { fromButton: true })
     })
   }
   if (zoomLayer) {
     zoomLayer.addEventListener('touchstart', (event) => {
       if (state.cameraState !== 'granted' || state.mode !== 'SCANNING' || event.touches.length < 2) return
       zoomGesture = true
-      state.pinch = { startSpan: pinchSpan(event.touches), startZoom: zoomShown }
+      state.pinch = { startSpan: pinchSpan(event.touches), startZoom: zoom.shown }
       event.preventDefault()
     }, { passive: false })
     zoomLayer.addEventListener('touchmove', (event) => {
@@ -1705,7 +1664,7 @@ function initScanPage() {
     zoomLayer.addEventListener('wheel', (event) => {
       if (state.cameraState !== 'granted' || state.mode !== 'SCANNING') return
       event.preventDefault()
-      setPreviewZoomLevel(zoomTarget * (1 - event.deltaY * 0.001))
+      setPreviewZoomLevel(zoom.target * (1 - event.deltaY * 0.001), { immediate: true })
     }, { passive: false })
   }
 

@@ -309,19 +309,7 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
     try {
       sessionStorage.setItem('sl_home_ready', '1');
     } catch (e) {}
-    try {
-      if (window.history.length > 1 && document.referrer) {
-        var sameOrigin = false;
-        try {
-          sameOrigin = new URL(document.referrer).origin === location.origin;
-        } catch (err) {}
-        if (sameOrigin) {
-          history.back();
-          return;
-        }
-      }
-    } catch (e) {}
-    location.href = FALLBACK;
+    location.assign(FALLBACK);
   }
 
   var lightboxLastFocus = null;
@@ -1054,7 +1042,7 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
   function clearPresBoot() {
     var root = document.documentElement;
     var overlay = document.getElementById('slNavLoad');
-    root.classList.remove('pres-booting', 'page-tx-from', 'page-tx-leave');
+    root.classList.remove('pres-booting', 'page-tx-from', 'page-tx-leave', 'pres-leaving');
     if (document.body) document.body.classList.remove('is-booting');
     if (overlay) {
       overlay.classList.add('is-out');
@@ -1245,7 +1233,7 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
     resetSearchUi();
     currentId = id;
     if (!fromPop) {
-      try { history.pushState({ pres: id }, '', presidentHref(id)); } catch (err) {}
+      try { history.replaceState({ pres: id }, '', presidentHref(id)); } catch (err) {}
     }
     var row = findCatalogPresident(id);
     var artifacts = catalogCache ? artifactsFor(mergePresident(id, row), catalogCache.artifacts) : [];
@@ -1318,8 +1306,12 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
     });
 
     window.addEventListener('popstate', function () {
+      document.documentElement.classList.remove('pres-leaving', 'page-tx-leave');
       var id = resolveId();
-      if (!id) return;
+      if (!id) {
+        goBack();
+        return;
+      }
       var i = orderedIds.indexOf(id);
       var cur = orderedIds.indexOf(currentId);
       var dir = 0;

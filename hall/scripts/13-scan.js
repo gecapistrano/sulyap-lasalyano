@@ -14,6 +14,7 @@ import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage } from './scan/model-stage.js?v=17'
 import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=6'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2'
+import { sanitizeTranslation } from './catalog-translate.mjs?v=1'
 
 const MIN_CANDIDATE_CONFIDENCE = 0.32
 const MIN_LOCK_CONFIDENCE = 0.55
@@ -100,7 +101,11 @@ function cachedCatalogTranslation(text) {
   const target = TRANSLATE_LANG[currentLang()] || 'en'
   if (target === 'en') return source
   try {
-    return sessionStorage.getItem(translateCacheKey(target, source))
+    const cached = sessionStorage.getItem(translateCacheKey(target, source))
+    const clean = cached ? sanitizeTranslation(source, cached) : ''
+    if (clean) return clean
+    if (cached) sessionStorage.removeItem(translateCacheKey(target, source))
+    return null
   } catch {
     return null
   }
@@ -120,8 +125,9 @@ async function translateCatalogText(text) {
     if (!res.ok) return source
     const data = await res.json()
     const translated = data?.responseData?.translatedText
-    if (typeof translated !== 'string' || !translated.trim()) return source
-    const out = source.length > 900 ? `${translated}…` : translated
+    const clean = sanitizeTranslation(source, translated)
+    if (!clean) return source
+    const out = source.length > 900 ? `${clean}…` : clean
     try {
       sessionStorage.setItem(translateCacheKey(target, source), out)
     } catch {

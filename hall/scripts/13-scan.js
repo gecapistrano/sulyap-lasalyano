@@ -614,42 +614,47 @@ function initScanPage() {
 
   const ZOOM_STEPS = [1, 2, 3]
   const ZOOM_MAX = ZOOM_STEPS[ZOOM_STEPS.length - 1]
-  const ZOOM_LERP = 0.22
+  const ZOOM_MS = 320
   const previewZoomRef = { current: 1 }
   let zoomShown = 1
   let zoomTarget = 1
+  let zoomFrom = 1
+  let zoomAnimStart = 0
   let zoomRaf = 0
   let zoomGesture = false
+  let zoomButtonJump = false
 
   function clampScanZoom(z) {
     return Math.min(ZOOM_MAX, clampPreviewZoom(z))
   }
 
-  function zoomStepOf(z) {
-    const t = clampScanZoom(z)
-    if (t < 1.5) return 1
-    if (t < 2.5) return 2
-    return 3
-  }
-
   function nextZoomStep(z) {
     const t = clampScanZoom(z)
-    if (t < 1.5) return 2
-    if (t < 2.5) return 3
+    if (t < 1.95) return 2
+    if (t < 2.95) return 3
     return 1
+  }
+
+  function zoomLabel(z) {
+    const t = clampScanZoom(z)
+    for (const step of ZOOM_STEPS) {
+      if (Math.abs(t - step) < 0.08) return `×${step}`
+    }
+    return `×${t.toFixed(1)}`
   }
 
   function paintZoomChrome() {
     if (!zoomBtn) return
     const live = state.cameraState === 'granted' && state.mode === 'SCANNING'
     zoomBtn.hidden = !live
-    const step = zoomStepOf(zoomTarget)
-    const next = nextZoomStep(step)
-    zoomBtn.textContent = `×${step}`
+    const shown = zoomButtonJump ? zoomTarget : zoomShown
+    const next = nextZoomStep(shown)
+    const label = zoomLabel(shown)
+    zoomBtn.textContent = label
     zoomBtn.setAttribute(
       'aria-label',
       t('scan.zoom', 'Zoom {n}×. Tap for {next}×')
-        .replace('{n}', String(step))
+        .replace('{n}', label.replace('×', ''))
         .replace('{next}', String(next)),
     )
   }
@@ -662,23 +667,37 @@ function initScanPage() {
     paintZoomChrome()
   }
 
-  function tickZoom() {
+  function easeOutCubic(t) {
+    return 1 - (1 - t) ** 3
+  }
+
+  function tickZoom(now) {
     zoomRaf = 0
     if (zoomGesture || reduceMotion()) {
       zoomShown = zoomTarget
-    } else {
-      zoomShown += (zoomTarget - zoomShown) * ZOOM_LERP
-      if (Math.abs(zoomTarget - zoomShown) < 0.004) zoomShown = zoomTarget
+      zoomButtonJump = false
+      applyZoomCss(zoomShown)
+      return
+    }
+    const t = Math.min(1, (now - zoomAnimStart) / ZOOM_MS)
+    zoomShown = zoomFrom + (zoomTarget - zoomFrom) * easeOutCubic(t)
+    if (t >= 1) {
+      zoomShown = zoomTarget
+      zoomButtonJump = false
     }
     applyZoomCss(zoomShown)
-    if (zoomShown !== zoomTarget) zoomRaf = requestAnimationFrame(tickZoom)
+    if (t < 1) zoomRaf = requestAnimationFrame(tickZoom)
   }
 
   function setPreviewZoomLevel(nextZoom, opts) {
-    zoomTarget = clampScanZoom(nextZoom)
+    const next = clampScanZoom(nextZoom)
     const immediate = Boolean(opts && opts.immediate) || zoomGesture || reduceMotion()
+    zoomTarget = next
+    zoomButtonJump = Boolean(opts && opts.fromButton) && !immediate
     if (immediate) {
-      zoomShown = zoomTarget
+      zoomShown = next
+      zoomFrom = next
+      zoomButtonJump = false
       applyZoomCss(zoomShown)
       if (zoomRaf) {
         cancelAnimationFrame(zoomRaf)
@@ -686,6 +705,8 @@ function initScanPage() {
       }
       return
     }
+    zoomFrom = zoomShown
+    zoomAnimStart = performance.now()
     if (!zoomRaf) zoomRaf = requestAnimationFrame(tickZoom)
   }
 
@@ -1653,7 +1674,7 @@ function initScanPage() {
       event.preventDefault()
       event.stopPropagation()
       if (state.cameraState !== 'granted' || state.mode !== 'SCANNING') return
-      setPreviewZoomLevel(nextZoomStep(zoomTarget))
+      setPreviewZoomLevel(nextZoomStep(zoomShown), { fromButton: true })
     })
   }
   if (zoomLayer) {

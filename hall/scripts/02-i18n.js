@@ -1815,32 +1815,40 @@
         menu.hidden = true;
       };
       menu.addEventListener('animationend', done);
-      menu._closeT = setTimeout(done, 260);
+      menu._closeT = setTimeout(done, 180);
     });
     syncLangUI();
   }
 
   function placeMenu(btn, menu){
     var r = btn.getBoundingClientRect();
+    var pad = 8;
+    var minW = Math.max(Math.round(r.width), 188);
     menu.style.position = 'fixed';
-    menu.style.top = Math.round(r.bottom + 8) + 'px';
-    menu.style.left = Math.round(r.left) + 'px';
     menu.style.right = 'auto';
-    menu.style.minWidth = Math.max(Math.round(r.width), 188) + 'px';
+    menu.style.minWidth = minW + 'px';
     menu.style.zIndex = '260';
-    requestAnimationFrame(function(){
-      var mr = menu.getBoundingClientRect();
-      if(mr.right > innerWidth - 8){
-        menu.style.left = Math.max(8, Math.round(innerWidth - mr.width - 8)) + 'px';
-      }
-      if(mr.bottom > innerHeight - 8){
-        menu.style.top = Math.max(8, Math.round(r.top - mr.height - 8)) + 'px';
-      }
-    });
+    menu.style.top = '0px';
+    menu.style.left = '0px';
+    var mw = Math.max(menu.offsetWidth, minW);
+    var mh = menu.offsetHeight;
+    var left = Math.round(r.right - mw);
+    if(left + mw > innerWidth - pad) left = innerWidth - mw - pad;
+    if(left < pad) left = pad;
+    var top = Math.round(r.bottom + pad);
+    if(top + mh > innerHeight - pad) top = Math.max(pad, Math.round(r.top - mh - pad));
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
   }
 
   var langOpen = false;
+  var langIgnoreUntil = 0;
   var langIgnoreScroll = 0;
+  var langFromPointer = false;
+
+  function menuIsClosed(menu){
+    return !menu || menu.hidden || menu.classList.contains('is-closing');
+  }
 
   function openLang(dd){
     closeAllLang(true);
@@ -1852,16 +1860,16 @@
       document.body.appendChild(menu);
       menu._langDd = dd;
     }
+    clearTimeout(menu._closeT);
     menu.classList.remove('is-closing');
     menu.classList.add('is-open');
+    menu.style.animation = 'none';
     menu.hidden = false;
     placeMenu(btn, menu);
-    menu.style.animation = 'none';
-    void menu.offsetWidth;
-    menu.style.animation = '';
     btn.setAttribute('aria-expanded', 'true');
     langOpen = true;
-    langIgnoreScroll = Date.now() + 400;
+    langIgnoreUntil = Date.now() + 320;
+    langIgnoreScroll = langIgnoreUntil;
     syncLangUI();
   }
 
@@ -1870,7 +1878,8 @@
     var id = btn && btn.getAttribute('aria-controls');
     var menu = (id && document.getElementById(id)) || dd.querySelector('.lang-dd-menu');
     if(!menu) return;
-    if(menu.hidden) openLang(dd); else closeAllLang();
+    if(menuIsClosed(menu)) openLang(dd);
+    else closeAllLang(true);
   }
 
   window.applyLang = applyLang;
@@ -1886,29 +1895,60 @@
     menu.querySelectorAll('[role="option"]').forEach(function(opt){
       if(opt._langBound) return;
       opt._langBound = true;
-      opt.addEventListener('click', function(e){
+      function pickLang(e){
+        if(e.pointerType === 'mouse' && e.button != null && e.button !== 0) return;
         e.preventDefault();
         e.stopPropagation();
         applyLang(opt.getAttribute('data-value'));
-        closeAllLang();
+        closeAllLang(true);
+        langIgnoreUntil = Date.now() + 400;
+      }
+      opt.addEventListener('pointerup', pickLang);
+      opt.addEventListener('click', function(e){
+        if(Date.now() < langIgnoreUntil) return;
+        pickLang(e);
       });
     });
+  }
+
+  function onLangToggle(e, dd){
+    if(e.pointerType === 'mouse' && e.button != null && e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleLang(dd);
+    langIgnoreUntil = Date.now() + 400;
   }
 
   document.querySelectorAll('[data-lang-dd]').forEach(function(dd){
     var btn = dd.querySelector('.lang-dd-btn');
     var menu = dd.querySelector('.lang-dd-menu');
     if(menu) bindMenuOptions(menu);
-    if(btn) btn.addEventListener('click', function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      toggleLang(dd);
-    });
+    if(btn){
+      btn.addEventListener('pointerup', function(e){
+        langFromPointer = true;
+        onLangToggle(e, dd);
+        setTimeout(function(){ langFromPointer = false; }, 400);
+      });
+      btn.addEventListener('click', function(e){
+        if(langFromPointer){
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        onLangToggle(e, dd);
+      });
+    }
   });
 
-  document.addEventListener('click', function(e){
+  document.addEventListener('pointerdown', function(e){
+    if(Date.now() < langIgnoreUntil) return;
     if(e.target.closest && (e.target.closest('.lang-dd-menu') || e.target.closest('[data-lang-dd]'))) return;
-    closeAllLang();
+    if(langOpen) closeAllLang(true);
+  }, true);
+  document.addEventListener('click', function(e){
+    if(Date.now() < langIgnoreUntil) return;
+    if(e.target.closest && (e.target.closest('.lang-dd-menu') || e.target.closest('[data-lang-dd]'))) return;
+    if(langOpen) closeAllLang(true);
   });
   addEventListener('resize', closeAllLang);
   addEventListener('scroll', function(){

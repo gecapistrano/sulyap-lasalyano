@@ -9,7 +9,6 @@ import {
   getRdModelClasses,
   mapModelBoxToOverlayPercent,
   MODEL_INPUT_SIZE,
-  PREVIEW_ZOOM_MAX,
   preloadRdScanner,
 } from './scan/rd-classifier.js?v=4'
 import { createModelStage } from './scan/model-stage.js?v=17'
@@ -525,7 +524,7 @@ function initScanPage() {
   const overlay = qs('#scanOverlay', root)
   const viewport = qs('#scanViewport', root)
   const zoomLayer = qs('#scanZoomLayer', root)
-  const zoomIndicator = qs('#scanZoomIndicator', root)
+  const zoomBtn = qs('#scanZoomBtn', root)
   const frameHint = qs('#scanFrameHint', root)
   const monitorEl = qs('#scanMonitor', root)
   const monitorLabel = qs('#scanMonitorLabel', root)
@@ -593,7 +592,6 @@ function initScanPage() {
     catalogPrefetch: new Set(),
     tipIndex: 0,
     previewZoom: 1,
-    useHardwareZoom: false,
     inferenceBusy: false,
     detectTimer: null,
     overlayRaf: null,
@@ -614,30 +612,81 @@ function initScanPage() {
     { video: true, audio: false },
   ]
 
+  const ZOOM_STEPS = [1, 2, 3]
+  const ZOOM_MAX = ZOOM_STEPS[ZOOM_STEPS.length - 1]
+  const ZOOM_LERP = 0.22
   const previewZoomRef = { current: 1 }
-  const hardwareZoomRef = { current: false }
+  let zoomShown = 1
+  let zoomTarget = 1
+  let zoomRaf = 0
+  let zoomGesture = false
 
-  function setPreviewZoomLevel(nextZoom) {
-    const clamped = clampPreviewZoom(nextZoom)
-    previewZoomRef.current = clamped
-    state.previewZoom = clamped
-    if (!hardwareZoomRef.current) {
-      root.style.setProperty('--scan-camera-zoom', String(clamped))
+  function clampScanZoom(z) {
+    return Math.min(ZOOM_MAX, clampPreviewZoom(z))
+  }
+
+  function zoomStepOf(z) {
+    const t = clampScanZoom(z)
+    if (t < 1.5) return 1
+    if (t < 2.5) return 2
+    return 3
+  }
+
+  function nextZoomStep(z) {
+    const t = clampScanZoom(z)
+    if (t < 1.5) return 2
+    if (t < 2.5) return 3
+    return 1
+  }
+
+  function paintZoomChrome() {
+    if (!zoomBtn) return
+    const live = state.cameraState === 'granted' && state.mode === 'SCANNING'
+    zoomBtn.hidden = !live
+    const step = zoomStepOf(zoomTarget)
+    const next = nextZoomStep(step)
+    zoomBtn.textContent = `×${step}`
+    zoomBtn.setAttribute(
+      'aria-label',
+      t('scan.zoom', 'Zoom {n}×. Tap for {next}×')
+        .replace('{n}', String(step))
+        .replace('{next}', String(next)),
+    )
+  }
+
+  function applyZoomCss(z) {
+    const level = clampScanZoom(z)
+    previewZoomRef.current = level
+    state.previewZoom = level
+    root.style.setProperty('--scan-camera-zoom', level.toFixed(4))
+    paintZoomChrome()
+  }
+
+  function tickZoom() {
+    zoomRaf = 0
+    if (zoomGesture || reduceMotion()) {
+      zoomShown = zoomTarget
+    } else {
+      zoomShown += (zoomTarget - zoomShown) * ZOOM_LERP
+      if (Math.abs(zoomTarget - zoomShown) < 0.004) zoomShown = zoomTarget
     }
-    if (zoomIndicator) {
-      const show = state.cameraState === 'granted' && state.mode === 'SCANNING' && clamped > 1.02
-      zoomIndicator.hidden = !show
-      if (show) zoomIndicator.textContent = `${clamped.toFixed(1)}×`
+    applyZoomCss(zoomShown)
+    if (zoomShown !== zoomTarget) zoomRaf = requestAnimationFrame(tickZoom)
+  }
+
+  function setPreviewZoomLevel(nextZoom, opts) {
+    zoomTarget = clampScanZoom(nextZoom)
+    const immediate = Boolean(opts && opts.immediate) || zoomGesture || reduceMotion()
+    if (immediate) {
+      zoomShown = zoomTarget
+      applyZoomCss(zoomShown)
+      if (zoomRaf) {
+        cancelAnimationFrame(zoomRaf)
+        zoomRaf = 0
+      }
+      return
     }
-    if (!hardwareZoomRef.current) return
-    const track = state.stream?.getVideoTracks?.()?.[0]
-    const caps = track?.getCapabilities?.()
-    if (!track || !caps?.zoom) return
-    const { min, max } = caps.zoom
-    const span = PREVIEW_ZOOM_MAX - 1
-    const tZoom = span > 0 ? (clamped - 1) / span : 0
-    const deviceZoom = min + tZoom * (max - min)
-    track.applyConstraints({ advanced: [{ zoom: deviceZoom }] }).catch(() => {})
+    if (!zoomRaf) zoomRaf = requestAnimationFrame(tickZoom)
   }
 
   function stopStream() {
@@ -751,6 +800,7 @@ function initScanPage() {
       )
       permBtn.disabled = state.cameraState === 'requesting'
     }
+    paintZoomChrome()
     paintScanMonitor()
   }
 
@@ -817,7 +867,7 @@ function initScanPage() {
     const hostW = overlaySize.w
     const hostH = overlaySize.h
     if (!(hostW > 0 && hostH > 0)) return
-    const zoom = hardwareZoomRef.current ? 1 : previewZoomRef.current
+    const zoom = previewZoomRef.current
     const template = t('scan.detectedLabel', '{code} DETECTED!')
     const hint = t('scan.tapOutline', 'Tap to view')
     const seen = new Set()
@@ -1173,6 +1223,7 @@ function initScanPage() {
     state.liveDetections = []
     fillResultCopy(artifact, loading)
     syncResultChrome()
+    paintZoomChrome()
     paintScanMonitor()
     setSheetHeight(null, false)
     syncSheetToggle(false)
@@ -1204,6 +1255,7 @@ function initScanPage() {
       root.classList.remove('is-leaving-result')
     }
     syncResultChrome()
+    paintZoomChrome()
     paintScanMonitor()
     if (resultEl) resultEl.hidden = true
     if (infoSheet) infoSheet.hidden = true
@@ -1223,6 +1275,7 @@ function initScanPage() {
     state.artifact = null
     state.mode = 'SCANNING'
     syncResultChrome()
+    paintZoomChrome()
     presentedKey = ''
     presentGen += 1
     setStageHint('')
@@ -1348,12 +1401,7 @@ function initScanPage() {
       }
 
       state.stream = stream
-      const track = stream.getVideoTracks?.()?.[0]
-      const caps = track?.getCapabilities?.()
-      const hasHardwareZoom = Boolean(caps?.zoom && caps.zoom.max > caps.zoom.min)
-      hardwareZoomRef.current = hasHardwareZoom
-      state.useHardwareZoom = hasHardwareZoom
-      if (!hasHardwareZoom) setPreviewZoomLevel(1)
+      setPreviewZoomLevel(zoomTarget, { immediate: true })
       if (video) {
         video.srcObject = stream
         video.play().catch(() => {})
@@ -1537,7 +1585,7 @@ function initScanPage() {
         }
         const capturedAt = performance.now()
         const pred = await classifyRdItemsFrame(video, {
-          zoom: hardwareZoomRef.current ? 1 : previewZoomRef.current,
+          zoom: previewZoomRef.current,
         })
         if (!pred) {
           state.tracks = smoothDetectionTracks(state.tracks, [], state.knownClasses, capturedAt)
@@ -1600,10 +1648,19 @@ function initScanPage() {
     })
   }
 
+  if (zoomBtn) {
+    zoomBtn.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      if (state.cameraState !== 'granted' || state.mode !== 'SCANNING') return
+      setPreviewZoomLevel(nextZoomStep(zoomTarget))
+    })
+  }
   if (zoomLayer) {
     zoomLayer.addEventListener('touchstart', (event) => {
       if (state.cameraState !== 'granted' || state.mode !== 'SCANNING' || event.touches.length < 2) return
-      state.pinch = { startSpan: pinchSpan(event.touches), startZoom: previewZoomRef.current }
+      zoomGesture = true
+      state.pinch = { startSpan: pinchSpan(event.touches), startZoom: zoomShown }
       event.preventDefault()
     }, { passive: false })
     zoomLayer.addEventListener('touchmove', (event) => {
@@ -1611,16 +1668,23 @@ function initScanPage() {
       if (!pinch || event.touches.length < 2) return
       const span = pinchSpan(event.touches)
       if (!pinch.startSpan || span <= 0) return
-      setPreviewZoomLevel(pinch.startZoom * (span / pinch.startSpan))
+      setPreviewZoomLevel(pinch.startZoom * (span / pinch.startSpan), { immediate: true })
       event.preventDefault()
     }, { passive: false })
     zoomLayer.addEventListener('touchend', (event) => {
-      if (event.touches.length < 2) state.pinch = null
+      if (event.touches.length < 2) {
+        state.pinch = null
+        zoomGesture = false
+      }
+    })
+    zoomLayer.addEventListener('touchcancel', () => {
+      state.pinch = null
+      zoomGesture = false
     })
     zoomLayer.addEventListener('wheel', (event) => {
       if (state.cameraState !== 'granted' || state.mode !== 'SCANNING') return
       event.preventDefault()
-      setPreviewZoomLevel(previewZoomRef.current * (1 - event.deltaY * 0.0015))
+      setPreviewZoomLevel(zoomTarget * (1 - event.deltaY * 0.001))
     }, { passive: false })
   }
 
@@ -1721,6 +1785,7 @@ function initScanPage() {
     syncSheetToggle(state.mode === 'INFO_OPEN')
     paintTip(state.tipIndex)
     paintScanMonitor()
+    paintZoomChrome()
     renderOverlay()
   })
 

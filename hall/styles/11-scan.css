@@ -40,8 +40,10 @@
   object-fit:cover;
   z-index:0;
   pointer-events:none;
-  transform:scale(var(--scan-camera-zoom, 1));
+  transform:scale(var(--scan-camera-zoom, 1)) translateZ(0);
   transform-origin:center center;
+  will-change:transform;
+  backface-visibility:hidden;
   transition:opacity .3s ease, visibility .3s ease;
 }
 
@@ -496,8 +498,9 @@
   inset:0;
   z-index:8;
   pointer-events:none;
-  transform:scale(var(--scan-camera-zoom, 1));
+  transform:scale(var(--scan-camera-zoom, 1)) translateZ(0);
   transform-origin:center center;
+  backface-visibility:hidden;
 }
 
 .scan-outline{
@@ -596,20 +599,44 @@
   to{ opacity:0; }
 }
 
-.scan-zoom-indicator{
+.scan-zoom-btn{
   position:absolute;
-  z-index:6;
-  right:1.1rem;
-  top:calc(var(--scan-header-bar) + .5rem);
-  padding:.22rem .55rem;
+  z-index:9;
+  left:50%;
+  bottom:max(5.8rem, calc(env(safe-area-inset-bottom) + 5.2rem));
+  transform:translateX(-50%);
+  pointer-events:auto;
+  min-width:3.1rem;
+  height:2.35rem;
+  padding:0 .85rem;
+  margin:0;
   border-radius:999px;
   font-family:var(--mono);
-  font-size:.62rem;
+  font-size:.78rem;
   font-weight:700;
-  letter-spacing:.06em;
+  letter-spacing:.08em;
   color:var(--cream);
-  background:rgba(0,0,0,.45);
-  border:1px solid rgba(247,244,239,.25);
+  background:rgba(6,12,10,.58);
+  border:1px solid rgba(247,244,239,.32);
+  box-shadow:0 4px 16px rgba(0,0,0,.28);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .18s cubic-bezier(.22,1,.36,1), background .18s ease, border-color .18s ease;
+}
+.scan-zoom-btn:hover,
+.scan-zoom-btn:focus-visible{
+  background:rgba(14,28,22,.78);
+  border-color:rgba(134,239,172,.55);
+}
+.scan-zoom-btn:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+.scan-zoom-btn:active{ transform:translateX(-50%) scale(.96); }
+.scan-zoom-btn[hidden]{ display:none !important; }
+.scan-shell.is-result .scan-zoom-btn{
+  opacity:0;
+  visibility:hidden;
   pointer-events:none;
 }
 
@@ -1052,7 +1079,8 @@
   .scan-title-code,
   .scan-video,
   .scan-viewport,
-  .scan-status{ animation:none !important; transition:none !important; }
+  .scan-status,
+  .scan-zoom-btn{ animation:none !important; transition:none !important; }
   html.reduce .scan-tip{ opacity:1; transform:none; }
   .scan-monitor-pip,
   .scan-monitor.is-live .scan-monitor-pip{ opacity:.85; }

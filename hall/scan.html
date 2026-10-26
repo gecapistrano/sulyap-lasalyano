@@ -59,9 +59,9 @@
 </script>
 <link rel="stylesheet" href="/styles/01-tokens.css?v=18">
 <link rel="stylesheet" href="/styles/13-page-tx.css?v=8">
-<link rel="stylesheet" href="/styles/11-scan.css?v=37">
+<link rel="stylesheet" href="/styles/11-scan.css?v=38">
 <link rel="stylesheet" href="/styles/14-sheet-related.css?v=1">
-<script defer src="/scripts/02-i18n.js?v=112"></script>
+<script defer src="/scripts/02-i18n.js?v=113"></script>
 <script defer src="/scripts/09-a11y.js?v=3"></script>
 <!-- Absolute /vendor + /scripts so /scan and /scan.html resolve the same (not relative to path). -->
 <script src="/vendor/onnxruntime-web/ort.wasm.min.js?v=48"></script>
@@ -72,7 +72,7 @@
   }
 }
 </script>
-<script type="module" src="/scripts/13-scan.js?v=52"></script>
+<script type="module" src="/scripts/13-scan.js?v=53"></script>
 <script defer src="/scripts/16-page-tx.js?v=20"></script>
 <script>
 /* Back: same-origin history when possible, else home.
@@ -180,7 +180,7 @@
   <div id="scanViewport" class="scan-viewport">
     <div id="scanZoomLayer" class="scan-zoom-layer" aria-hidden="true"></div>
     <div id="scanOverlay" class="scan-overlay" aria-live="polite"></div>
-    <span id="scanZoomIndicator" class="scan-zoom-indicator" hidden aria-live="polite">1.0×</span>
+    <button type="button" id="scanZoomBtn" class="scan-zoom-btn" hidden aria-live="polite">×1</button>
     <p id="scanFrameHint" class="scan-frame-hint" data-i="scan.point">Point at memorabilia — tap an outline for details</p>
 
     <div id="scanPermission" class="scan-permission" role="status" aria-live="polite">

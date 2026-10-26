@@ -1795,6 +1795,7 @@
       if(btn) btn.setAttribute('aria-expanded', 'false');
     });
     document.querySelectorAll('.lang-dd-menu').forEach(function(menu){
+      menu.classList.remove('is-open');
       if(menu.hidden){
         menu.classList.remove('is-closing');
         return;
@@ -1826,7 +1827,7 @@
     menu.style.left = Math.round(r.left) + 'px';
     menu.style.right = 'auto';
     menu.style.minWidth = Math.max(Math.round(r.width), 188) + 'px';
-    menu.style.zIndex = '120';
+    menu.style.zIndex = '260';
     requestAnimationFrame(function(){
       var mr = menu.getBoundingClientRect();
       if(mr.right > innerWidth - 8){
@@ -1852,6 +1853,7 @@
       menu._langDd = dd;
     }
     menu.classList.remove('is-closing');
+    menu.classList.add('is-open');
     menu.hidden = false;
     placeMenu(btn, menu);
     menu.style.animation = 'none';

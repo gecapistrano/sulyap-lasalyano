@@ -1809,13 +1809,16 @@
       menu.classList.add('is-closing');
       var done = function(e){
         if(e && e.target !== menu) return;
+        if(e && e.type === 'transitionend' && e.propertyName && e.propertyName !== 'opacity' && e.propertyName !== 'transform') return;
         menu.removeEventListener('animationend', done);
+        menu.removeEventListener('transitionend', done);
         clearTimeout(menu._closeT);
         menu.classList.remove('is-closing');
         menu.hidden = true;
       };
       menu.addEventListener('animationend', done);
-      menu._closeT = setTimeout(done, 180);
+      menu.addEventListener('transitionend', done);
+      menu._closeT = setTimeout(done, 280);
     });
     syncLangUI();
   }
@@ -1862,11 +1865,14 @@
     }
     clearTimeout(menu._closeT);
     menu.classList.remove('is-closing');
-    menu.classList.add('is-open');
-    menu.style.animation = 'none';
+    menu.classList.remove('is-open');
+    menu.style.animation = '';
     menu.hidden = false;
     placeMenu(btn, menu);
     btn.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(function(){
+      menu.classList.add('is-open');
+    });
     langOpen = true;
     langIgnoreUntil = Date.now() + 320;
     langIgnoreScroll = langIgnoreUntil;
@@ -1879,7 +1885,7 @@
     var menu = (id && document.getElementById(id)) || dd.querySelector('.lang-dd-menu');
     if(!menu) return;
     if(menuIsClosed(menu)) openLang(dd);
-    else closeAllLang(true);
+    else closeAllLang();
   }
 
   window.applyLang = applyLang;
@@ -1900,7 +1906,7 @@
         e.preventDefault();
         e.stopPropagation();
         applyLang(opt.getAttribute('data-value'));
-        closeAllLang(true);
+        closeAllLang();
         langIgnoreUntil = Date.now() + 400;
       }
       opt.addEventListener('pointerup', pickLang);
@@ -1943,12 +1949,12 @@
   document.addEventListener('pointerdown', function(e){
     if(Date.now() < langIgnoreUntil) return;
     if(e.target.closest && (e.target.closest('.lang-dd-menu') || e.target.closest('[data-lang-dd]'))) return;
-    if(langOpen) closeAllLang(true);
+    if(langOpen) closeAllLang();
   }, true);
   document.addEventListener('click', function(e){
     if(Date.now() < langIgnoreUntil) return;
     if(e.target.closest && (e.target.closest('.lang-dd-menu') || e.target.closest('[data-lang-dd]'))) return;
-    if(langOpen) closeAllLang(true);
+    if(langOpen) closeAllLang();
   });
   addEventListener('resize', closeAllLang);
   addEventListener('scroll', function(){

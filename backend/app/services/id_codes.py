@@ -38,21 +38,9 @@ def normalize_id_code(value: str | None) -> str:
     return re.sub(r"\s+", "", raw)
 
 
-_FILENAME_CODE_RE = re.compile(r"([A-Z]{1,4}\d{1,4})", re.I)
-
-
 def accession_codes_from_filename(name: str | None) -> list[str]:
     """Parse accession codes from a GLB/photo filename (AG001.glb, AG028-AG029.glb)."""
-    stem = Path(name or "").stem
-    found: list[str] = []
-    seen: set[str] = set()
-    for match in _FILENAME_CODE_RE.finditer(stem):
-        code = normalize_id_code(match.group(1))
-        if not code or code in seen:
-            continue
-        seen.add(code)
-        found.append(code)
-    return found
+    return accession_codes_from_label(Path(name or "").stem)
 
 
 def looks_like_id_code(value: str | None) -> bool:
@@ -64,6 +52,32 @@ def prefix_from_id_code(value: str | None) -> str:
     code = normalize_id_code(value)
     match = re.match(r"^([A-Z]{1,4})\d{1,4}$", code)
     return match.group(1) if match else ""
+
+
+def accession_codes_from_label(value: str | None) -> list[str]:
+    """Atomic accession codes from a Scan class or filename stem (AG028-029 → AG028, AG029)."""
+    raw = normalize_id_code(value)
+    if not raw:
+        return []
+    found: list[str] = []
+    seen: set[str] = set()
+
+    def add(code: str) -> None:
+        item = normalize_id_code(code)
+        if not item or item in seen or not looks_like_id_code(item):
+            return
+        seen.add(item)
+        found.append(item)
+
+    add(raw)
+    last_prefix = ""
+    for part in re.split(r"[-_/]+", raw):
+        if looks_like_id_code(part):
+            last_prefix = prefix_from_id_code(part)
+            add(part)
+        elif last_prefix and re.fullmatch(r"\d{1,4}", part):
+            add(last_prefix + part)
+    return found
 
 
 def owner_for_id_code(value: str | None) -> str:

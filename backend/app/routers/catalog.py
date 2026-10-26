@@ -11,7 +11,7 @@ from ..core.rate_limit import limiter
 from ..models import Artifact, ArtifactTag, President, Tag
 from ..schemas import CatalogArtifactOut, CatalogPresidentOut, TagOut
 from ..services.artifact_tags import collect_tags, collect_tags_by_artifact_ids
-from ..services.id_codes import normalize_id_code
+from ..services.id_codes import accession_codes_from_label, normalize_id_code
 from ..services.media_urls import passthrough_media_url, public_model_url
 from ..services.model_uploads import local_model_media_url
 from ..services.photo_uploads import find_local_photo, photo_file_or_redirect
@@ -165,21 +165,35 @@ def list_catalog_artifacts(
     return [_to_catalog(db, row, tags_by_id=tags_by_id) for row in artifacts]
 
 
+def _lookup_id_codes(id_code: str) -> list[str]:
+    raw = normalize_id_code(id_code)
+    codes: list[str] = []
+    seen: set[str] = set()
+    for item in [raw, *accession_codes_from_label(raw)]:
+        if not item or item in seen or len(item) > 32:
+            continue
+        seen.add(item)
+        codes.append(item)
+    return codes
+
+
 def _find_published(db: Session, id_code: str) -> Artifact | None:
-    code = normalize_id_code(id_code)
-    if not code or len(code) > 32:
+    codes = _lookup_id_codes(id_code)
+    if not codes:
         return None
-    artifact = db.scalar(
-        select(Artifact).where(Artifact.published.is_(True), Artifact.id_code == code)
-    )
-    if artifact:
-        return artifact
+    for code in codes:
+        artifact = db.scalar(
+            select(Artifact).where(Artifact.published.is_(True), Artifact.id_code == code)
+        )
+        if artifact:
+            return artifact
+    wanted = set(codes)
     candidates = db.scalars(select(Artifact).where(Artifact.published.is_(True)).limit(500)).all()
     return next(
         (
             a
             for a in candidates
-            if normalize_id_code(getattr(a, "id_code", "") or getattr(a, "rd_code", "")) == code
+            if normalize_id_code(getattr(a, "id_code", "") or getattr(a, "rd_code", "")) in wanted
         ),
         None,
     )

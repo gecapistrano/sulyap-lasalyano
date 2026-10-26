@@ -3,7 +3,7 @@
  * Opens on memorabilia (and president) click; closes without leaving the graph.
  */
 import { createModelStage } from './scan/model-stage.js?v=17'
-import { catalogModelSrc } from './catalog-models.js?v=4'
+import { catalogModelSrc } from './catalog-models.js?v=6'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2'
 
 export function createItemSheet(opts) {

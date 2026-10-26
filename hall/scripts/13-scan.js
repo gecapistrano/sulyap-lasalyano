@@ -12,7 +12,7 @@ import {
 } from './scan/rd-classifier.js?v=4'
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage } from './scan/model-stage.js?v=17'
-import { catalogModelSrc } from './catalog-models.js?v=4'
+import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=6'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2'
 
 const MIN_CANDIDATE_CONFIDENCE = 0.32
@@ -455,12 +455,28 @@ function mapCatalogRow(row) {
   }
 }
 
+function catalogRecordFor(map, code) {
+  const raw = String(code || '').trim().toUpperCase()
+  if (!raw || !map) return null
+  if (map.has(raw)) return map.get(raw) || null
+  for (const item of accessionCodesFromLabel(raw)) {
+    if (map.has(item)) return map.get(item) || null
+  }
+  return null
+}
+
 async function fetchCatalogByCode(rdCode) {
   if (!rdCode) return null
-  const url = `${apiPrefix()}/catalog/artifacts/id/${encodeURIComponent(rdCode)}`
-  const res = await fetch(url, { credentials: 'omit', mode: 'cors' })
-  if (!res.ok) return null
-  return mapCatalogRow(await res.json())
+  const tried = new Set()
+  for (const code of [String(rdCode).trim().toUpperCase(), ...accessionCodesFromLabel(rdCode)]) {
+    if (!code || tried.has(code)) continue
+    tried.add(code)
+    const url = `${apiPrefix()}/catalog/artifacts/id/${encodeURIComponent(code)}`
+    const res = await fetch(url, { credentials: 'omit', mode: 'cors' })
+    if (!res.ok) continue
+    return mapCatalogRow(await res.json())
+  }
+  return null
 }
 
 async function warmCatalogMap(map) {
@@ -1093,7 +1109,7 @@ function initScanPage() {
     if (!rdCode || state.mode === 'SCANNING') return
     const stayOpen = state.mode === 'INFO_OPEN'
     const reqId = (state.openRequestId += 1)
-    const cached = state.catalogByRd.get(rdCode) || null
+    const cached = catalogRecordFor(state.catalogByRd, rdCode)
     applyDetectionRecord(cached, 0, rdCode)
     if (stayOpen) expandSheet()
     if (cached) return
@@ -1287,7 +1303,7 @@ function initScanPage() {
   function applyDetectionRecord(record, prettyConf, rdCode) {
     const payload = record
       ? {
-          label: record.rdCode || rdCode,
+          label: rdCode || record.rdCode,
           confidence: prettyConf,
           artifactInfo: {
             name: record.name,
@@ -1297,7 +1313,7 @@ function initScanPage() {
             description: record.description || t('scan.noCatalog', 'No published catalog record for this item yet.'),
             historical_context: '',
             image_url: record.imageUrl || '',
-            model_url: record.modelUrl || '',
+            model_url: record.modelUrl || catalogModelSrc('', rdCode || record.rdCode),
             tags: record.tags || [],
             type: record.type || '',
             country: record.country || '',
@@ -1330,7 +1346,7 @@ function initScanPage() {
     const prettyConf = typeof confidence === 'number' ? Math.round(confidence * 100) / 100 : 0
     const rdCode = typeof detectedClass === 'string' ? detectedClass.trim().toUpperCase() : ''
     const reqId = (state.openRequestId += 1)
-    const cached = rdCode ? state.catalogByRd.get(rdCode) || null : null
+    const cached = rdCode ? catalogRecordFor(state.catalogByRd, rdCode) : null
     stopInferenceLoop()
     showResultView({
       label: rdCode || '—',
@@ -1345,7 +1361,7 @@ function initScanPage() {
           : t('scan.loadingCatalogDetails', 'Loading catalog details…'),
         historical_context: '',
         image_url: cached?.imageUrl || '',
-        model_url: cached?.modelUrl || '',
+        model_url: cached?.modelUrl || catalogModelSrc('', rdCode),
         tags: cached?.tags || [],
         type: cached?.type || '',
         country: cached?.country || '',
@@ -1513,7 +1529,7 @@ function initScanPage() {
     for (const tr of state.tracks) {
       if (!tr.locked) continue
       const code = String(tr.className || '').trim().toUpperCase()
-      if (!code || state.catalogByRd.has(code) || state.catalogMiss.has(code) || state.catalogPrefetch.has(code)) continue
+      if (!code || catalogRecordFor(state.catalogByRd, code) || state.catalogMiss.has(code) || state.catalogPrefetch.has(code)) continue
       state.catalogPrefetch.add(code)
       fetchCatalogByCode(code).then((mapped) => {
         if (mapped) state.catalogByRd.set(code, mapped)

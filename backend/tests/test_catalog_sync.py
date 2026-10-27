@@ -16,6 +16,7 @@ from app.models import Artifact, President, User  # noqa: E402
 from app.services.catalog_seed import CURATOR_SEED_EMAIL  # noqa: E402
 from app.services.catalog_sync import (  # noqa: E402
     _order_local_remote,
+    api_catalog_mirror_options,
     decide_row,
     open_sync_session,
     prune_snapshots,
@@ -166,6 +167,58 @@ class SyncUrlOrderTests(unittest.TestCase):
         self.assertTrue(remote.startswith("postgresql"))
 
 
+class ApiCatalogMirrorOptionsTests(unittest.TestCase):
+    def test_postgres_api_pulls_deletes_onto_sqlite(self) -> None:
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        with patch(
+            "app.services.catalog_sync.get_settings",
+            return_value=SimpleNamespace(database_url="postgresql://db.example/postgres"),
+        ):
+            options = api_catalog_mirror_options()
+        self.assertEqual(options["direction"], "pull")
+        self.assertTrue(options["apply_deletes"])
+
+    def test_sqlite_api_pushes_deletes_onto_postgres(self) -> None:
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        with patch(
+            "app.services.catalog_sync.get_settings",
+            return_value=SimpleNamespace(database_url="sqlite:///./sulyap.db"),
+        ):
+            options = api_catalog_mirror_options()
+        self.assertEqual(options["direction"], "push")
+        self.assertTrue(options["apply_deletes"])
+
+    def test_both_way_sync_without_deletes_restores_postgres_row(self) -> None:
+        self.assertEqual(
+            decide_row(
+                local_hash="abc",
+                remote_hash=None,
+                prev_local_hash="abc",
+                prev_remote_hash="abc",
+                direction="both",
+                apply_deletes=False,
+            ),
+            "copy_to_remote",
+        )
+
+    def test_pull_with_deletes_drops_sqlite_copy_when_postgres_deleted(self) -> None:
+        self.assertEqual(
+            decide_row(
+                local_hash="abc",
+                remote_hash=None,
+                prev_local_hash="abc",
+                prev_remote_hash="abc",
+                direction="pull",
+                apply_deletes=True,
+            ),
+            "delete_local",
+        )
+
+
 class PruneSnapshotsTests(unittest.TestCase):
     def test_keeps_ten_newest_and_drops_oldest(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -306,6 +359,37 @@ class TwoSqliteSyncTests(unittest.TestCase):
         finally:
             session.close()
             engine.dispose()
+
+    def test_pull_with_deletes_drops_sqlite_when_postgres_deleted(self) -> None:
+        self._seed(self.local_url, president=True, artifact=True)
+        self._seed(self.remote_url, president=True, artifact=True)
+        engine, factory = open_sync_session(self.remote_url)
+        session = factory()
+        try:
+            session.delete(session.scalar(select(Artifact)))
+            session.flush()
+            session.delete(session.scalar(select(President).where(President.id == 1)))
+            session.commit()
+        finally:
+            session.close()
+            engine.dispose()
+        report = run_catalog_sync(
+            local_url=self.local_url,
+            remote_url=self.remote_url,
+            direction="pull",
+            dry_run=False,
+            apply_deletes=True,
+        )
+        self.assertGreaterEqual(report.deletes_local, 2)
+        for url in (self.local_url, self.remote_url):
+            engine, factory = open_sync_session(url)
+            session = factory()
+            try:
+                self.assertEqual(session.scalar(select(func.count()).select_from(President)), 0)
+                self.assertEqual(session.scalar(select(func.count()).select_from(Artifact)), 0)
+            finally:
+                session.close()
+                engine.dispose()
 
     def test_default_does_not_delete_remote_when_local_empty(self) -> None:
         self._seed(self.local_url, president=False, artifact=False)

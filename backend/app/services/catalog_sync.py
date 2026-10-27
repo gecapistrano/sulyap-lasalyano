@@ -1217,6 +1217,14 @@ def resolve_sync_urls(*, require_remote: bool = True) -> tuple[str, str]:
     )
 
 
+def api_catalog_mirror_options() -> dict[str, Any]:
+    """Treat the API DATABASE_URL as catalog truth so Curator Desk deletes persist."""
+    url = (get_settings().database_url or "").strip()
+    if _is_sqlite_url(url):
+        return {"direction": "push", "apply_deletes": True}
+    return {"direction": "pull", "apply_deletes": True}
+
+
 def run_from_settings(
     *,
     direction: Direction = "both",
@@ -1234,11 +1242,16 @@ def run_from_settings(
 
 
 def schedule_catalog_mirror() -> None:
-    """Mirror catalog both ways in a daemon thread. Never raises to the request path."""
+    """Mirror from the API database in a daemon thread. Never raises to the request path."""
 
     def _run() -> None:
         try:
-            report = run_from_settings(direction="both", dry_run=False, apply_deletes=False)
+            options = api_catalog_mirror_options()
+            report = run_from_settings(
+                direction=options["direction"],
+                dry_run=False,
+                apply_deletes=bool(options["apply_deletes"]),
+            )
             logger.info("Catalog mirror: %s", report.summary())
         except CatalogSyncError as exc:
             logger.info("Catalog mirror skipped: %s", exc)

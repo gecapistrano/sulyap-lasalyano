@@ -112,7 +112,7 @@ Photo and 3D-model **paths** on rows are synced as metadata only. After binaries
 |----------|---------|
 | `DATABASE_URL` | API primary DB (local SQLite or Supabase Postgres) |
 | `SYNC_REMOTE_DATABASE_URL` | The other catalog endpoint |
-| `CATALOG_SYNC_ON_START` | Default **on**. `0` to skip. On boot, pairs local `sulyap.db` with Supabase when `DATABASE_URL` is remote (creates the sqlite file if needed). Failures are logged; boot continues. |
+| `CATALOG_SYNC_ON_START` | Default **on**. `0` to skip. On boot, pairs local `sulyap.db` with Supabase when `DATABASE_URL` is remote (creates the sqlite file if needed). Failures are logged; boot continues. Curator mutations and this boot sync treat `DATABASE_URL` as source of truth (`pull` + deletes when it is Postgres, `push` + deletes when it is SQLite) so a Desk delete is not copied back from the other file. |
 
 Copy `backend/.env.example` → `backend/.env`. Do not commit `.env`.
 

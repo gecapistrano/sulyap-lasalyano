@@ -54,9 +54,18 @@ def _start_catalog_sync_if_configured() -> None:
 
     def _run() -> None:
         try:
-            from .services.catalog_sync import CatalogSyncError, run_from_settings
+            from .services.catalog_sync import (
+                CatalogSyncError,
+                api_catalog_mirror_options,
+                run_from_settings,
+            )
 
-            report = run_from_settings(direction="both", dry_run=False, apply_deletes=False)
+            options = api_catalog_mirror_options()
+            report = run_from_settings(
+                direction=options["direction"],
+                dry_run=False,
+                apply_deletes=bool(options["apply_deletes"]),
+            )
             logger.info("Catalog sync on start: %s", report.summary())
         except CatalogSyncError as exc:
             logger.error("Catalog sync on start skipped: %s", exc)

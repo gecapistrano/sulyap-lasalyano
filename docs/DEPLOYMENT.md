@@ -219,7 +219,7 @@ CATALOG_OMIT_STORAGE_MODELS=true
 
 The catalog API rewrites `model_url` to `{PUBLIC_MODEL_BASE_URL}/models/AG013.glb`. Until that host exists, production omits Storage GLB URLs (the 3D stage stays empty). The public hall also skips Supabase GLB URLs unless you pass `?storageGlb=1`.
 
-Compress from laptop folders only (`D:\STORAGE\Downloads\Andrew Gonzales (AG)\…` today). The compressor resizes JPEGs to 1024px and simplifies the mesh (`--simplify-ratio 0.18`) so stock THREE `GLTFLoader` can read the files (no Draco decoder). Expect roughly 5MB per item instead of 16–25MB.
+Compress from laptop folders only (`D:\STORAGE\Downloads\3D MODELS\<president>\*.glb` today). The compressor resizes JPEGs to 1024px and simplifies the mesh (`--simplify-ratio 0.18`) so stock THREE `GLTFLoader` can read the files (no Draco decoder). Expect roughly 5MB per item instead of 16–25MB. Recurse president subfolders.
 
 ### Stakeholder demo / ~500 testers (1–2 months)
 

@@ -7,7 +7,7 @@ Writes accession-named files to:
 
 Usage (from repo root or backend/):
   python backend/scripts/compress_catalog_models.py
-  python backend/scripts/compress_catalog_models.py --from "D:\\STORAGE\\Downloads\\Andrew Gonzales (AG)"
+  python backend/scripts/compress_catalog_models.py --from "D:\\STORAGE\\Downloads\\3D MODELS"
 """
 from __future__ import annotations
 
@@ -23,9 +23,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = Path(__file__).resolve().parents[1]
-DEFAULT_FROM = Path(
-    r"D:\STORAGE\Downloads\Andrew Gonzales (AG)-20261022T042645Z-1-001\Andrew Gonzales (AG)"
-)
+DEFAULT_FROM = Path(r"D:\STORAGE\Downloads\3D MODELS")
 CODE_RE = re.compile(r"([A-Z]{1,4}\d{1,4})", re.I)
 TEXTURE_ATTRS = (
     "baseColorTexture",
@@ -111,7 +109,7 @@ def main() -> int:
         print(f"Source folder missing (will not download Storage GLBs): {from_dir}", file=sys.stderr)
         return 1
 
-    sources = sorted(path for path in from_dir.glob("*.glb") if path.is_file())
+    sources = sorted(path for path in from_dir.rglob("*.glb") if path.is_file())
     if args.limit:
         sources = sources[: args.limit]
     if not sources:

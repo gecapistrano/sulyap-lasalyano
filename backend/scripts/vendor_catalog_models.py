@@ -65,8 +65,8 @@ def main() -> int:
     raw = args.raw
     src = Path(args.src) if args.src else (DEFAULT_RAW if raw else SRC)
     dest = Path(args.dest)
-    budget_mb = args.budget_mb or (2000 if raw else 520)
-    max_file_mb = args.max_file_mb or (90 if raw else 40)
+    budget_mb = args.budget_mb or (2000 if raw else 1800)
+    max_file_mb = args.max_file_mb or (90 if raw else 95)
     if not src.is_dir():
         print(f"Missing models at {src}.", file=__import__("sys").stderr)
         return 1

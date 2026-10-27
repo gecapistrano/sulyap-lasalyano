@@ -12,12 +12,19 @@ from fastapi.responses import FileResponse, RedirectResponse
 
 from .id_codes import normalize_id_code
 from .media_urls import is_http_url
-from .object_storage import StorageError, StorageSettings, object_key_for_artifact, upload_file
+from .object_storage import (
+    StorageError,
+    StorageSettings,
+    object_key_for_artifact,
+    object_key_for_president,
+    upload_file,
+)
 
 MAX_PHOTO_BYTES = 12 * 1024 * 1024
 ALLOWED_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 PHOTOS_ROOT = _BACKEND_ROOT / "uploads" / "artifacts"
+PRESIDENT_PHOTOS_ROOT = _BACKEND_ROOT / "uploads" / "presidents"
 # Seed pack checked into the repo so Render redeploys restore curator photos
 # (ephemeral disk otherwise loses uploads/). See docs/DEPLOYMENT.md.
 BUNDLED_PHOTOS_ARCHIVE = _BACKEND_ROOT / "data" / "curator_photos.tar.gz"
@@ -28,6 +35,11 @@ logger = logging.getLogger("sulyap.photos")
 def ensure_photo_dir() -> Path:
     PHOTOS_ROOT.mkdir(parents=True, exist_ok=True)
     return PHOTOS_ROOT
+
+
+def ensure_president_photo_dir() -> Path:
+    PRESIDENT_PHOTOS_ROOT.mkdir(parents=True, exist_ok=True)
+    return PRESIDENT_PHOTOS_ROOT
 
 
 _UPLOAD_PHOTO_RE = re.compile(r"^\d+_[0-9a-f]{16}\.(jpg|jpeg|png|webp)$", re.I)
@@ -95,11 +107,15 @@ def restore_bundled_photos() -> int:
 
 
 def photo_path_for_media_key(media_key: str) -> Path | None:
-    """Resolve curator photo path from `/curator-media/artifacts/<file>` keys."""
+    """Resolve curator photo path from `/curator-media/artifacts|presidents/<file>` keys."""
     name = (media_key or "").strip().replace("\\", "/")
     if is_http_url(name):
         return None
-    if name.startswith("/curator-media/artifacts/"):
+    root = PHOTOS_ROOT
+    if name.startswith("/curator-media/presidents/"):
+        name = name.split("/")[-1]
+        root = PRESIDENT_PHOTOS_ROOT
+    elif name.startswith("/curator-media/artifacts/"):
         name = name.split("/")[-1]
     elif "/" in name:
         name = name.split("/")[-1]
@@ -107,7 +123,7 @@ def photo_path_for_media_key(media_key: str) -> Path | None:
         return None
     if not _is_allowed_photo_name(name):
         return None
-    path = PHOTOS_ROOT / name
+    path = root / name
     if not path.is_file():
         return None
     return path
@@ -159,6 +175,58 @@ async def save_artifact_photo(artifact_id: int, upload: UploadFile) -> str:
     except (StorageError, OSError, ValueError) as exc:
         dest.unlink(missing_ok=True)
         logger.warning("Cloud photo upload failed: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to store photo in cloud storage",
+        ) from exc
+
+
+async def save_president_photo(president_id: int, upload: UploadFile, *, name: str = "") -> str:
+    suffix = Path((upload.filename or "").strip().lower()).suffix
+    if suffix not in ALLOWED_SUFFIXES:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only jpg/png/webp photos allowed")
+    ensure_president_photo_dir()
+    dest_name = f"{int(president_id)}_{token_hex(8)}{suffix}"
+    dest = PRESIDENT_PHOTOS_ROOT / dest_name
+    size = 0
+    try:
+        with dest.open("wb") as out:
+            while True:
+                chunk = await upload.read(1024 * 1024)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > MAX_PHOTO_BYTES:
+                    raise HTTPException(
+                        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                        detail="Photo exceeds 12MB limit",
+                    )
+                out.write(chunk)
+    except HTTPException:
+        dest.unlink(missing_ok=True)
+        raise
+    except Exception as exc:  # noqa: BLE001
+        dest.unlink(missing_ok=True)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unable to store photo") from exc
+    finally:
+        await upload.close()
+    local_path = f"/curator-media/presidents/{dest_name}"
+    try:
+        cloud = StorageSettings.resolve()
+    except StorageError as exc:
+        dest.unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Cloud photo storage is misconfigured",
+        ) from exc
+    if not cloud:
+        return local_path
+    try:
+        key = object_key_for_president(name or str(president_id), suffix)
+        return upload_file(cloud, dest, key)
+    except (StorageError, OSError, ValueError) as exc:
+        dest.unlink(missing_ok=True)
+        logger.warning("Cloud president photo upload failed: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="Unable to store photo in cloud storage",

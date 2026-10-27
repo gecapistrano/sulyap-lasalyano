@@ -36,6 +36,11 @@ REQUIRED_TEXT_MARKERS: dict[Path, list[str]] = {
         "Depends(verify_csrf_token)",
         "require_roles(UserRole.admin)",
     ],
+    ROOT / "backend" / "app" / "routers" / "presidents.py": [
+        "Depends(verify_csrf_token)",
+        "/{president_id}/photo",
+        "require_roles(UserRole.admin, UserRole.editor)",
+    ],
     ROOT / "backend" / "app" / "routers" / "auth.py": [
         "httponly\": True",
         "key=\"csrf_token\"",

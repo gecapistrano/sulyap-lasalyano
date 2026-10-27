@@ -93,10 +93,30 @@ def list_presidents(response: Response, db: Session = Depends(get_db)) -> list[C
             service=row.service,
             icon=row.icon,
             biography=getattr(row, "biography", "") or "",
-            photo_url=passthrough_media_url(getattr(row, "photo_url", "") or ""),
+            photo_url=_catalog_president_photo_url(row),
         )
         for row in rows
     ]
+
+
+def _catalog_president_photo_url(row: President) -> str:
+    stored = passthrough_media_url(getattr(row, "photo_url", "") or "")
+    if stored.startswith("/curator-media/"):
+        return f"/catalog/presidents/{row.id}/photo"
+    return stored
+
+
+@router.get("/presidents/{president_id}/photo")
+def get_catalog_president_photo(president_id: int, db: Session = Depends(get_db)):
+    row = db.scalar(
+        select(President).where(President.id == president_id, President.published.is_(True))
+    )
+    if not row:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="President not found")
+    served = photo_file_or_redirect(row.photo_url)
+    if not served:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Photo not found")
+    return served
 
 
 @router.get("/tags", response_model=list[TagOut])

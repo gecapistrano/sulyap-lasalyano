@@ -252,6 +252,21 @@ class LocalMediaPreferTests(unittest.TestCase):
         self.assertIsInstance(response, RedirectResponse)
         self.assertEqual(response.headers.get("location"), url)
 
+    def test_president_upload_key_resolves_local_file(self) -> None:
+        name = "3_aaaaaaaaaaaaaaaa.jpg"
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / name).write_bytes(b"jpeg")
+            with patch("app.services.photo_uploads.PRESIDENT_PHOTOS_ROOT", root):
+                found = photo_path_for_media_key(f"/curator-media/presidents/{name}")
+                self.assertIsNotNone(found)
+                self.assertEqual(found.name, name)
+                served = photo_file_or_redirect(f"/curator-media/presidents/{name}")
+                self.assertIsInstance(served, FileResponse)
+
+    def test_president_upload_key_rejects_traversal(self) -> None:
+        self.assertIsNone(photo_path_for_media_key("/curator-media/presidents/../secrets.jpg"))
+
 
 if __name__ == "__main__":
     unittest.main()

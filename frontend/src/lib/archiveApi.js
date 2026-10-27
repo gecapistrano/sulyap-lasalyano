@@ -77,6 +77,9 @@ export function presidentPortraitSrc(row) {
   const url = String(row?.photo_url || row?.photoUrl || '').trim()
   const home = resolveStaticHomeUrl()
   if (/^https?:\/\//i.test(url)) return url
+  if (url.startsWith('/curator-media/') || url.startsWith('/catalog/')) {
+    return resolveMediaUrl(url)
+  }
   const relative = url.startsWith('/') ? url : ''
   if (relative) {
     try {
@@ -305,6 +308,15 @@ export async function uploadArtifactPhoto(artifactId, file) {
   const formData = new FormData()
   formData.append('file', file, file.name || 'photo.jpg')
   return apiClient.upload(`/artifacts/${id}/photo`, formData)
+}
+
+export async function uploadPresidentPhoto(presidentId, file) {
+  const id = Number(presidentId)
+  if (!Number.isFinite(id)) throw new Error('Invalid president id')
+  if (!(file instanceof File)) throw new Error('Invalid file')
+  const formData = new FormData()
+  formData.append('file', file, file.name || 'photo.jpg')
+  return apiClient.upload(`/presidents/${id}/photo`, formData)
 }
 
 export async function llmSuggest(artifactId) {

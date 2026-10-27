@@ -23,6 +23,7 @@ import {
   updatePresident,
   uploadArtifactModel,
   uploadArtifactPhoto,
+  uploadPresidentPhoto,
 } from '../lib/archiveApi'
 import { env, goToStaticHome } from '../config/env'
 import { t } from '../i18n'
@@ -109,6 +110,22 @@ function artifactToForm(row, presidents = []) {
   }
 }
 
+function presidentToForm(row) {
+  if (!row) return { ...EMPTY_PRESIDENT }
+  return {
+    name: row.name || '',
+    service: row.service || '',
+    icon: row.icon || '👤',
+    biography: row.biography || '',
+    photo_url: row.photo_url || '',
+    published: Boolean(row.published),
+  }
+}
+
+function recordsMatch(left, right) {
+  return JSON.stringify(left) === JSON.stringify(right)
+}
+
 /** Catalog photo for published rows; cookie fetch only when that URL is missing. */
 function CuratorPhoto({ artifactId, idCode, imageUrl, language = 'English' }) {
   const publicSrc = catalogImageSrc(idCode, imageUrl)
@@ -170,6 +187,21 @@ function CuratorPhoto({ artifactId, idCode, imageUrl, language = 'English' }) {
   )
 }
 
+function curatorSessionLabel(user) {
+  const named = String(user?.name || user?.display_name || '').trim()
+  if (named) return named
+  const email = String(user?.email || '').trim()
+  if (!email) return ''
+  if (email.toLowerCase() === 'curator@example.com') return 'admin'
+  const local = email.includes('@') ? email.slice(0, email.indexOf('@')) : email
+  return local
+    .replace(/[._-]+/g, ' ')
+    .split(' ')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ')
+}
+
 function CuratorThumb({ src, alt = '' }) {
   const [ok, setOk] = useState(Boolean(src))
   useEffect(() => {
@@ -185,6 +217,106 @@ function CuratorThumb({ src, alt = '' }) {
       alt={alt}
       onError={() => setOk(false)}
     />
+  )
+}
+
+const CURATOR_THEME_KEY = 'sl_curatorTheme'
+const LOGO_LIGHT = '/logo/LOGO_Light-Mode.png'
+const LOGO_DARK = '/logo/LOGO_Dark-Mode.png'
+
+function readCuratorDark() {
+  try {
+    return window.localStorage.getItem(CURATOR_THEME_KEY) === 'dark'
+  } catch {
+    return false
+  }
+}
+
+function PresidentPhoto({ presidentId, name, photoUrl, language = 'English' }) {
+  const [src, setSrc] = useState('')
+  const [missing, setMissing] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    let objectUrl = ''
+    const stored = String(photoUrl || '').trim()
+    const fallback = presidentPortraitSrc({ name, photo_url: stored })
+    setMissing(false)
+    setSrc('')
+
+    const useFallback = () => {
+      if (cancelled) return
+      if (fallback) setSrc(fallback)
+      else setMissing(true)
+    }
+
+    if (/^https?:\/\//i.test(stored)) {
+      setSrc(stored)
+      return undefined
+    }
+    if (!presidentId || !env.apiConfigured) {
+      useFallback()
+      return undefined
+    }
+    fetch(`${env.apiBaseUrl}/presidents/${presidentId}/photo`, { credentials: 'include' })
+      .then((res) => {
+        if (!res.ok) throw new Error('photo missing')
+        return res.blob()
+      })
+      .then((blob) => {
+        if (cancelled) return
+        objectUrl = URL.createObjectURL(blob)
+        setSrc(objectUrl)
+      })
+      .catch(useFallback)
+    return () => {
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [presidentId, name, photoUrl])
+
+  if (missing) {
+    return (
+      <div className="curator-photo-empty" aria-hidden>
+        <span>{t(language, 'curator.noPhoto')}</span>
+      </div>
+    )
+  }
+  if (!src) {
+    return (
+      <div className="curator-photo-empty">
+        <span>{t(language, 'curator.loading')}</span>
+      </div>
+    )
+  }
+  return (
+    <img
+      className="curator-photo-preview"
+      src={src}
+      alt={name || t(language, 'curator.profilePhoto')}
+      onError={() => setMissing(true)}
+    />
+  )
+}
+
+function CuratorSectionTabs({ language, tab, onArtifacts, onPresidents }) {
+  return (
+    <nav className="curator-tabs" aria-label={t(language, 'curator.sectionsAria')}>
+      <button
+        type="button"
+        className={`curator-tab${tab === 'artifacts' ? ' is-active' : ''}`}
+        onClick={onArtifacts}
+      >
+        {t(language, 'curator.tabArtifacts')}
+      </button>
+      <button
+        type="button"
+        className={`curator-tab${tab === 'presidents' ? ' is-active' : ''}`}
+        onClick={onPresidents}
+      >
+        {t(language, 'curator.tabPresidents')}
+      </button>
+    </nav>
   )
 }
 
@@ -218,8 +350,34 @@ export default function CuratorDesk({ language = 'English' }) {
   /** Accordion: which president group is open (null = all collapsed). */
   const [openPresident, setOpenPresident] = useState(null)
   const [focusPresident, setFocusPresident] = useState('')
-  const [editorSection, setEditorSection] = useState('record')
   const [mobilePane, setMobilePane] = useState('list')
+  const [darkMode, setDarkMode] = useState(false)
+
+  useEffect(() => {
+    setDarkMode(readCuratorDark())
+  }, [])
+
+  const toggleDarkMode = useCallback(() => {
+    setDarkMode((prev) => {
+      const next = !prev
+      try {
+        window.localStorage.setItem(CURATOR_THEME_KEY, next ? 'dark' : 'light')
+      } catch {
+        /* private mode */
+      }
+      return next
+    })
+  }, [])
+
+  const showArtifacts = useCallback(() => {
+    setTab('artifacts')
+    setMobilePane('list')
+  }, [])
+
+  const showPresidents = useCallback(() => {
+    setTab('presidents')
+    setMobilePane('list')
+  }, [])
 
   const backendReady = isBackendConfigured()
 
@@ -344,7 +502,6 @@ export default function CuratorDesk({ language = 'English' }) {
 
   const selectArtifact = useCallback((id) => {
     setSelectedId(id)
-    setEditorSection('record')
     setMobilePane('editor')
     const row = rows.find((r) => r.id === id)
     if (row) {
@@ -369,19 +526,17 @@ export default function CuratorDesk({ language = 'English' }) {
   }, [selected, presidents])
 
   useEffect(() => {
-    if (!selectedPresident) {
-      setPresidentForm(EMPTY_PRESIDENT)
-      return
-    }
-    setPresidentForm({
-      name: selectedPresident.name || '',
-      service: selectedPresident.service || '',
-      icon: selectedPresident.icon || '👤',
-      biography: selectedPresident.biography || '',
-      photo_url: selectedPresident.photo_url || '',
-      published: Boolean(selectedPresident.published),
-    })
+    setPresidentForm(presidentToForm(selectedPresident))
   }, [selectedPresident])
+
+  const artifactDirty = useMemo(
+    () => Boolean(selected) && !recordsMatch(form, artifactToForm(selected, presidents)),
+    [selected, presidents, form],
+  )
+  const presidentDirty = useMemo(
+    () => Boolean(selectedPresident) && !recordsMatch(presidentForm, presidentToForm(selectedPresident)),
+    [selectedPresident, presidentForm],
+  )
 
   const handleLogin = async (event) => {
     event.preventDefault()
@@ -425,7 +580,7 @@ export default function CuratorDesk({ language = 'English' }) {
 
   const handleSaveArtifact = async (event) => {
     event.preventDefault()
-    if (!selectedId) return
+    if (!selectedId || !artifactDirty) return
     setBusy(true)
     setSaveMsg('')
     setSaveError('')
@@ -584,7 +739,7 @@ export default function CuratorDesk({ language = 'English' }) {
 
   const handleSavePresident = async (event) => {
     event.preventDefault()
-    if (!selectedPresidentId) return
+    if (!selectedPresidentId || !presidentDirty) return
     setBusy(true)
     try {
       const updated = await updatePresident(selectedPresidentId, {
@@ -623,6 +778,25 @@ export default function CuratorDesk({ language = 'English' }) {
     }
   }
 
+  const handlePresidentPhotoUpload = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !selectedPresidentId) return
+    setBusy(true)
+    setUploadMsg('')
+    setUploadError('')
+    try {
+      const updated = await uploadPresidentPhoto(selectedPresidentId, file)
+      setPresidents((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
+      setPresidentForm((prev) => ({ ...prev, photo_url: updated.photo_url || prev.photo_url }))
+      setUploadMsg(t(language, 'curator.photoSaved'))
+    } catch {
+      setUploadError(t(language, 'curator.photoFail'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const handleDeletePresident = async () => {
     if (!selectedPresidentId || !window.confirm(t(language, 'curator.deletePresidentConfirm'))) return
     setBusy(true)
@@ -644,51 +818,35 @@ export default function CuratorDesk({ language = 'English' }) {
     setMobilePane('editor')
   }
 
+  const sessionLabel = user ? curatorSessionLabel(user) : ''
+
   return (
-    <div className={`curator-root curator-dark${user ? ' is-authed' : ''}`}>
+    <div className={`curator-root${user ? ' is-authed' : ''}${darkMode ? ' curator-dark' : ''}`}>
       <header className="curator-header">
         <button type="button" className="curator-back" onClick={handleBack} aria-label={t(language, 'nav.back')}>
           ← Back
         </button>
-        <div className="curator-header-main">
-          <h1 className="curator-title">{t(language, 'curator.title')}</h1>
+        <h1 className="curator-title">
+          {t(language, 'curator.title')}
+          {sessionLabel ? <span className="curator-title-user">{` - ${sessionLabel}`}</span> : null}
+        </h1>
+        <div className="curator-header-actions">
+          <button
+            type="button"
+            className="curator-theme-switch"
+            role="switch"
+            aria-checked={darkMode}
+            aria-label={t(language, 'curator.themeSwitch')}
+            onClick={toggleDarkMode}
+          >
+            <span className="curator-theme-knob" aria-hidden />
+          </button>
           {user ? (
-            <nav className="curator-tabs" aria-label={t(language, 'curator.sectionsAria')}>
-              <button
-                type="button"
-                className={`curator-tab${tab === 'artifacts' ? ' is-active' : ''}`}
-                onClick={() => {
-                  setTab('artifacts')
-                  setMobilePane('list')
-                }}
-              >
-                {t(language, 'curator.tabArtifacts')}
-              </button>
-              <button
-                type="button"
-                className={`curator-tab${tab === 'presidents' ? ' is-active' : ''}`}
-                onClick={() => {
-                  setTab('presidents')
-                  setMobilePane('list')
-                }}
-              >
-                {t(language, 'curator.tabPresidents')}
-              </button>
-            </nav>
-          ) : null}
-        </div>
-        {user ? (
-          <div className="curator-header-actions">
-            <span className="curator-user-chip" title={user.email || ''}>
-              {user.email || t(language, 'curator.role')}
-            </span>
             <button type="button" className="curator-text-btn" onClick={handleLogout} disabled={busy}>
               {t(language, 'curator.logout')}
             </button>
-          </div>
-        ) : (
-          <span className="curator-header-spacer" />
-        )}
+          ) : null}
+        </div>
       </header>
 
       {!backendReady ? <p className="curator-banner">{t(language, 'curator.noApi')}</p> : null}
@@ -697,7 +855,14 @@ export default function CuratorDesk({ language = 'English' }) {
         <p className="curator-muted curator-boot">{t(language, 'curator.checking')}</p>
       ) : !user ? (
         <form className="curator-login" onSubmit={handleLogin}>
-          <p className="curator-lead">{t(language, 'curator.lead')}</p>
+          <div className="curator-login-brand">
+            <img
+              className="curator-login-logo"
+              src={darkMode ? LOGO_DARK : LOGO_LIGHT}
+              alt={t(language, 'home.brand')}
+            />
+            <p className="curator-lead">{t(language, 'curator.lead')}</p>
+          </div>
           <p className="curator-muted">{t(language, 'curator.hint')}</p>
           <label className="curator-label">
             {t(language, 'curator.email')}
@@ -724,7 +889,13 @@ export default function CuratorDesk({ language = 'English' }) {
         <div className={`curator-shell curator-pane-${mobilePane}`}>
           <aside className="curator-nav">
             <div className="curator-nav-toolbar">
-              <button type="button" className="curator-primary curator-nav-add" onClick={handleCreateArtifact} disabled={busy}>
+              <CuratorSectionTabs
+                language={language}
+                tab={tab}
+                onArtifacts={showArtifacts}
+                onPresidents={showPresidents}
+              />
+              <button type="button" className="curator-text-btn curator-nav-add" onClick={handleCreateArtifact} disabled={busy}>
                 {t(language, 'curator.addArtifact')}
               </button>
               <label className="curator-nav-search">
@@ -858,7 +1029,7 @@ export default function CuratorDesk({ language = 'English' }) {
                     <button type="button" className="curator-text-btn curator-danger" onClick={handleDeleteArtifact} disabled={busy}>
                       {t(language, 'curator.delete')}
                     </button>
-                    <button type="submit" className="curator-primary" disabled={busy}>
+                    <button type="submit" className="curator-primary" disabled={busy || !artifactDirty}>
                       {t(language, 'curator.save')}
                     </button>
                   </div>
@@ -871,23 +1042,9 @@ export default function CuratorDesk({ language = 'English' }) {
                   </div>
                 )}
 
-                <div className="curator-section-tabs" role="tablist" aria-label={t(language, 'curator.editSectionsAria')}>
-                  {EDITOR_SECTIONS.map((section) => (
-                    <button
-                      key={section.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={editorSection === section.id}
-                      className={`curator-section-tab${editorSection === section.id ? ' is-active' : ''}`}
-                      onClick={() => setEditorSection(section.id)}
-                    >
-                      {t(language, section.labelKey)}
-                    </button>
-                  ))}
-                </div>
-
                 <div className="curator-section-body">
-                  {editorSection === 'record' ? (
+                  <section className="curator-block" aria-labelledby="curator-block-record">
+                    <h3 id="curator-block-record" className="curator-block-title">{t(language, EDITOR_SECTIONS[0].labelKey)}</h3>
                     <div className="curator-section-grid">
                       <label className="curator-label">
                         {t(language, 'curator.field.accessionId')}
@@ -949,9 +1106,10 @@ export default function CuratorDesk({ language = 'English' }) {
                         />
                       </label>
                     </div>
-                  ) : null}
+                  </section>
 
-                  {editorSection === 'catalog' ? (
+                  <section className="curator-block" aria-labelledby="curator-block-catalog">
+                    <h3 id="curator-block-catalog" className="curator-block-title">{t(language, EDITOR_SECTIONS[1].labelKey)}</h3>
                     <div className="curator-section-grid">
                       <label className="curator-label">
                         {t(language, 'curator.field.yearAcquired')}
@@ -1018,9 +1176,10 @@ export default function CuratorDesk({ language = 'English' }) {
                         </div>
                       </div>
                     </div>
-                  ) : null}
+                  </section>
 
-                  {editorSection === 'media' ? (
+                  <section className="curator-block" aria-labelledby="curator-block-media">
+                    <h3 id="curator-block-media" className="curator-block-title">{t(language, EDITOR_SECTIONS[2].labelKey)}</h3>
                     <div className="curator-media-layout">
                       <div className="curator-media-preview">
                         <p className="curator-media-label">{t(language, 'curator.photoLabel')}</p>
@@ -1062,9 +1221,10 @@ export default function CuratorDesk({ language = 'English' }) {
                         {uploadError ? <p className="curator-error">{uploadError}</p> : null}
                       </div>
                     </div>
-                  ) : null}
+                  </section>
 
-                  {editorSection === 'assist' ? (
+                  <section className="curator-block" aria-labelledby="curator-block-assist">
+                    <h3 id="curator-block-assist" className="curator-block-title">{t(language, EDITOR_SECTIONS[3].labelKey)}</h3>
                     <div className="curator-assist">
                       <label className="curator-check">
                         <input
@@ -1092,7 +1252,7 @@ export default function CuratorDesk({ language = 'English' }) {
                         </p>
                       )}
                     </div>
-                  ) : null}
+                  </section>
                 </div>
               </form>
             )}
@@ -1102,7 +1262,13 @@ export default function CuratorDesk({ language = 'English' }) {
         <div className={`curator-shell curator-pane-${mobilePane}`}>
           <aside className="curator-nav">
             <div className="curator-nav-toolbar">
-              <button type="button" className="curator-primary curator-nav-add" onClick={handleCreatePresident} disabled={busy}>
+              <CuratorSectionTabs
+                language={language}
+                tab={tab}
+                onArtifacts={showArtifacts}
+                onPresidents={showPresidents}
+              />
+              <button type="button" className="curator-text-btn curator-nav-add" onClick={handleCreatePresident} disabled={busy}>
                 {t(language, 'curator.addPresident')}
               </button>
               <p className="curator-list-meta">
@@ -1169,7 +1335,7 @@ export default function CuratorDesk({ language = 'English' }) {
                     <button type="button" className="curator-text-btn curator-danger" onClick={handleDeletePresident} disabled={busy}>
                       {t(language, 'curator.delete')}
                     </button>
-                    <button type="submit" className="curator-primary" disabled={busy}>
+                    <button type="submit" className="curator-primary" disabled={busy || !presidentDirty}>
                       {t(language, 'curator.save')}
                     </button>
                   </div>
@@ -1210,18 +1376,19 @@ export default function CuratorDesk({ language = 'English' }) {
                       />
                     </label>
                     <div className="curator-label curator-span-2">
-                      <p className="curator-media-label">{t(language, 'curator.photoLabel')}</p>
-                      {presidentPortraitSrc({ name: presidentForm.name, photo_url: presidentForm.photo_url }) ? (
-                        <img
-                          className="curator-photo-preview"
-                          src={presidentPortraitSrc({ name: presidentForm.name, photo_url: presidentForm.photo_url })}
-                          alt={presidentForm.name || t(language, 'curator.photoAlt')}
-                        />
-                      ) : (
-                        <div className="curator-photo-empty" aria-hidden>
-                          <span>{t(language, 'curator.noPhoto')}</span>
-                        </div>
-                      )}
+                      <p className="curator-media-label">{t(language, 'curator.profilePhoto')}</p>
+                      <PresidentPhoto
+                        language={language}
+                        presidentId={selectedPresident.id}
+                        name={presidentForm.name}
+                        photoUrl={presidentForm.photo_url}
+                      />
+                      <label className="curator-file-btn">
+                        {t(language, 'curator.uploadPhoto')}
+                        <input type="file" accept="image/*" onChange={handlePresidentPhotoUpload} disabled={busy} />
+                      </label>
+                      {uploadMsg ? <p className="curator-ok">{uploadMsg}</p> : null}
+                      {uploadError ? <p className="curator-error">{uploadError}</p> : null}
                       <label className="curator-label">
                         {t(language, 'curator.field.portraitUrl')}
                         <input

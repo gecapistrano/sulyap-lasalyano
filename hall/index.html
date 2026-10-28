@@ -55,7 +55,7 @@
 </script>
 <link rel="stylesheet" href="styles/01-tokens.css?v=17">
 <link rel="stylesheet" href="styles/13-page-tx.css?v=8">
-<link rel="stylesheet" href="styles/02-hero.css?v=76">
+<link rel="stylesheet" href="styles/02-hero.css?v=77">
 <link rel="stylesheet" href="styles/03-stage.css?v=50">
 <link rel="stylesheet" href="styles/04-view-chrome.css?v=37">
 <link rel="stylesheet" href="styles/05-sections.css?v=50">
@@ -65,12 +65,12 @@
 <link rel="stylesheet" href="styles/09-feedback.css?v=22">
 <link rel="stylesheet" href="styles/10-site-guide.css?v=8">
 <script defer src="scripts/01-hero.js?v=22"></script>
-<script defer src="scripts/02-i18n.js?v=114"></script>
+<script defer src="scripts/02-i18n.js?v=115"></script>
 <script defer src="scripts/03-artwork.js"></script>
 <script defer src="scripts/05-view-chrome.js?v=36"></script>
 <script defer src="scripts/06-theme.js"></script>
 <script defer src="scripts/07-routing.js?v=26"></script>
-<script defer src="scripts/08-progress.js?v=27"></script>
+<script defer src="scripts/08-progress.js?v=28"></script>
 <script defer src="scripts/09-a11y.js?v=2"></script>
 <script defer src="scripts/10-feedback.js?v=18"></script>
 <script defer src="scripts/11-header-particles.js?v=4"></script>
@@ -400,7 +400,8 @@
           <span data-i="cta.hint">Are you onsite at the museum?</span>
         </p>
         <a class="btn btn-primary" href="scan.html"><span data-i="cta.scan">Scan artifacts now!</span></a>
-        <a class="hero-cta-link" href="knowledge-graph.html" data-i="cta.kg">View Knowledge Graph -></a>
+        <a class="btn btn-primary" href="knowledge-graph.html"><span data-i="cta.kg">View Knowledge Graph</span></a>
+        <a class="hero-cta-link" href="#about-knowledge-graph" data-i="cta.kgWhat">What's a knowledge graph?</a>
       </nav>
     </section>
 
@@ -568,7 +569,7 @@
             </a>
           </article>
 
-          <article class="nx-edu-card" role="listitem">
+          <article class="nx-edu-card" id="about-knowledge-graph" role="listitem">
             <div class="nx-edu-card-head">
               <img class="nx-edu-logo" src="assets/icons/icon-graph.svg?v=1" alt="" width="44" height="44" decoding="async">
               <div class="nx-edu-card-id">

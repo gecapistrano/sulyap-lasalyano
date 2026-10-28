@@ -20,7 +20,8 @@ export function buildRest(locale) {
     'cta.explore': 'Parcourir la collection',
     'cta.history': "Voir l'histoire",
     'cta.scan': 'Scannez des artefacts maintenant !',
-    'cta.kg': 'Voir Knowledge Graph ->',
+    'cta.kg': 'Voir Knowledge Graph',
+    'cta.kgWhat': "Qu'est-ce qu'un knowledge graph ?",
     'cta.hint': 'Êtes-vous sur place au musée ?',
     'ag.title': 'À propos',
     'ag.copy':
@@ -278,7 +279,8 @@ export function buildRest(locale) {
     'cta.explore': '浏览藏品',
     'cta.history': '查看历史',
     'cta.scan': '立即扫描藏品！',
-    'cta.kg': '查看 Knowledge Graph ->',
+    'cta.kg': '查看 Knowledge Graph',
+    'cta.kgWhat': '什么是 Knowledge Graph？',
     'cta.hint': '您现在在博物馆现场吗？',
     'ag.title': '关于',
     'ag.copy':
@@ -532,7 +534,8 @@ export function buildRest(locale) {
     'cta.explore': '컬렉션 둘러보기',
     'cta.history': '역사 보기',
     'cta.scan': '지금 유물 스캔하기!',
-    'cta.kg': 'Knowledge Graph 보기 ->',
+    'cta.kg': 'Knowledge Graph 보기',
+    'cta.kgWhat': 'Knowledge Graph가 뭔가요?',
     'cta.hint': '지금 박물관에 계신가요?',
     'ag.title': '소개',
     'ag.copy':
@@ -786,7 +789,8 @@ export function buildRest(locale) {
     'cta.explore': 'コレクションを見る',
     'cta.history': '歴史を見る',
     'cta.scan': '今すぐ所蔵品をスキャン！',
-    'cta.kg': 'Knowledge Graph を見る ->',
+    'cta.kg': 'Knowledge Graph を見る',
+    'cta.kgWhat': 'Knowledge Graph とは？',
     'cta.hint': 'いま博物館にいますか？',
     'ag.title': '概要',
     'ag.copy':

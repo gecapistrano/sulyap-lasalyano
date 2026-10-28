@@ -1,5 +1,8 @@
 /* Black-fade loading screen between hall pages (home, presidents, scan, KG). */
 (function(){
+  try {
+    if (new URLSearchParams(location.search).get('embed') === '1') return;
+  } catch (e) {}
   var KEY = 'sl_page_tx';
   var LEAVE_MS = 320;
   var ENTER_HOLD_MS = 480;

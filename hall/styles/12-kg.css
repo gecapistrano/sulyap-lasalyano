@@ -102,21 +102,59 @@
 .kg-back-text{
   transition:opacity .3s ease;
 }
-.kg-back-x{
+.kg-back-arrow{
   position:absolute;
   inset:0;
   margin:auto;
-  width:16px;
-  height:16px;
+  width:18px;
+  height:18px;
   display:block;
   opacity:0;
   pointer-events:none;
   transition:opacity .3s ease;
 }
+.kg-item-close{
+  width:2.65rem;
+  height:2.65rem;
+  margin:0;
+  padding:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  border:1px solid rgba(196,164,132,.42);
+  border-radius:50%;
+  background:rgba(26,20,16,.55);
+  color:rgba(255,255,255,.92);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.kg-item-close[hidden]{ display:none !important; }
+.kg-item-close svg{
+  display:block;
+  width:16px;
+  height:16px;
+}
+.kg-item-close:hover,
+.kg-item-close:focus-visible{
+  background:rgba(26,20,16,.78);
+  border-color:rgba(196,164,132,.7);
+  color:#fff;
+}
+.kg-item-close:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:4px;
+}
+.kg-item-close:active{
+  transform:scale(.94);
+}
+.kg-page.is-item-open .kg-item-close,
+.kg-page.is-item-leaving .kg-item-close{
+  display:flex;
+}
 .kg-page.is-item-open .kg-back-text,
 .kg-page.is-item-leaving .kg-back-text{ opacity:0; }
-.kg-page.is-item-open .kg-back-x,
-.kg-page.is-item-leaving .kg-back-x{ opacity:1; }
+.kg-page.is-item-open .kg-back-arrow,
+.kg-page.is-item-leaving .kg-back-arrow{ opacity:1; }
 .kg-page.is-item-open .kg-back,
 .kg-page.is-item-leaving .kg-back{
   width:2.65rem;
@@ -140,6 +178,12 @@
 }
 .kg-page.is-item-open .kg-back:active{
   transform:scale(.94);
+}
+.kg-page.is-item-open:not(.has-item-history) .kg-back,
+.kg-page.is-item-leaving:not(.has-item-history) .kg-back{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
 }
 
 .kg-title{
@@ -743,6 +787,74 @@
   overflow:visible;
 }
 .kg-item-overlay[hidden]{ display:none !important; }
+
+.kg-pres-overlay{
+  position:absolute;
+  inset:0;
+  z-index:19;
+  pointer-events:none;
+  overflow:visible;
+}
+.kg-pres-overlay[hidden]{ display:none !important; }
+.kg-pres-info{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  pointer-events:none;
+  transform:translateY(110%);
+}
+.kg-pres-overlay.is-in .kg-pres-info{
+  animation:kg-item-in .4s cubic-bezier(.32,.72,0,1) both;
+}
+.kg-pres-overlay.is-out .kg-pres-info{
+  animation:kg-item-out .32s ease-in both;
+}
+.kg-pres-window{
+  --sheet-peek:4.6rem;
+  pointer-events:auto;
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  height:var(--sheet-peek);
+  min-height:0;
+  margin:0;
+  background:rgba(5,10,8,.94);
+  border-top:1px solid rgba(196,164,132,.38);
+  border-radius:1.35rem 1.35rem 0 0;
+  box-shadow:0 -12px 36px rgba(0,0,0,.28);
+  overflow:hidden;
+  transition:height .38s cubic-bezier(.32,.72,0,1);
+}
+.kg-page.is-pres-window-open .kg-pres-window{
+  height:min(88dvh, calc(100dvh - 5.25rem));
+}
+.kg-pres-peek{
+  flex-shrink:0;
+  padding:1.05rem 1.15rem .85rem;
+}
+.kg-page.is-pres-window-open .kg-pres-peek{ display:none; }
+.kg-pres-name{
+  margin:0;
+  font-family:var(--serif);
+  font-size:clamp(1.05rem, 3.4vw, 1.35rem);
+  font-weight:600;
+  line-height:1.2;
+  color:rgba(247,244,239,.95);
+}
+.kg-pres-frame{
+  display:none;
+  flex:1;
+  width:100%;
+  min-height:0;
+  border:0;
+  background:#050a08;
+}
+.kg-page.is-pres-window-open .kg-pres-frame{ display:block; }
 .kg-item-stage{
   position:absolute;
   inset:0;
@@ -750,7 +862,7 @@
   pointer-events:auto;
   touch-action:none;
   opacity:0;
-  background:radial-gradient(ellipse at 50% 40%, rgba(28,20,16,.42), rgba(8,10,9,.9) 74%);
+  background:radial-gradient(ellipse at 50% 40%, #d8d3cb, #c6c1b8 74%);
   transition:opacity .3s ease;
 }
 .kg-item-overlay.is-in .kg-item-stage{ opacity:1; }
@@ -853,7 +965,8 @@
   display:block;
   transition:transform .28s cubic-bezier(.32,.72,0,1);
 }
-.kg-page.is-item-sheet-open .kg-sheet__arrow svg{
+.kg-page.is-item-sheet-open .kg-sheet__arrow svg,
+.kg-page.is-pres-window-open #kgPresToggle svg{
   transform:rotate(180deg);
 }
 .kg-sheet__peek{
@@ -1012,14 +1125,20 @@
   .kg-sheet,
   .kg-sheet__arrow svg,
   .kg-back-text,
-  .kg-back-x,
+  .kg-back-arrow,
+  .kg-item-close,
   .kg-title-rest,
   .kg-title-code{
     animation:none !important;
     transition:none !important;
   }
   .kg-item-overlay.is-in .kg-item-info,
-  .kg-item-overlay.is-out .kg-item-info{
+  .kg-item-overlay.is-out .kg-item-info,
+  .kg-pres-overlay.is-in .kg-pres-info,
+  .kg-pres-overlay.is-out .kg-pres-info,
+  .kg-pres-window{
     transform:none;
+    animation:none !important;
+    transition:none !important;
   }
 }

@@ -55,12 +55,12 @@
 </script>
 <link rel="stylesheet" href="styles/01-tokens.css?v=17">
 <link rel="stylesheet" href="styles/13-page-tx.css?v=8">
-<link rel="stylesheet" href="styles/12-kg.css?v=34">
-<link rel="stylesheet" href="styles/14-sheet-related.css?v=1">
-<script defer src="scripts/02-i18n.js?v=114"></script>
+<link rel="stylesheet" href="styles/12-kg.css?v=38">
+<link rel="stylesheet" href="styles/14-sheet-related.css?v=3">
+<script defer src="scripts/02-i18n.js?v=115"></script>
 <script defer src="scripts/09-a11y.js?v=2"></script>
 <script defer src="vendor/3d-force-graph/3d-force-graph.min.js?v=1801"></script>
-<script defer src="scripts/14-kg.js?v=5"></script>
+<script defer src="scripts/14-kg.js?v=6"></script>
 <script defer src="scripts/16-page-tx.js?v=20"></script>
 <script type="importmap">
 {
@@ -69,7 +69,7 @@
   }
 }
 </script>
-<script type="module" src="scripts/15-kg-graph.js?v=61"></script>
+<script type="module" src="scripts/15-kg-graph.js?v=72"></script>
 <script type="module" src="/scripts/18-pwa.js?v=1"></script>
 </head>
 <body class="kg-page is-booting">
@@ -96,13 +96,18 @@
   <header class="kg-chrome">
     <button type="button" class="kg-back" id="kgBack" data-i-label="kg.backLabel" aria-label="Go back">
       <span class="kg-back-text" data-i="kg.back">← Back</span>
-      <svg class="kg-back-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
+      <svg class="kg-back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
       </svg>
     </button>
     <h1 class="kg-title"><span class="kg-title-brand">Sulyap Lasalyano</span> <span class="kg-title-swap"><span class="kg-title-rest" data-i="kg.title">Knowledge Graph</span> <span class="kg-title-code" aria-hidden="true"></span></span></h1>
     <div class="kg-chrome-end">
+      <button type="button" class="kg-item-close" id="kgItemClose" hidden data-i-label="kg.closeItem" aria-label="Close item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
       <div class="lang-dd kg-lang" data-lang-dd>
         <button type="button" class="lang lang-dd-btn kg-lang-btn" aria-expanded="false" aria-haspopup="listbox" aria-controls="lang-menu-kg" data-i-label="lang">
           <span class="lang-dd-val">EN</span>
@@ -171,6 +176,22 @@
           </section>
           <section id="kgItemRelated" class="sheet-related" hidden></section>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="kgPresOverlay" class="kg-pres-overlay" hidden aria-hidden="true">
+    <div class="kg-pres-info">
+      <button type="button" id="kgPresToggle" class="kg-sheet__arrow" aria-expanded="true" data-i-label="scan.collapseDetails" aria-label="Hide details">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true">
+          <polyline points="6 14 12 8 18 14"></polyline>
+        </svg>
+      </button>
+      <div class="kg-pres-window" role="dialog" aria-labelledby="kgPresName">
+        <div class="kg-pres-peek">
+          <h2 id="kgPresName" class="kg-pres-name"></h2>
+        </div>
+        <iframe id="kgPresFrame" class="kg-pres-frame" title="President bibliography"></iframe>
       </div>
     </div>
   </div>

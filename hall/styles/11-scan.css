@@ -911,14 +911,13 @@
 }
 .scan-shell.is-result{
   background:
-    radial-gradient(ellipse 90% 70% at 50% 42%, rgba(38,30,24,.55) 0%, transparent 58%),
-    radial-gradient(ellipse 120% 80% at 50% 110%, rgba(0,0,0,.92) 0%, transparent 55%),
-    linear-gradient(180deg, #0c0b0a 0%, #161310 38%, #080807 100%);
+    radial-gradient(ellipse 90% 70% at 50% 42%, #d8d3cb 0%, transparent 58%),
+    linear-gradient(180deg, #cfcac2 0%, #c6c1b8 42%, #b7b2a9 100%);
 }
 .scan-shell.is-result .scan-atmosphere{
   opacity:1;
   visibility:visible;
-  background:linear-gradient(180deg, rgba(0,0,0,.45) 0%, transparent 22%, transparent 70%, rgba(0,0,0,.5) 100%);
+  background:linear-gradient(180deg, rgba(70,64,56,.12) 0%, transparent 22%, transparent 70%, rgba(70,64,56,.16) 100%);
 }
 .scan-sheet{
   --sheet-peek:5.15rem;

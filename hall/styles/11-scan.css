@@ -533,7 +533,7 @@
   will-change:transform,opacity;
   backface-visibility:hidden;
   opacity:1;
-  animation:scan-outline-in .18s ease-out both;
+  animation:none;
   transition:opacity .16s ease-out;
 }
 .scan-outline.is-leaving{

@@ -1,30 +1,31 @@
 # Ops runbook — handover (no laptop dependency)
 
-Daily work happens on the **hosted** site. The original developer’s PC is not required.
+Visitors use the hosted hall. Catalog changes are commits to this repository.
 
 ## Roles
 
 | Role | Tools |
 |------|--------|
-| Curator / admin | Production site → **Curator Desk** (`/curator`) |
+| Curator / admin | Local hall → `/curator`, then git commit and push |
 | ML operator | Training machine or CI + `ml/scripts/train_and_deploy.py` |
-| Platform owner | Vercel + Render + Supabase org accounts |
+| Platform owner | Vercel project for `hall/` |
 
 ## Add or edit an artifact
 
-1. Open `https://<vercel-host>/curator` and sign in.
-2. **Sulyap Lasalyano Artifacts** → Add or select a row.
-3. Fill Accession ID (`id_code`), title, full description; optional year/country/type.
-4. Upload curator photo and/or 3D model (`.glb` or `.obj`).
-5. Toggle **Published** when ready for visitors.
-6. Optional: enable **AI assist for this item** → Suggest with AI → Accept.
+1. On a machine with the repo, run `npm run dev:hall`.
+2. Open `http://127.0.0.1:8765/curator`.
+3. Edit the record and, if needed, replace its image. 3D files are added under `hall/models/catalog/{CODE}.glb`, then `node hall/scripts/build-sw.mjs`.
+4. Save the catalog file.
+5. Commit `hall/public/data/catalog.json`, any new image, and the service worker if the shell changed. Push to publish.
 
 ## Add or edit a president
 
-1. Curator Desk → **DLSU Presidents**.
-2. Edit name, service years, biography, portrait URL, published.
+1. On the local hall `/curator`, choose the president, edit the fields, and save the catalog file.
+2. Commit and push.
 
 ## Bulk import (occasional)
+
+The workbook importer below still targets the old FastAPI database. It does not update `hall/public/data/catalog.json`.
 
 1. Place workbook/CSV in `data/imports/` (or any path).
 2. On a machine with `DATABASE_URL` pointing at Supabase:

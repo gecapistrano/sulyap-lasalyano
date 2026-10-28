@@ -154,7 +154,7 @@ const en = {
   'curator.saving': 'Saving…',
   'curator.saved': 'Saved. Browse and scan will show the new copy.',
   'curator.checking': 'Checking session…',
-  'curator.noApi': 'Backend not configured. Set `NEXT_PUBLIC_API_BASE_URL` and start FastAPI.',
+  'curator.noApi': 'Catalog edits are files in the hall. On this computer run npm run dev:hall and open /curator, then commit hall/public/data/catalog.json.',
   'curator.search': 'Search title, RD code, president…',
   'curator.published': 'Published (visible in Browse / Scan catalog)',
   'curator.field.title': 'Title',

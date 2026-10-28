@@ -1,7 +1,6 @@
 # Supabase database setup (Sulyap Lasalyano)
 
-Your FastAPI backend talks to **Postgres**. Supabase hosts that Postgres.
-Visitors use the museum hall (`hall/`) → API → database (not the Supabase anon key from the browser). Curator Desk is the Next.js app.
+The public hall no longer reads Supabase or Postgres. Catalog text and images are files under `hall/public/data/catalog.json` and `hall/assets/catalog/`. This page is the old setup for the FastAPI service. Leave the Supabase project in place until the owner retires it.
 
 ---
 

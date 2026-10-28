@@ -10,7 +10,6 @@ import {
   deleteArtifact,
   deletePresident,
   getMe,
-  isBackendConfigured,
   catalogImageSrc,
   listArtifacts,
   listPresidentsAdmin,
@@ -379,7 +378,7 @@ export default function CuratorDesk({ language = 'English' }) {
     setMobilePane('list')
   }, [])
 
-  const backendReady = isBackendConfigured()
+  const backendReady = false
 
   const addTag = useCallback((raw) => {
     const label = String(raw ?? '').trim()
@@ -851,7 +850,7 @@ export default function CuratorDesk({ language = 'English' }) {
 
       {!backendReady ? <p className="curator-banner">{t(language, 'curator.noApi')}</p> : null}
 
-      {booting ? (
+      {!backendReady ? null : booting ? (
         <p className="curator-muted curator-boot">{t(language, 'curator.checking')}</p>
       ) : !user ? (
         <form className="curator-login" onSubmit={handleLogin}>

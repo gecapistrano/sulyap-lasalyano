@@ -1,12 +1,15 @@
 {
+  "id": "/",
   "name": "Sulyap Lasalyano",
-  "short_name": "Sulyap Lasalyano",
-  "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ],
-  "theme_color": "#00703C",
-  "background_color": "#FFFFFF",
+  "short_name": "Sulyap",
+  "description": "Presidents’ Memorabilia at De La Salle University–Dasmariñas.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "start_url": "/"
+  "background_color": "#122018",
+  "theme_color": "#122018",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
 }

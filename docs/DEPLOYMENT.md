@@ -1,13 +1,25 @@
 # Production deployment — Sulyap Lasalyano
 
-Live stack:
+The public site is the static hall on Vercel (root directory `hall`). Catalog records, images, and 3D models are files in this repository. The site does not call Supabase, Postgres, or the Render API.
+
+| What visitors get | Where it lives |
+|-------|------|
+| Pages, catalog JSON, photos, ONNX, WASM | `hall/` on Vercel |
+| 3D models | `hall/models/catalog/*.glb` (cached in the browser after first view) |
+| Curator edits | local `npm run dev:hall`, then `/curator`, then git commit and push |
+
+`node scripts/build-sw.mjs` runs in the Vercel build and writes `hall/sw.js`. Service worker updates ship when that file’s shell version changes. Old shell caches are deleted on activate. The model cache (`sl-models`) is kept across shell updates.
+
+The sections below describe the previous Render and Supabase setup. They are not required for the public site. Do not delete those cloud projects from here; the owner can retire them separately.
+
+Live stack that this repository no longer depends on:
 
 | Layer | Host |
 |-------|------|
 | Public UI (museum hall) | Vercel (`hall/`) |
-| Curator Desk | Vercel (`frontend/`) — staff only |
-| FastAPI API | Render (`backend/`, see `render.yaml`) |
-| Postgres + Storage | Supabase |
+| Curator Desk | local hall `/curator` (files in git) |
+| FastAPI API | Render (`backend/`, see `render.yaml`) — unused by the hall |
+| Postgres + Storage | Supabase — unused by the hall |
 
 ## 1. Supabase
 

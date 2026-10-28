@@ -926,7 +926,8 @@ function emitDict(obj, indent) {
   return lines.join('\n');
 }
 
-const runtime = `  var LANGS = ["en","fil","es","fr","zh","ko","ja"];
+const runtime = `  var I18N_ENABLED = false;
+  var LANGS = ["en","fil","es","fr","zh","ko","ja"];
   var LANG_META = {
     en:{abbr:"EN", label:"English", toast:"Switched to English", html:"en"},
     fil:{abbr:"FIL", label:"Filipino", toast:"Lumipat sa Filipino", html:"fil"},
@@ -982,6 +983,7 @@ const runtime = `  var LANGS = ["en","fil","es","fr","zh","ko","ja"];
   }
 
   function applyLang(l, quiet){
+    if(!I18N_ENABLED) l = "en";
     lang = LANGS.indexOf(l) >= 0 ? l : "en";
     store.set("pm-lang", lang);
     document.documentElement.lang = (LANG_META[lang] && LANG_META[lang].html) || lang;
@@ -1116,6 +1118,10 @@ const runtime = `  var LANGS = ["en","fil","es","fr","zh","ko","ja"];
   }
 
   document.querySelectorAll('[data-lang-dd]').forEach(function(dd){
+    if(!I18N_ENABLED){
+      dd.hidden = true;
+      return;
+    }
     var btn = dd.querySelector('.lang-dd-btn');
     var menu = dd.querySelector('.lang-dd-menu');
     if(menu) bindMenuOptions(menu);
@@ -1139,7 +1145,7 @@ const runtime = `  var LANGS = ["en","fil","es","fr","zh","ko","ja"];
     if(e.key === 'Escape') closeAllLang();
   });
 
-  applyLang(store.get("pm-lang") || "en", true);
+  applyLang(I18N_ENABLED ? (store.get("pm-lang") || "en") : "en", true);
 })();
 `;
 

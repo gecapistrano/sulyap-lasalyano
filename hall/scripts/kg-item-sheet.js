@@ -2,8 +2,8 @@
  * Knowledge Graph item overlay — Live Scan sheet layout over the constellation.
  * Memorabilia use the Live Scan sheet; presidents open the bibliography page in a collapsible window.
  */
-import { createModelStage } from './scan/model-stage.js?v=25'
-import { catalogModelSrc } from './catalog-models.js?v=7'
+import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
+import { catalogModelSrc } from './catalog-models.js?v=8'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=10'
 import { previousView, recordView } from './kg-item-nav.mjs?v=1'
 
@@ -134,6 +134,7 @@ export function createItemSheet(opts) {
       if (modelStage.setExpanded) modelStage.setExpanded(expanded);
       return;
     }
+    prefetchCatalogModel(src);
     var gen = (modelGen += 1);
     resetStage();
     ensureStage();

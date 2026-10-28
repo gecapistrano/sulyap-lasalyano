@@ -5,6 +5,17 @@
 import * as THREE from 'three'
 import { GLTFLoader } from '/vendor/three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from '/vendor/three/addons/libs/meshopt_decoder.module.js'
+import { catalogDetailUpgrade, catalogLightUrl } from '../catalog-models.js'
+
+const meshoptCores = typeof navigator !== 'undefined' && navigator.hardwareConcurrency
+  ? navigator.hardwareConcurrency
+  : 2
+if (MeshoptDecoder.useWorkers) {
+  try {
+    MeshoptDecoder.useWorkers(Math.max(1, Math.min(2, meshoptCores)))
+  } catch {
+  }
+}
 
 const MIN_DIST = 1.2
 const MAX_DIST = 3.55
@@ -258,12 +269,72 @@ async function fetchModelBuffer(url, onProgress) {
 
 function rememberBuffer(key, buf) {
   if (!key || !buf) return
+  const narrow = typeof window !== 'undefined' && window.innerWidth < 720
+  if (narrow && buf.byteLength > 8 * 1024 * 1024) {
+    modelBuffers.delete(key)
+    return
+  }
   modelBuffers.set(key, Promise.resolve(buf))
   while (modelBuffers.size > MODEL_CACHE_MAX) {
     const oldest = modelBuffers.keys().next().value
     if (!oldest || oldest === key) break
     modelBuffers.delete(oldest)
   }
+}
+
+const CLOSE_RADIUS = 1.75
+let previewCodesPromise = null
+
+function reducedPreviewCodes() {
+  if (typeof fetch !== 'function') return Promise.resolve(new Set())
+  if (!previewCodesPromise) {
+    previewCodesPromise = fetch('/models/catalog/light/manifest.json', { cache: 'force-cache' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => new Set((data && data.reduced) || []))
+      .catch(() => new Set())
+  }
+  return previewCodesPromise
+}
+
+function codeFromCatalogUrl(url) {
+  const path = String(url || '').split('?')[0].split('#')[0]
+  const match = path.match(/\/models\/catalog\/(?:light\/)?([A-Za-z0-9]+)\.glb$/i)
+  return match ? match[1].toUpperCase() : ''
+}
+
+function detailEnv() {
+  const connection = typeof navigator !== 'undefined'
+    ? (navigator.connection || navigator.mozConnection || navigator.webkitConnection)
+    : null
+  return {
+    width: typeof window !== 'undefined' ? window.innerWidth || 0 : 0,
+    deviceMemory: typeof navigator !== 'undefined' ? navigator.deviceMemory : undefined,
+    saveData: Boolean(connection && connection.saveData),
+  }
+}
+
+function waitFrames(count) {
+  return new Promise((resolve) => {
+    const step = (left) => {
+      if (left <= 0) resolve()
+      else requestAnimationFrame(() => step(left - 1))
+    }
+    step(count)
+  })
+}
+
+function whenIdle() {
+  return new Promise((resolve) => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: 1200 })
+    else setTimeout(resolve, 400)
+  })
+}
+
+export function prefetchCatalogModel(url) {
+  const full = String(url || '').trim()
+  if (!full) return Promise.resolve(null)
+  const light = catalogLightUrl(full)
+  return prefetchModel(light || full)
 }
 
 export function prefetchModel(url) {
@@ -298,13 +369,49 @@ function parseGltfScene(buffer) {
   })
 }
 
+function claimAlbedo(mat) {
+  const tex = mat && (mat.map || mat.emissiveMap)
+  if (!tex || !tex.isTexture) return null
+  if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace
+  tex.flipY = false
+  tex.needsUpdate = true
+  return tex
+}
+
+function paintOwnedScene(object) {
+  const dropped = new Set()
+  object.traverse((child) => {
+    if (!child.isMesh) return
+    if (child.geometry && child.geometry.deleteAttribute) child.geometry.deleteAttribute('color')
+    const mats = Array.isArray(child.material) ? child.material : [child.material]
+    mats.forEach((mat) => {
+      if (mat) dropped.add(mat)
+    })
+    const next = mats.map((mat) => studioPaint(claimAlbedo(mat)))
+    child.material = Array.isArray(child.material) ? next : next[0]
+  })
+  const kept = new Set()
+  object.traverse((child) => {
+    const mats = Array.isArray(child.material) ? child.material : [child.material]
+    mats.forEach((mat) => {
+      if (mat && mat.map && mat.map.isTexture) kept.add(mat.map)
+    })
+  })
+  dropped.forEach((mat) => {
+    Object.keys(mat).forEach((key) => {
+      const value = mat[key]
+      if (value && value.isTexture && !kept.has(value)) value.dispose()
+    })
+    mat.dispose()
+  })
+  return object
+}
+
 async function parseGltf(buffer, preview) {
   const scene = await parseGltfScene(buffer)
   if (!scene) return null
   if (preview) return scene
-  const canvases = await canvasesFromGlb(buffer)
-  if (canvases.length) return paintObjectWithCanvases(scene, canvases)
-  return prepareCatalogMaterials(scene)
+  return paintOwnedScene(scene)
 }
 
 async function loadGltf(url, onProgress, preview) {
@@ -452,6 +559,7 @@ export function createModelStage(container, opts = {}) {
   let object = null
   let loadGen = 0
   let shownGlb = ''
+  let zoomUpgrade = null
   let theta = 0.55
   let phi = 1.18
   let radius = 2.35
@@ -537,16 +645,77 @@ export function createModelStage(container, opts = {}) {
     return dest
   }
 
+  function swapDetail(next) {
+    if (object) {
+      root.remove(object)
+      disposeObject(object)
+    }
+    object = next || null
+    if (!object) return
+    fitObject(object)
+    root.add(object)
+    popped = true
+    root.scale.setScalar(Math.max(0.001, scaleMul))
+  }
+
+  async function loadAndSwap(gen, full) {
+    const next = await loadGltf(full)
+    if (gen !== loadGen) {
+      if (next) disposeObject(next)
+      return
+    }
+    if (next) swapDetail(next)
+  }
+
+  async function upgradeDetail(gen, full) {
+    const code = codeFromCatalogUrl(full)
+    const reduced = Boolean(code) && (await reducedPreviewCodes()).has(code)
+    const mode = catalogDetailUpgrade(reduced, detailEnv())
+    if (mode === 'never' || gen !== loadGen) return
+    if (mode === 'zoom') {
+      zoomUpgrade = () => {
+        zoomUpgrade = null
+        void loadAndSwap(gen, full)
+      }
+      return
+    }
+    await waitFrames(2)
+    await whenIdle()
+    if (gen !== loadGen) return
+    await loadAndSwap(gen, full)
+  }
+
+  function maybeZoomUpgrade() {
+    if (radius <= CLOSE_RADIUS && typeof zoomUpgrade === 'function') zoomUpgrade()
+  }
+
   async function show({ modelUrl, onProgress } = {}) {
     const glb = typeof modelUrl === 'string' ? modelUrl.trim() : ''
     if (glb && glb === shownGlb) return
     const gen = (loadGen += 1)
+    zoomUpgrade = null
     shownGlb = glb
     attach(null)
     if (!glb) return
-    const next = await loadGltf(glb, onProgress, preview)
-    if (gen !== loadGen) return
-    if (next) attach(next)
+    const light = catalogLightUrl(glb)
+    const first = light || glb
+    const next = await loadGltf(first, onProgress, preview)
+    if (gen !== loadGen) {
+      if (next) disposeObject(next)
+      return
+    }
+    if (next) {
+      attach(next)
+      if (!preview && light) void upgradeDetail(gen, glb)
+      return
+    }
+    if (first === glb) return
+    const fullScene = await loadGltf(glb, onProgress, preview)
+    if (gen !== loadGen) {
+      if (fullScene) disposeObject(fullScene)
+      return
+    }
+    if (fullScene) attach(fullScene)
   }
 
   function setExpanded(open) {
@@ -579,6 +748,7 @@ export function createModelStage(container, opts = {}) {
       const span = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
       if (span > 0) {
         radius = Math.min(MAX_DIST, Math.max(MIN_DIST, pinchRadius * (pinchStart / span)))
+        maybeZoomUpgrade()
       }
       return
     }
@@ -604,6 +774,7 @@ export function createModelStage(container, opts = {}) {
   function onWheel(ev) {
     ev.preventDefault()
     radius = Math.min(MAX_DIST, Math.max(MIN_DIST, radius * (1 + ev.deltaY * 0.0014)))
+    maybeZoomUpgrade()
     interactingUntil = performance.now() + IDLE_RESUME_MS
   }
 
@@ -668,6 +839,7 @@ export function createModelStage(container, opts = {}) {
     dispose() {
       loadGen += 1
       shownGlb = ''
+      zoomUpgrade = null
       stop()
       window.removeEventListener('resize', sizeRenderer)
       if (!preview) {

@@ -178,6 +178,8 @@ const server = http.createServer((req, res) => {
   const routed = rewriteUrlPath(urlPath)
   let filePath = safeJoin(ROOT, routed === '/' ? '/index.html' : routed)
   if (!filePath) return send(res, 403, 'Forbidden')
+  const lightFallback = lightCatalogFallback(urlPath)
+  if (lightFallback && !fs.existsSync(filePath)) filePath = lightFallback
 
   fs.stat(filePath, (err, st) => {
     if (!err && st.isDirectory()) {
@@ -192,6 +194,14 @@ const server = http.createServer((req, res) => {
     streamFile(req, res, filePath, st.size, method === 'HEAD')
   })
 })
+
+function lightCatalogFallback(urlPath) {
+  const match = String(urlPath || '').match(/^\/models\/catalog\/light\/([A-Za-z0-9]+)\.glb$/i)
+  if (!match) return ''
+  const full = safeJoin(ROOT, `/models/catalog/${match[1].toUpperCase()}.glb`)
+  if (!full || !fs.existsSync(full)) return ''
+  return full
+}
 
 function streamFile(req, res, filePath, size, headOnly) {
   const ext = path.extname(filePath).toLowerCase()

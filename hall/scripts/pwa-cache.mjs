@@ -5,6 +5,8 @@ const SKIP_BASE = new Set([
   'serve.mjs',
   'export-catalog.mjs',
   'build-sw.mjs',
+  'build-light-models.mjs',
+  'bench-model-load.mjs',
   'verify-offline.mjs',
   'sync-scan-assets.mjs',
   'check-scan-assets.mjs',
@@ -23,7 +25,7 @@ export function shouldPrecache(relPath) {
 }
 
 export function isCatalogModelPath(pathname) {
-  return /^\/models\/catalog\/[A-Za-z0-9]+\.glb$/.test(pathname || '')
+  return /^\/models\/catalog\/(?:light\/)?[A-Za-z0-9]+\.glb$/.test(pathname || '')
 }
 
 export function shellPath(url) {

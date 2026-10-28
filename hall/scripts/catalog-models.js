@@ -77,3 +77,24 @@ export function catalogModelSrc(modelUrl, idCode) {
   if (!allowStorage && /supabase\.(co|net)\/storage\//i.test(value)) return ''
   return value
 }
+
+export function catalogLightUrl(modelUrl) {
+  const value = String(modelUrl || '').trim()
+  if (!value) return ''
+  const noHash = value.split('#')[0]
+  const path = noHash.split('?')[0]
+  if (/\/models\/catalog\/light\//i.test(path)) return ''
+  const match = path.match(/\/models\/catalog\/([A-Za-z0-9]+)\.glb$/i)
+  if (!match) return ''
+  return `/models/catalog/light/${encodeURIComponent(match[1].toUpperCase())}.glb?v=light1`
+}
+
+export function catalogDetailUpgrade(hasPreview, env = {}) {
+  if (!hasPreview) return 'never'
+  const width = Number(env.width) || 0
+  const mem = env.deviceMemory
+  if (typeof mem === 'number' && mem > 0 && mem <= 2) return 'never'
+  const narrow = width > 0 && width < 720
+  if (narrow || env.saveData) return 'zoom'
+  return 'background'
+}

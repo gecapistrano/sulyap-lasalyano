@@ -11,8 +11,8 @@ import {
   preloadRdScanner,
 } from './scan/rd-classifier.js?v=4'
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
-import { createModelStage } from './scan/model-stage.js?v=25'
-import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=7'
+import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
+import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=8'
 import { findArtifact, loadCatalog } from './catalog-data.mjs?v=1'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=10'
 import { sanitizeTranslation } from './catalog-translate.mjs?v=1'
@@ -1031,11 +1031,24 @@ function initScanPage() {
       country: info.country,
       subtitle: info.subtitle,
     }
+    const groups = relatedGroups(source, Array.from(state.catalogByRd.values()), t)
+    const nextCodes = []
+    groups.forEach((group) => {
+      (group.items || []).forEach((item) => {
+        if (nextCodes.length >= 3) return
+        const next = String(item.code || '').trim().toUpperCase()
+        if (next && !nextCodes.includes(next)) nextCodes.push(next)
+      })
+    })
+    nextCodes.forEach((next) => {
+      const src = catalogModelSrc('', next)
+      if (src) prefetchCatalogModel(src)
+    })
     renderRelatedSection(relatedHost, {
       t,
       code,
       createStage: createModelStage,
-      groups: relatedGroups(source, Array.from(state.catalogByRd.values()), t),
+      groups,
       onOpen: openRelatedArtifact,
     })
   }
@@ -1462,6 +1475,11 @@ function initScanPage() {
 
   function prefetchLockedCatalog() {
     for (const tr of state.tracks) {
+      const seen = String(tr.className || '').trim().toUpperCase()
+      if (seen && (tr.locked || Number(tr.confidence) >= MIN_LOCK_CONFIDENCE)) {
+        const src = catalogModelSrc('', seen)
+        if (src) prefetchCatalogModel(src)
+      }
       if (!tr.locked) continue
       const code = String(tr.className || '').trim().toUpperCase()
       if (!code || catalogRecordFor(state.catalogByRd, code) || state.catalogMiss.has(code) || state.catalogPrefetch.has(code)) continue

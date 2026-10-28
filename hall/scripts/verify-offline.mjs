@@ -9,6 +9,7 @@ const hall = fileURLToPath(new URL('..', import.meta.url))
 const PORT = 8771
 const BASE = `http://127.0.0.1:${PORT}`
 const MODEL = '/models/catalog/RD246.glb?v=meshopt1'
+const LIGHT = '/models/catalog/light/AB208.glb?v=light1'
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -130,6 +131,12 @@ try {
     `fetch(${JSON.stringify(MODEL)}).then((res) => { if (!res.ok) throw new Error(String(res.status)); return res.arrayBuffer() }).then((buf) => buf.byteLength)`,
   )
   if (!(modelBytes > 1000)) throw new Error(`model fetch too small: ${modelBytes}`)
+  const lightBytes = await evaluate(
+    page,
+    sessionId,
+    `fetch(${JSON.stringify(LIGHT)}).then((res) => { if (!res.ok) throw new Error(String(res.status)); return res.arrayBuffer() }).then((buf) => buf.byteLength)`,
+  )
+  if (!(lightBytes > 1000 && lightBytes < 8 * 1024 * 1024)) throw new Error(`light model unexpected size: ${lightBytes}`)
 
   await page.send(
     'Network.emulateNetworkConditions',
@@ -162,6 +169,14 @@ try {
     `fetch(${JSON.stringify(MODEL)}).then(async (res) => ({ ok: res.ok, n: (await res.arrayBuffer()).byteLength }))`,
   )
   if (!offlineModel.ok || offlineModel.n < 1000) throw new Error(`offline model failed ${JSON.stringify(offlineModel)}`)
+  const offlineLight = await evaluate(
+    page,
+    sessionId,
+    `fetch(${JSON.stringify(LIGHT)}).then(async (res) => ({ ok: res.ok, n: (await res.arrayBuffer()).byteLength }))`,
+  )
+  if (!offlineLight.ok || offlineLight.n !== lightBytes) {
+    throw new Error(`offline light model failed ${JSON.stringify(offlineLight)}`)
+  }
   await open('/scan', 'Live Scan')
   const onnx = await evaluate(
     page,
@@ -188,7 +203,7 @@ try {
   if (!kgReady) throw new Error(`knowledge graph did not finish offline ${JSON.stringify(kgState)}`)
   if (blocked.length) throw new Error(`external calls: ${blocked.join(', ')}`)
 
-  console.log(JSON.stringify({ ok: true, firstVisitBytes: bytes, modelBytes, onnxBytes: onnx.n }, null, 2))
+  console.log(JSON.stringify({ ok: true, firstVisitBytes: bytes, modelBytes, lightBytes, onnxBytes: onnx.n }, null, 2))
 } finally {
   chrome.kill('SIGKILL')
   server.kill('SIGKILL')

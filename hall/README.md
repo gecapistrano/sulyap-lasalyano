@@ -96,7 +96,7 @@ EN / FIL via `window.T` and `data-i` / `data-i-label`. Bracketed `[placeholders]
 
 ## Deploying
 
-Vercel static — set **Root Directory** to `hall`. `404.html` at that root is used for unmatched routes. `/scan` rewrites to `scan.html`. `/catalog` rewrites to the Render API.
+Vercel static — set **Root Directory** to `hall`, and on that project enable **Settings → Git → Git Large File Storage** so `models/catalog/*.glb` deploy as models. The build (`node scripts/check-scan-assets.mjs`) fails if those files are still LFS pointers. `404.html` at that root is used for unmatched routes. `/scan` rewrites to `scan.html`. `/catalog` rewrites to the Render API.
 
 ## Accessibility
 

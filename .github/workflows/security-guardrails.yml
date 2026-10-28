@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # *.glb is Git LFS. These checks do not read the model bytes.
+          lfs: false
 
       - uses: actions/setup-node@v4
         with:

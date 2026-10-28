@@ -48,6 +48,18 @@ Live stack:
 
 Visitor museum stays on one project (`sulyap-lasalyano`, Root Directory `hall`). The brown desk is the Next.js app in `frontend/`, deployed to the leftover `frontend` Vercel project and **proxied** at `https://sulyap-lasalyano.vercel.app/curator` so auth cookies use the hall origin already on Render `FRONTEND_ORIGINS`. Do not git-link that staff project to this repo (it would clone hall GLBs). Direct hits to the `frontend` host redirect home to hall. Visitor 3D stays in `hall/models/catalog`.
 
+### Git LFS for catalog GLBs
+
+Live Scan and the Knowledge Graph load vendored models from the hall at `/models/catalog/{CODE}.glb` (`hall/scripts/catalog-models.js`). The bytes are `hall/models/catalog/*.glb`, tracked with Git LFS (`.gitattributes`). Local `hall/serve.mjs` serves them as `model/gltf-binary`. Production is this static Vercel project. Render (`render.yaml`, root `backend`) does not read that folder, so the API service does not need Git LFS.
+
+On the museum hall project: **Settings → Git → Git Large File Storage → enable**, then redeploy. The toggle does not rebuild on its own. `node scripts/check-scan-assets.mjs` (the hall `buildCommand`) exits non-zero when a catalog file is still an LFS pointer, so a deploy without the setting fails instead of shipping empty models. Keep the staff `frontend` project disconnected from this repo; connecting it and enabling LFS would download the same catalog on every desk deploy.
+
+GitHub Actions security jobs set `actions/checkout` `lfs: false`. A separate workflow checks that tracked `*.glb` blobs are pointers and does not download the models.
+
+History was not rewritten, so the GLB blobs already on `main` stay in Git until a later purge. The LFS objects are additional storage: 139 files, about **1.52 GiB** (`AB208.glb` ~92 MiB and `RDI011.glb` ~53 MiB are the two over GitHub’s 50 MB recommendation).
+
+[Git LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs): Free, Pro, and Free for organizations include **10 GiB storage** and **10 GiB download bandwidth** per month (Team and Enterprise include 250 GiB each). 1.52 GiB fits in the free storage quota. Uploads do not count as bandwidth. Each Vercel build with LFS enabled, and each `git lfs pull`, downloads about 1.52 GiB and does count — about six full downloads inside the free 10 GiB. Past the quota, a $0 budget or a missing payment method blocks LFS for the rest of the month; with a payment method, the [pricing calculator](https://github.com/pricing/calculator) lists about **$0.07 per GiB-month** of extra storage and **$0.0875 per GiB** of extra download. Visitor downloads are served by Vercel after the build and do not use GitHub LFS bandwidth. `hall/vercel.json` skips preview builds, but Vercel clones before that check — confirm in the usage dashboard whether a skipped preview still pulled LFS. Leave **Settings → General → Archives → Include Git LFS objects in archives** off unless a zip of the repo should fetch the models.
+
 ## 4. Live verify checklist (end-to-end)
 
 Run against production (or staging with the same cookie/CORS shape).

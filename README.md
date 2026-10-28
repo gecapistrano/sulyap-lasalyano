@@ -43,11 +43,16 @@ sulyap-lasalyano/                 # this Git repo
 
 ### 1) Clone
 
+Catalog GLBs in `hall/models/catalog/` are [Git LFS](https://git-lfs.com/). Install it before cloning so Live Scan receives the model bytes.
+
 ```bash
+git lfs install
 git clone https://github.com/gecapistrano/sulyap-lasalyano.git
 cd sulyap-lasalyano
 npm install
 ```
+
+An existing checkout that has pointer files instead of models: `git lfs install && git lfs pull`.
 
 Running `npm install` at the repository root sets `core.hooksPath` to `.githooks/`. The `commit-msg` hook removes any line containing `cursoragent@cursor.com` from the final commit message so automated Cursor co-author trailers are not pushed to GitHub.
 

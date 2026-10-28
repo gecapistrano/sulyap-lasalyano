@@ -1,0 +1,46 @@
+# Confirm tracked *.glb blobs are Git LFS pointers without downloading the
+# model bytes (lfs: false), so this job does not spend GitHub LFS bandwidth.
+name: Git LFS pointers
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  glb-pointers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Tracked .glb files are LFS pointers
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          import sys
+
+          files = [
+              path
+              for path in subprocess.check_output(["git", "ls-files", "*.glb"], text=True).splitlines()
+              if path.endswith(".glb")
+          ]
+          if not files:
+              sys.exit("No tracked .glb files. Catalog models should be Git LFS pointers.")
+          prefix = b"version https://git-lfs.github.com/spec/v1\n"
+          bad = []
+          for path in files:
+              blob = subprocess.check_output(["git", "cat-file", "-p", f"HEAD:{path}"])
+              if not blob.startswith(prefix):
+                  bad.append(path)
+          if bad:
+              print("These .glb files are Git blobs, not Git LFS pointers:")
+              for path in bad:
+                  print(f"  - {path}")
+              sys.exit(1)
+          print(f"{len(files)} tracked .glb files are Git LFS pointers")
+          PY

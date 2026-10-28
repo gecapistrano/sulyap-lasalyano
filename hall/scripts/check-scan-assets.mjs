@@ -40,6 +40,57 @@ const labels = fs
   .split(/\r?\n/)
   .map((l) => l.trim())
   .filter(Boolean)
+
+const catalogDir = path.join(root, 'models/catalog')
+let catalogNames = []
+try {
+  catalogNames = fs.readdirSync(catalogDir).filter((name) => name.toLowerCase().endsWith('.glb'))
+} catch {
+  catalogNames = []
+}
+if (!catalogNames.length) {
+  console.error('[check-scan-assets] models/catalog has no .glb files.')
+  console.error('Live Scan and the Knowledge Graph load /models/catalog/{CODE}.glb from this folder.')
+  process.exit(1)
+}
+
+const POINTER_PREFIX = 'version https://git-lfs.github.com/spec/v1'
+const pointers = []
+const invalid = []
+for (const name of catalogNames) {
+  const fd = fs.openSync(path.join(catalogDir, name), 'r')
+  const buf = Buffer.alloc(48)
+  let n = 0
+  try {
+    n = fs.readSync(fd, buf, 0, buf.length, 0)
+  } finally {
+    fs.closeSync(fd)
+  }
+  const head = buf.subarray(0, n).toString('utf8')
+  if (head.startsWith(POINTER_PREFIX)) {
+    pointers.push(name)
+    continue
+  }
+  if (n < 4 || buf.subarray(0, 4).toString('ascii') !== 'glTF') invalid.push(name)
+}
+if (pointers.length || invalid.length) {
+  if (pointers.length) {
+    console.error(
+      `[check-scan-assets] ${pointers.length} catalog GLB(s) are Git LFS pointers, not model bytes.`,
+    )
+    console.error(
+      'Local: git lfs install && git lfs pull. Vercel hall project: Settings → Git → Git Large File Storage, then redeploy.',
+    )
+    for (const name of pointers.slice(0, 8)) console.error('  -', name)
+    if (pointers.length > 8) console.error(`  - … ${pointers.length - 8} more`)
+  }
+  if (invalid.length) {
+    console.error(`[check-scan-assets] ${invalid.length} catalog file(s) are not glTF binaries:`)
+    for (const name of invalid.slice(0, 8)) console.error('  -', name)
+  }
+  process.exit(1)
+}
+
 console.log(
-  `[check-scan-assets] OK — model.onnx ${(modelSize / (1024 * 1024)).toFixed(1)}MB, ${labels.length} labels`,
+  `[check-scan-assets] OK — model.onnx ${(modelSize / (1024 * 1024)).toFixed(1)}MB, ${labels.length} labels, ${catalogNames.length} catalog GLBs`,
 )

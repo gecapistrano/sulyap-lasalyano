@@ -1,0 +1,24 @@
+import { findArtifact } from './catalog-file.mjs?v=1'
+
+const URL = '/public/data/catalog.json'
+let pending = null
+
+export function loadCatalog() {
+  if (!pending) {
+    pending = fetch(URL, { credentials: 'omit' }).then(async (res) => {
+      if (!res.ok) throw new Error('catalog file')
+      const data = await res.json()
+      if (!data || !Array.isArray(data.presidents) || !Array.isArray(data.artifacts)) {
+        throw new Error('catalog shape')
+      }
+      return data
+    })
+  }
+  return pending
+}
+
+export function resetCatalogCache() {
+  pending = null
+}
+
+export { findArtifact }

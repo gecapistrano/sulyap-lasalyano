@@ -1,0 +1,29 @@
+.pwa-offline{
+  position:sticky;top:0;z-index:40;
+  display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline;
+  padding:.6rem var(--gut,20px);
+  background:var(--brand-brown-deep,#3D2E22);color:var(--brand-ivory,#F7F4EF);
+  font-family:var(--body,"Instrument Sans",sans-serif);font-size:.95rem;line-height:1.4;
+}
+.pwa-offline[hidden]{display:none}
+.pwa-offline b{font-weight:600}
+.pwa-tools{
+  display:flex;flex-wrap:wrap;gap:.45rem .9rem;align-items:center;
+  margin-top:clamp(16px,2.4vh,24px);
+}
+.pwa-download{
+  display:inline-flex;align-items:center;min-height:48px;padding:0 18px;cursor:pointer;
+  background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:99px;
+  font-family:var(--serif,"Cormorant Garamond",Georgia,serif);
+  font-size:clamp(12px,1.35vw,14px);letter-spacing:.08em;text-transform:uppercase;
+}
+.pwa-download:hover,.pwa-download:focus-visible{background:#fff;color:#00703C}
+.pwa-download:active{filter:brightness(.96)}
+.pwa-download:disabled{opacity:.55;cursor:progress}
+.pwa-progress,.pwa-lang{margin:0;font-family:var(--body,"Instrument Sans",sans-serif);font-size:.95rem;line-height:1.45}
+.pres-shell .pwa-tools,.kg-page .pwa-tools,.scan-page .pwa-tools{
+  margin:0;padding:.7rem var(--gut,20px) 0;color:var(--cream,#F7F4EF);
+}
+.pres-shell .pwa-download,.kg-page .pwa-download,.scan-page .pwa-download{color:var(--cream,#F7F4EF);border-color:rgba(247,244,239,.45)}
+.pres-shell .pwa-progress,.kg-page .pwa-progress,.scan-page .pwa-progress{color:var(--cream-dim,#C9B8A4)}
+.pwa-lang{color:var(--cream-dim,#C9B8A4)}

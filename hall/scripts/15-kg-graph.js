@@ -1,14 +1,14 @@
 /* Knowledge Graph — 3D constellation (orbit / pan / zoom / select / layouts). */
 import * as THREE from 'three';
 import { buildCatalogGraph } from './catalog-graph.mjs?v=5';
-import { createItemSheet } from './kg-item-sheet.js?v=15';
+import { loadCatalog } from './catalog-data.mjs?v=1';
+import { createItemSheet } from './kg-item-sheet.js?v=16';
 import { catalogModelSrc } from './catalog-models.js?v=7';
 import { CATALOG_GLB_CODES } from './catalog-glb-ids.js?v=2';
 import { loadCatalogGlb, prepareCatalogMaterials } from './scan/model-stage.js?v=19';
 
 (function () {
   var GRAPH_URL = '/public/data/graph.json';
-  var CATALOG_LIMIT = 2000;
   var DARK_KEY = 'sl_darkMode';
   var WIDE_MQ = '(min-width:720px)';
   var ARTIFACT_LABEL_DIST = 110;
@@ -1552,7 +1552,7 @@ import { loadCatalogGlb, prepareCatalogMaterials } from './scan/model-stage.js?v
     if (legend && wideMQ.matches) legend.setAttribute('open', '');
     itemSheet = createItemSheet({
       t: t,
-      prefixOf: resolveApiBase,
+      prefixOf: function () { return ''; },
       presidentOf: function (id) { return byId[id] || null; },
       catalogItems: function () {
         return nodes.filter(function (n) { return n.type === 'artifact'; });
@@ -1763,21 +1763,6 @@ import { loadCatalogGlb, prepareCatalogMaterials } from './scan/model-stage.js?v
     applyTheme(isDark());
   });
 
-  function resolveApiBase() {
-    var cfg = window.SL_KG_CONFIG || window.SL_SCAN_CONFIG || {};
-    var base = String(cfg.apiBaseUrl || '').trim().replace(/\/+$/, '');
-    if (!base || base.indexOf('api.example.com') !== -1) return '';
-    try {
-      var u = new URL(base);
-      if (u.protocol !== 'https:' && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') {
-        return '';
-      }
-      return base;
-    } catch (err) {
-      return '';
-    }
-  }
-
   function getJson(url) {
     return fetch(url, { credentials: 'omit', mode: 'cors', cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('http ' + res.status);
@@ -1786,17 +1771,9 @@ import { loadCatalogGlb, prepareCatalogMaterials } from './scan/model-stage.js?v
   }
 
   function loadLiveCatalog() {
-    var base = resolveApiBase();
-    var prefix = base || '';
-    return Promise.all([
-      getJson(prefix + '/catalog/presidents'),
-      getJson(prefix + '/catalog/artifacts?limit=' + CATALOG_LIMIT + '&sort=id')
-    ]).then(function (pair) {
-      var presidents = pair[0];
-      var artifacts = pair[1];
-      if (!Array.isArray(presidents) || !Array.isArray(artifacts)) throw new Error('catalog shape');
-      if (!presidents.length) throw new Error('empty presidents');
-      return buildCatalogGraph(presidents, artifacts, { apiBase: prefix });
+    return loadCatalog().then(function (doc) {
+      if (!doc.presidents.length) throw new Error('empty presidents');
+      return buildCatalogGraph(doc.presidents, doc.artifacts, { apiBase: '' });
     });
   }
 

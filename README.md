@@ -8,22 +8,20 @@ Visitors can point a phone camera at supported memorabilia and the system attemp
 
 ## Core Features
 
-- Museum hall public site (static) with president browse from the live catalog
-- Browser-based Live Scan with on-device YOLOv8/ONNX inference (~147 classes) and catalog lookup
-- 3D Knowledge Graph (presidents + artifact halos) from the same catalog
-- Secure FastAPI backend (auth, CSRF, rate limiting) on Supabase Postgres
-- Bidirectional catalog mirror to local `backend/sulyap.db` (never copies users)
-- Photos and 3D models in Supabase Storage (Postgres stores URLs only)
+- Museum hall public site (static files) with president browse, Live Scan, and the Knowledge Graph
+- Catalog records, images, and 3D models live in `hall/` and are served with the site
+- Browser-based Live Scan with on-device YOLOv8/ONNX inference (~147 classes)
+- Installable offline shell: pages, catalog text, and images are precached; 3D models cache on first view
+- Curator desk edits `hall/public/data/catalog.json` on the local hall server, then git commit and push
 - ML workspace under `ml/` for training, exports, and evaluation artifacts
 
 ## Tech Stack
 
 - Public UI: static museum hall in `hall/`
-- Curator Desk: Next.js app under `frontend/`
-- Backend: FastAPI, Pydantic, SQLAlchemy
+- Curator desk: `hall/curator.html` on the local hall server
+- Legacy API: FastAPI under `backend/` (not used by the public site)
 - ML: Ultralytics YOLOv8, PyTorch, ONNX
-- Deployment: Vercel (`hall/`), Render (FastAPI) — see `docs/DEPLOYMENT.md`
-- Database: Supabase Postgres via `DATABASE_URL`, mirrored to local SQLite
+- Deployment: Vercel (`hall/`) — see `docs/DEPLOYMENT.md`
 
 ## Repository Structure
 
@@ -60,15 +58,11 @@ npm run dev
 - Hall: [http://127.0.0.1:8765/](http://127.0.0.1:8765/)
 - API: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-`serve.mjs` proxies `/catalog` to the API so Scan, Browse, and the Knowledge Graph all read the live database. Use this server (not `python -m http.server`) so ONNX/WASM MIME types stay correct.
+Scan, Browse, and the Knowledge Graph read `hall/public/data/catalog.json`. Use this server (not `python -m http.server`) so ONNX/WASM MIME types stay correct. `/curator` on this server can save the catalog file.
 
-### 3) Curator Desk (staff only)
+### 3) Curator desk (staff only)
 
-```bash
-npm run dev:curator
-```
-
-Curator default URL: `http://127.0.0.1:3000/curator` (Next.js). Plaque long-press on the hall also opens this desk.
+With the hall server running, open `http://127.0.0.1:8765/curator`. Saves write `hall/public/data/catalog.json` and images under `hall/assets/catalog/`. Commit and push to publish. The hosted site cannot write those files.
 
 ### 4) Backend (if started on its own)
 

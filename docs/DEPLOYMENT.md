@@ -211,6 +211,8 @@ Keep laptop copies in `backend/uploads/artifacts/` and `backend/uploads/models/`
 
 The visitor hall ships the same accessions at `hall/models/catalog/{CODE}.glb`. Those copies are meshopt-compressed (glTF-Transform `meshopt` level `high`: 14-bit positions, 12-bit UVs, octahedral normals, triangle count unchanged, JPEG textures left as-is). Live Scan, Knowledge Graph, and president pages decode them with `MeshoptDecoder` on `GLTFLoader`. Do not replace that folder with the lossy `--simplify-ratio 0.18` output below.
 
+Preview siblings live at `hall/models/catalog/light/{CODE}.glb` (`/models/catalog/light/{CODE}.glb?v=light1`). `npm run models:light` writes one only when the full mesh is over 500k triangles, targeting about 200k triangles (still meshopt, textures unchanged at 1024). Codes at or under 500k have no separate file: `hall/serve.mjs` and the hall `vercel.json` rewrite serve the full GLB at the light URL. `hall/models/catalog/light/manifest.json` lists `reduced` codes. The stage shows the light URL first, then loads `/models/catalog/{CODE}.glb?v=meshopt1` in the background on a wide screen, or when the visitor zooms in on a phone. The service worker treats both paths as model requests (`sl-models`, cached on first view, not in the shell precache). `public/data/model-pack.json` lists the full GLBs and any real light GLBs so “Save models” keeps both offline. `manifest.json` is in the shell precache.
+
 Copy GLBs into `backend/uploads/models/AG013.glb` (accession filename) from your original photogrammetry export. Prefer `npm run models:compress` so local Live Scan uses the small files. Drop `CATALOG_PREFER_LOCAL_MEDIA=false` only if you need the local API to return cloud URLs anyway.
 
 ### Live Scan 3D models and Storage egress

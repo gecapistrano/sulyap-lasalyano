@@ -8,6 +8,7 @@
     "dev:backend": "cd backend && python -m uvicorn app.main:app --reload --host localhost --port 8000",
     "dev:curator": "concurrently -n curator,api -c cyan,magenta \"npm run dev:frontend\" \"npm run dev:backend\"",
     "models:compress": "node backend/scripts/compress_catalog_models.mjs",
+    "models:light": "node hall/scripts/build-light-models.mjs",
     "models:publish": "node backend/scripts/publish_catalog_models.mjs",
     "models:vendor": "python backend/scripts/vendor_catalog_models.py",
     "sync:scan-assets": "node hall/scripts/sync-scan-assets.mjs",

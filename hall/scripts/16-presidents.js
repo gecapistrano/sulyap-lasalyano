@@ -1,6 +1,6 @@
 /* President profile — catalog-backed by ?id= / /presidents/:slug / #hash */
-import { createModelStage } from './scan/model-stage.js?v=25';
-import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=7';
+import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26';
+import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=8';
 import { loadCatalog as loadCatalogFile } from './catalog-data.mjs?v=1';
 import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst } from './related-panel.js?v=10';
 
@@ -273,6 +273,7 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst 
   var lightboxItem = null;
   var itemTiles = [];
   var itemObserver = null;
+  var prefetchObserver = null;
   var currentArtifacts = [];
   var currentPresident = null;
   var currentId = '';
@@ -540,6 +541,10 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst 
       itemObserver.disconnect();
       itemObserver = null;
     }
+    if (prefetchObserver) {
+      prefetchObserver.disconnect();
+      prefetchObserver = null;
+    }
     itemTiles.forEach(function (tile) {
       if (tile.stage) {
         tile.stage.dispose();
@@ -587,19 +592,34 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst 
       });
       return;
     }
+    if (prefetchObserver) prefetchObserver.disconnect();
+    prefetchObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var tile = itemTiles.filter(function (item) { return item.article === entry.target; })[0];
+        if (tile) prefetchCatalogModel(tile.modelUrl);
+      });
+    }, { rootMargin: '720px 0px', threshold: 0.01 });
     itemObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         var tile = itemTiles.filter(function (item) { return item.article === entry.target; })[0];
         if (!tile) return;
         tile.inView = entry.isIntersecting;
-        if (entry.isIntersecting) ensureTileStage(tile);
-        else if (tile.stage) {
+        if (entry.isIntersecting) {
+          prefetchCatalogModel(tile.modelUrl);
+          var index = itemTiles.indexOf(tile);
+          if (index >= 0 && itemTiles[index + 1]) prefetchCatalogModel(itemTiles[index + 1].modelUrl);
+          ensureTileStage(tile);
+        } else if (tile.stage) {
           tile.stage.dispose();
           tile.stage = null;
         }
       });
     }, { rootMargin: '120px 0px', threshold: 0.12 });
-    itemTiles.forEach(function (tile) { itemObserver.observe(tile.article); });
+    itemTiles.forEach(function (tile) {
+      itemObserver.observe(tile.article);
+      if (tile.modelUrl) prefetchObserver.observe(tile.article);
+    });
   }
 
   function tileHaystack(tile) {
@@ -948,6 +968,12 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst 
         function openThis() {
           openLightbox(item);
         }
+        article.addEventListener('pointerenter', function () {
+          prefetchCatalogModel(item.modelUrl);
+        });
+        article.addEventListener('focus', function () {
+          prefetchCatalogModel(item.modelUrl);
+        });
         article.addEventListener('click', openThis);
         article.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ') {

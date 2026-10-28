@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { buildCatalogGraph } from './catalog-graph.mjs?v=5';
 import { loadCatalog } from './catalog-data.mjs?v=1';
 import { createItemSheet } from './kg-item-sheet.js?v=26';
-import { catalogModelSrc } from './catalog-models.js?v=7';
+import { catalogLightUrl, catalogModelSrc } from './catalog-models.js?v=8';
 import { CATALOG_GLB_CODES } from './catalog-glb-ids.js?v=2';
-import { loadCatalogGlb, prepareCatalogMaterials } from './scan/model-stage.js?v=25';
+import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from './scan/model-stage.js?v=26';
 
 (function () {
   var GRAPH_URL = '/public/data/graph.json';
@@ -402,7 +402,8 @@ import { loadCatalogGlb, prepareCatalogMaterials } from './scan/model-stage.js?v
 
   function artifactGlbUrl(node) {
     if (!node || node.type !== 'artifact') return '';
-    return catalogModelSrc(node.modelFile || '', node.rdCode);
+    var full = catalogModelSrc(node.modelFile || '', node.rdCode);
+    return catalogLightUrl(full) || full;
   }
 
   function artifactGlbSize(focused) {
@@ -1712,6 +1713,10 @@ import { loadCatalogGlb, prepareCatalogMaterials } from './scan/model-stage.js?v
       .onNodeHover(function (node) {
         hoverId = node ? node.id : null;
         updateArtifactLabels();
+        if (node && node.type === 'artifact') {
+          var full = catalogModelSrc(node.modelFile || '', node.rdCode);
+          if (full) prefetchCatalogModel(full);
+        }
       })
       .onNodeClick(function (node) {
         if (!node) return;

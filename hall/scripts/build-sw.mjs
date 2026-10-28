@@ -35,10 +35,18 @@ export function modelPack() {
   const dir = path.join(root, 'models', 'catalog')
   const names = fs.readdirSync(dir).filter((name) => name.endsWith('.glb')).sort()
   let bytes = 0
-  const urls = names.map((name) => {
+  const urls = []
+  for (const name of names) {
     bytes += fs.statSync(path.join(dir, name)).size
-    return `/models/catalog/${name.slice(0, -4)}.glb?v=meshopt1`
-  })
+    urls.push(`/models/catalog/${name.slice(0, -4)}.glb?v=meshopt1`)
+  }
+  const lightDir = path.join(dir, 'light')
+  if (fs.existsSync(lightDir)) {
+    for (const name of fs.readdirSync(lightDir).filter((item) => item.endsWith('.glb')).sort()) {
+      bytes += fs.statSync(path.join(lightDir, name)).size
+      urls.push(`/models/catalog/light/${name.slice(0, -4)}.glb?v=light1`)
+    }
+  }
   return { bytes, count: urls.length, urls }
 }
 

@@ -1,0 +1,218 @@
+{
+  "previewTriangles": 200000,
+  "maxTriangles": 500000,
+  "reduced": [
+    "AB099",
+    "AB208",
+    "AB210",
+    "AB267",
+    "AG022",
+    "AG028",
+    "AG029",
+    "AG056",
+    "AG177",
+    "AG186",
+    "AG221",
+    "AG236",
+    "AG265",
+    "FDR008",
+    "FDR013",
+    "FDR021",
+    "IR002",
+    "RD244",
+    "RD306",
+    "RD307",
+    "RD325",
+    "RD353",
+    "RD376",
+    "RDI003",
+    "RDI004",
+    "RDI011",
+    "RDI013",
+    "RDI014",
+    "RDI015",
+    "RDI016"
+  ],
+  "models": {
+    "AB099": {
+      "bytes": 1723132,
+      "triangles": 199999,
+      "sourceBytes": 6020848,
+      "sourceTriangles": 974970
+    },
+    "AB210": {
+      "bytes": 1887400,
+      "triangles": 199993,
+      "sourceBytes": 7822456,
+      "sourceTriangles": 1286380
+    },
+    "AB208": {
+      "bytes": 2293028,
+      "triangles": 199999,
+      "sourceBytes": 18692660,
+      "sourceTriangles": 3027897
+    },
+    "AG022": {
+      "bytes": 1820272,
+      "triangles": 199996,
+      "sourceBytes": 4067040,
+      "sourceTriangles": 622074
+    },
+    "AB267": {
+      "bytes": 2042052,
+      "triangles": 199998,
+      "sourceBytes": 9160540,
+      "sourceTriangles": 1490687
+    },
+    "AG028": {
+      "bytes": 1963420,
+      "triangles": 199999,
+      "sourceBytes": 5754688,
+      "sourceTriangles": 874061
+    },
+    "AG029": {
+      "bytes": 1963420,
+      "triangles": 199999,
+      "sourceBytes": 5754688,
+      "sourceTriangles": 874061
+    },
+    "AG056": {
+      "bytes": 2246308,
+      "triangles": 200000,
+      "sourceBytes": 5676276,
+      "sourceTriangles": 777934
+    },
+    "AG177": {
+      "bytes": 1492484,
+      "triangles": 199999,
+      "sourceBytes": 4582084,
+      "sourceTriangles": 758116
+    },
+    "AG221": {
+      "bytes": 1540340,
+      "triangles": 199986,
+      "sourceBytes": 3309904,
+      "sourceTriangles": 527428
+    },
+    "AG186": {
+      "bytes": 1809088,
+      "triangles": 199993,
+      "sourceBytes": 5341248,
+      "sourceTriangles": 842343
+    },
+    "AG236": {
+      "bytes": 1703960,
+      "triangles": 199985,
+      "sourceBytes": 4951688,
+      "sourceTriangles": 805676
+    },
+    "AG265": {
+      "bytes": 1466804,
+      "triangles": 199998,
+      "sourceBytes": 4787232,
+      "sourceTriangles": 810226
+    },
+    "FDR008": {
+      "bytes": 1784784,
+      "triangles": 199997,
+      "sourceBytes": 5407828,
+      "sourceTriangles": 845526
+    },
+    "FDR013": {
+      "bytes": 1726728,
+      "triangles": 199986,
+      "sourceBytes": 3969020,
+      "sourceTriangles": 617484
+    },
+    "FDR021": {
+      "bytes": 1784044,
+      "triangles": 199988,
+      "sourceBytes": 3474696,
+      "sourceTriangles": 515096
+    },
+    "IR002": {
+      "bytes": 1877808,
+      "triangles": 199997,
+      "sourceBytes": 9476720,
+      "sourceTriangles": 1616647
+    },
+    "RD244": {
+      "bytes": 1882440,
+      "triangles": 199990,
+      "sourceBytes": 5665284,
+      "sourceTriangles": 837418
+    },
+    "RD306": {
+      "bytes": 1688564,
+      "triangles": 199998,
+      "sourceBytes": 4714124,
+      "sourceTriangles": 753036
+    },
+    "RD307": {
+      "bytes": 1609088,
+      "triangles": 199991,
+      "sourceBytes": 4119844,
+      "sourceTriangles": 658396
+    },
+    "RD325": {
+      "bytes": 1670112,
+      "triangles": 199997,
+      "sourceBytes": 3720880,
+      "sourceTriangles": 577512
+    },
+    "RD353": {
+      "bytes": 1586144,
+      "triangles": 199995,
+      "sourceBytes": 3974036,
+      "sourceTriangles": 646484
+    },
+    "RDI003": {
+      "bytes": 1746348,
+      "triangles": 199998,
+      "sourceBytes": 3933488,
+      "sourceTriangles": 607602
+    },
+    "RD376": {
+      "bytes": 1782264,
+      "triangles": 200000,
+      "sourceBytes": 7900208,
+      "sourceTriangles": 1287500
+    },
+    "RDI004": {
+      "bytes": 1930288,
+      "triangles": 199997,
+      "sourceBytes": 4300644,
+      "sourceTriangles": 637264
+    },
+    "RDI013": {
+      "bytes": 1795648,
+      "triangles": 199999,
+      "sourceBytes": 5767392,
+      "sourceTriangles": 932402
+    },
+    "RDI011": {
+      "bytes": 2049276,
+      "triangles": 200000,
+      "sourceBytes": 11125724,
+      "sourceTriangles": 1820802
+    },
+    "RDI014": {
+      "bytes": 1768912,
+      "triangles": 199995,
+      "sourceBytes": 3726552,
+      "sourceTriangles": 569196
+    },
+    "RDI015": {
+      "bytes": 1681456,
+      "triangles": 199995,
+      "sourceBytes": 3793924,
+      "sourceTriangles": 596260
+    },
+    "RDI016": {
+      "bytes": 1931304,
+      "triangles": 199998,
+      "sourceBytes": 4083040,
+      "sourceTriangles": 597676
+    }
+  }
+}

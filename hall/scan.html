@@ -25,19 +25,6 @@
   }catch(e){}
   document.documentElement.setAttribute('data-theme', 'dark');
 })();
-/* Catalog lookups: empty apiBaseUrl uses same-origin /catalog
-   (local serve.mjs proxies to FastAPI). Override: /scan.html?api=https://<api-host> */
-(function () {
-  var params = new URLSearchParams(location.search);
-  var api = (params.get('api') || '').trim();
-  window.SL_SCAN_CONFIG = {
-    apiBaseUrl: api,
-    modelAssetBaseUrl: (params.get('models') || '').trim(),
-    glbBaseUrl: (params.get('glb') || '').trim(),
-    loadStorageModels: params.get('storageGlb') === '1' ? '1' : '',
-    wasmPaths: (params.get('wasm') || '').trim()
-  };
-})();
 </script>
 <script>
 (function(){

@@ -3,14 +3,14 @@
  * Memorabilia use the Live Scan sheet; presidents open the bibliography page in a collapsible window.
  */
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
-import { catalogModelSrc } from './catalog-models.js?v=8'
+import { catalogModelSrc } from './catalog-models.js?v=9'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=13'
 import { previousView, recordView } from './kg-item-nav.mjs?v=1'
 import {
   cachedCatalogTranslation,
   localizePresidentName,
   translateCatalogFields,
-} from './catalog-translate.mjs?v=2'
+} from './catalog-translate.mjs?v=3'
 
 export function createItemSheet(opts) {
   var t = opts.t || function (_k, fallback) { return fallback; };
@@ -471,12 +471,8 @@ export function createItemSheet(opts) {
   }
 
   function presFrameSrc(slug) {
-    var api = '';
-    try { api = (new URLSearchParams(location.search).get('api') || '').trim(); } catch (e) {}
     var lang = (typeof window.pmLang === 'function' && window.pmLang()) || 'en';
-    var src = 'president.html?id=' + encodeURIComponent(slug) + '&embed=1&hl=' + encodeURIComponent(lang);
-    if (api) src += '&api=' + encodeURIComponent(api);
-    return src;
+    return 'president.html?id=' + encodeURIComponent(slug) + '&embed=1&hl=' + encodeURIComponent(lang);
   }
 
   function openArtifact(node, opts) {

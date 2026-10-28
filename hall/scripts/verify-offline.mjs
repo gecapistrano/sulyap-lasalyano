@@ -3,6 +3,9 @@
  * Usage: node scripts/verify-offline.mjs
  */
 import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const hall = fileURLToPath(new URL('..', import.meta.url))
@@ -63,15 +66,27 @@ async function evaluate(page, sessionId, expression) {
   return result.result?.value
 }
 
+function chromeBin() {
+  if (process.env.CHROME) return process.env.CHROME
+  const win = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+  ]
+  for (const candidate of win) {
+    if (fs.existsSync(candidate)) return candidate
+  }
+  return 'google-chrome'
+}
+
 const server = spawn('node', ['serve.mjs', String(PORT)], { cwd: hall, stdio: ['ignore', 'pipe', 'pipe'] })
 const chrome = spawn(
-  'google-chrome',
+  chromeBin(),
   [
     '--headless=new',
     '--disable-gpu',
     '--no-sandbox',
     '--remote-debugging-port=9333',
-    `--user-data-dir=/tmp/chrome-pwa-${PORT}`,
+    `--user-data-dir=${path.join(os.tmpdir(), `chrome-pwa-${PORT}`)}`,
     '--use-fake-ui-for-media-stream',
     '--use-fake-device-for-media-stream',
     'about:blank',

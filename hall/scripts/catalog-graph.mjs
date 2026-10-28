@@ -2,8 +2,8 @@
  * Catalog → Knowledge Graph transform.
  * Catalog graph for the public site.
  *
- * Input: public GET `/catalog/presidents` + `/catalog/artifacts` (same source
- * Browse and Scan use). Output: `{ nodes, links }` for the 3D / 2D KG.
+ * Input: presidents + artifacts from `/public/data/catalog.json`.
+ * Output: `{ nodes, links }` for the 3D / 2D KG.
  */
 
 export const CATALOG_GRAPH_LIMIT = 2000
@@ -146,14 +146,10 @@ export function shortPresidentLabel(name, slug) {
   return shortLabelFor(name, resolved)
 }
 
-export function resolveCatalogMediaUrl(pathOrUrl, apiBase) {
+export function resolveCatalogMediaUrl(pathOrUrl) {
   const value = text(pathOrUrl)
-  if (!value) return ''
-  if (/^https?:\/\//i.test(value)) return value
-  const base = text(apiBase).replace(/\/+$/, '')
-  if (!base) return value.startsWith('/') ? value : `/${value}`
-  if (value.startsWith('/')) return `${base}${value}`
-  return `${base}/${value}`
+  if (!value || /^https?:\/\//i.test(value)) return ''
+  return value.startsWith('/') ? value : `/${value}`
 }
 
 const HALL_PORTRAITS = new Set([
@@ -178,11 +174,11 @@ export function presidentPortraitSrc(name, version = '3') {
   return `/assets/presidents/${slug}.jpg?v=${version}`
 }
 
-function presidentPhoto(row, slug, apiBase) {
-  const fromCatalog = resolveCatalogMediaUrl(pick(row, ['photo_url', 'photoUrl', 'photo']), apiBase)
-  if (/^https?:\/\//i.test(fromCatalog)) return fromCatalog
+function presidentPhoto(row, slug) {
+  const fromCatalog = resolveCatalogMediaUrl(pick(row, ['photo_url', 'photoUrl', 'photo']))
+  if (fromCatalog) return fromCatalog
   if (HALL_PORTRAITS.has(slug)) return `/assets/presidents/${slug}.jpg`
-  return fromCatalog
+  return ''
 }
 
 function resolvePresidentNode(art, byCatalogId, byName) {
@@ -208,10 +204,8 @@ function resolvePresidentNode(art, byCatalogId, byName) {
 /**
  * @param {object[]} presidentsInput Catalog presidents (snake_case or mapped)
  * @param {object[]} artifactsInput Catalog artifacts (snake_case or mapped)
- * @param {{ apiBase?: string }} [options]
  */
-export function buildCatalogGraph(presidentsInput, artifactsInput, options = {}) {
-  const apiBase = text(options.apiBase)
+export function buildCatalogGraph(presidentsInput, artifactsInput) {
   const presidents = Array.isArray(presidentsInput) ? presidentsInput.filter(Boolean) : []
   const artifacts = Array.isArray(artifactsInput) ? artifactsInput.filter(Boolean) : []
 
@@ -241,7 +235,7 @@ export function buildCatalogGraph(presidentsInput, artifactsInput, options = {})
       slug,
       termStart,
       termEnd,
-      photo: presidentPhoto(row, slug, apiBase),
+      photo: presidentPhoto(row, slug),
       biography: text(row.biography),
       service: text(row.service),
       catalogId: row.id ?? null,
@@ -293,8 +287,8 @@ export function buildCatalogGraph(presidentsInput, artifactsInput, options = {})
       subtitle: text(pick(art, ['subtitle'])),
       tags: Array.isArray(art.tags) ? art.tags.filter(Boolean) : [],
       description: text(pick(art, ['description'])),
-      image: resolveCatalogMediaUrl(image, apiBase),
-      modelFile: resolveCatalogMediaUrl(model, apiBase),
+      image: resolveCatalogMediaUrl(image),
+      modelFile: resolveCatalogMediaUrl(model),
     })
 
     if (pres) {

@@ -1,13 +1,13 @@
 /* President profile — catalog-backed by ?id= / /presidents/:slug / #hash */
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26';
-import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=8';
-import { loadCatalog as loadCatalogFile } from './catalog-data.mjs?v=1';
+import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=9';
+import { loadCatalog as loadCatalogFile } from './catalog-data.mjs?v=2';
 import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst } from './related-panel.js?v=13';
 import {
   cachedCatalogTranslation,
   localizePresidentName,
   translateCatalogText,
-} from './catalog-translate.mjs?v=2';
+} from './catalog-translate.mjs?v=3';
 
 (function () {
   var FALLBACK = '/';
@@ -1135,9 +1135,6 @@ import {
   function presidentHref(id) {
     var href = '/president.html?id=' + encodeURIComponent(id);
     if (isEmbed()) href += '&embed=1';
-    var api = '';
-    try { api = text(new URLSearchParams(location.search).get('api')); } catch (e) {}
-    if (api) href += '&api=' + encodeURIComponent(api);
     return href;
   }
 

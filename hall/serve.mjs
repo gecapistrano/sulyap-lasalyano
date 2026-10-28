@@ -245,5 +245,4 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`Sulyap static site: http://127.0.0.1:${PORT}/`)
   console.log(`Live Scan:          http://127.0.0.1:${PORT}/scan`)
   console.log(`Curator desk:       http://127.0.0.1:${PORT}/curator  (direct URL only)`)
-  console.log(`API proxy:          /catalog and /media → ${API_PROXY}`)
 })

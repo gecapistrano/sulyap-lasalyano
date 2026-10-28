@@ -22,15 +22,7 @@
   try{ localStorage.removeItem('pm-theme'); }catch(e){}
   document.documentElement.setAttribute('data-theme', 'dark');
 })();
-/* Catalog API for the live KG (same public GET Browse/Scan use).
-   Override: /knowledge-graph?api=http://127.0.0.1:8000
-   Empty apiBaseUrl → same-origin /catalog (serve.mjs proxies locally).
-   The graph is built from /public/data/catalog.json. If that file is missing, 15-kg-graph.js falls back to /public/data/graph.json. */
-(function () {
-  var params = new URLSearchParams(location.search);
-  var api = (params.get('api') || '').trim();
-  window.SL_KG_CONFIG = { apiBaseUrl: api };
-})();
+/* Graph is built from /public/data/catalog.json. If that file is missing, 15-kg-graph.js falls back to /public/data/graph.json. */
 </script>
 <script>
 (function(){

@@ -12,14 +12,14 @@ import {
 } from './scan/rd-classifier.js?v=4'
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
-import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=8'
-import { findArtifact, loadCatalog } from './catalog-data.mjs?v=1'
+import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=9'
+import { findArtifact, loadCatalog } from './catalog-data.mjs?v=2'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=13'
 import {
   cachedCatalogTranslation,
   localizePresidentName,
   translateCatalogFields,
-} from './catalog-translate.mjs?v=2'
+} from './catalog-translate.mjs?v=3'
 
 const MIN_CANDIDATE_CONFIDENCE = 0.32
 const MIN_LOCK_CONFIDENCE = 0.55

@@ -2,9 +2,9 @@
  * Home marquee browse — live catalog presidents (same source as Scan / KG).
  * Falls back to the static HTML portraits when the catalog is unreachable.
  */
-import { slugifyPresident, shortPresidentLabel } from './catalog-graph.mjs?v=6'
-import { loadCatalog } from './catalog-data.mjs?v=1'
-import { localizePresidentName } from './catalog-translate.mjs?v=2'
+import { slugifyPresident, shortPresidentLabel } from './catalog-graph.mjs?v=7'
+import { loadCatalog } from './catalog-data.mjs?v=2'
+import { localizePresidentName } from './catalog-translate.mjs?v=3'
 
 const PHOTO_V = '3'
 /** Hall portraits on disk. Catalog rows without a photo stay off the marquee. */

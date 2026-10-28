@@ -809,10 +809,7 @@ function initScanPage() {
     for (const tr of state.tracks) {
       if (!tr.box || tr.miss > 0) continue
       const pred = predictBox(tr, now)
-      if (!tr.display) {
-        tr.display = copyBox(pred)
-        continue
-      }
+      if (!tr.display) tr.display = copyBox(pred)
       const tau = reduced ? 1 : (tr.locked ? TRACK_TAU_LOCKED_MS : TRACK_TAU_FREE_MS)
       const alpha = 1 - Math.exp(-dt / Math.max(1, tau))
       const jump = Math.hypot(tr.display.cx - pred.cx, tr.display.cy - pred.cy)
@@ -1384,13 +1381,16 @@ function initScanPage() {
     paintScanMonitor()
   }
 
+  function visibleScanOutline() {
+    return overlay?.querySelector('.scan-outline:not(.is-leaving)') || null
+  }
+
   function scanMonitorPhase() {
     if (state.mode !== 'SCANNING' || state.cameraState !== 'granted') return 'off'
     if (modelStatus && !modelStatus.hidden && modelStatus.textContent) return 'off'
     if (!state.modelReady) return 'warming'
+    if (visibleScanOutline()) return 'found'
     const tracks = state.tracks || []
-    const locked = tracks.find((tr) => tr.locked && !(tr.miss > 0))
-    if (locked) return 'found'
     if (tracks.some((tr) => (tr.hits || 0) > 0 && !(tr.miss > 1))) return 'checking'
     return 'scanning'
   }
@@ -1404,8 +1404,8 @@ function initScanPage() {
       return
     }
     if (monitorEl.hidden) monitorEl.hidden = false
-    const locked = (state.tracks || []).find((tr) => tr.locked && !(tr.miss > 0))
-    const code = String(locked?.className || '').trim().toUpperCase()
+    const shown = (state.liveDetections || [])[0]
+    const code = String(shown?.className || '').trim().toUpperCase()
     let next = t('scan.scanning', 'scanning…')
     if (phase === 'warming') next = t('scan.monitor.warming', 'starting…')
     else if (phase === 'checking') next = t('scan.monitor.checking', 'checking…')
@@ -1567,6 +1567,8 @@ function initScanPage() {
       } finally {
         state.inferenceBusy = false
         lastInferAt = performance.now()
+        advanceDisplayBoxes(lastInferAt)
+        renderOverlay()
         paintScanMonitor()
         scheduleNext(nextDelay)
       }

@@ -22,9 +22,11 @@
 
   function kgItemViewOpen(){
     var overlay = document.getElementById('kgItemOverlay');
+    var pres = document.getElementById('kgPresOverlay');
     return document.body.classList.contains('is-item-open')
       || document.body.classList.contains('is-item-leaving')
-      || (overlay && !overlay.hidden);
+      || (overlay && !overlay.hidden)
+      || (pres && !pres.hidden);
   }
 
   var backBtn = document.getElementById('kgBack');

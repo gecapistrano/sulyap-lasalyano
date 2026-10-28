@@ -75,24 +75,25 @@
   text-wrap:pretty;
 }
 .sheet-related__list{
-  display:flex;
-  flex-wrap:wrap;
-  gap:.38rem;
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:.55rem;
 }
 .sheet-related__item{
-  display:inline-flex;
-  align-items:baseline;
-  gap:.35rem;
-  max-width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:.42rem;
+  min-width:0;
   margin:0;
-  padding:.34rem .55rem .32rem;
+  padding:0 0 .48rem;
   border:1px solid rgba(196,164,132,.34);
-  border-radius:.45rem;
+  border-radius:.7rem;
   background:rgba(18,14,12,.42);
   color:var(--cream);
   cursor:pointer;
   font:inherit;
   text-align:left;
+  overflow:hidden;
   -webkit-tap-highlight-color:transparent;
 }
 .sheet-related__item:hover,
@@ -104,21 +105,49 @@
   outline:2px solid var(--accent, #86efac);
   outline-offset:2px;
 }
-.sheet-related__item strong{
+.sheet-related__stage{
+  position:relative;
+  aspect-ratio:1;
+  width:100%;
+  pointer-events:none;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 38%, #d8d3cb, transparent 62%),
+    #c6c1b8;
+}
+.sheet-related__stage canvas,
+.sheet-related__snap{
+  position:absolute;
+  inset:0;
+  width:100% !important;
+  height:100% !important;
+  display:block;
+  pointer-events:none;
+}
+.sheet-related__meta{
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+  min-width:0;
+  padding:0 .48rem;
+}
+.sheet-related__president{
+  display:block;
+  width:1.35rem;
+  height:1.35rem;
+  flex-shrink:0;
+  object-fit:cover;
+  object-position:center top;
+  border-radius:50%;
+  border:1px solid rgba(196,164,132,.45);
+  background:rgba(18,14,12,.55);
+}
+.sheet-related__president[hidden]{ display:none; }
+.sheet-related__code{
+  min-width:0;
   font-family:var(--mono);
-  font-size:.66rem;
+  font-size:.72rem;
   font-weight:800;
   letter-spacing:.04em;
   color:#86efac;
-  flex-shrink:0;
-}
-.sheet-related__item span{
-  font-size:.76rem;
-  font-weight:500;
-  line-height:1.25;
-  color:rgba(247,244,239,.88);
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  max-width:11.5rem;
 }

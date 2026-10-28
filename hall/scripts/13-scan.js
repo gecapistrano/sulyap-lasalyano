@@ -11,10 +11,11 @@ import {
   preloadRdScanner,
 } from './scan/rd-classifier.js?v=4'
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
-import { createModelStage } from './scan/model-stage.js?v=19'
+import { createModelStage } from './scan/model-stage.js?v=25'
 import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=7'
 import { findArtifact, loadCatalog } from './catalog-data.mjs?v=1'
-import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2'
+import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=10'
+import { sanitizeTranslation } from './catalog-translate.mjs?v=1'
 
 const MIN_CANDIDATE_CONFIDENCE = 0.32
 const MIN_LOCK_CONFIDENCE = 0.55
@@ -1033,6 +1034,7 @@ function initScanPage() {
     renderRelatedSection(relatedHost, {
       t,
       code,
+      createStage: createModelStage,
       groups: relatedGroups(source, Array.from(state.catalogByRd.values()), t),
       onOpen: openRelatedArtifact,
     })
@@ -1041,18 +1043,17 @@ function initScanPage() {
   async function openRelatedArtifact(nextCode) {
     const rdCode = String(nextCode || '').trim().toUpperCase()
     if (!rdCode || state.mode === 'SCANNING') return
-    const stayOpen = state.mode === 'INFO_OPEN'
     const reqId = (state.openRequestId += 1)
     const cached = catalogRecordFor(state.catalogByRd, rdCode)
     applyDetectionRecord(cached, 0, rdCode)
-    if (stayOpen) expandSheet()
+    collapseSheet()
     if (cached) return
     try {
       const mapped = await fetchCatalogByCode(rdCode)
       if (reqId !== state.openRequestId) return
       if (mapped) state.catalogByRd.set(rdCode, mapped)
       applyDetectionRecord(mapped, 0, rdCode)
-      if (stayOpen) expandSheet()
+      collapseSheet()
     } catch {
       if (reqId !== state.openRequestId) return
     }

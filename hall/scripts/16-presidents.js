@@ -1,8 +1,8 @@
 /* President profile — catalog-backed by ?id= / /presidents/:slug / #hash */
-import { createModelStage } from './scan/model-stage.js?v=19';
+import { createModelStage } from './scan/model-stage.js?v=25';
 import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=7';
 import { loadCatalog as loadCatalogFile } from './catalog-data.mjs?v=1';
-import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2';
+import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst } from './related-panel.js?v=10';
 
 (function () {
   var FALLBACK = '/';
@@ -113,6 +113,10 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
 
   function text(value) {
     return String(value == null ? '' : value).trim();
+  }
+
+  function isEmbed() {
+    try { return new URLSearchParams(location.search).get('embed') === '1'; } catch (e) { return false; }
   }
 
   function normalizeName(value) {
@@ -297,6 +301,8 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
       lightboxStage.pause();
       lightboxStage.show({ modelUrl: '' });
     }
+    renderRelatedSection(document.getElementById('presLightboxRelated'), { code: '', groups: [] });
+    observeTiles();
     lightboxItem = null;
     if (lightboxLastFocus && typeof lightboxLastFocus.focus === 'function') {
       try { lightboxLastFocus.focus(); } catch (e) {}
@@ -382,6 +388,7 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
     renderRelatedSection(relatedHost, {
       t: t,
       code: item.code,
+      createStage: createModelStage,
       groups: relatedGroups({
         code: item.code,
         title: item.title,
@@ -405,6 +412,13 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
     var stage = ensureLightboxStage();
     if (!dlg || !item) return;
     if (lightboxClosing) finishLightboxClose(dlg);
+    if (itemObserver) itemObserver.disconnect();
+    itemTiles.forEach(function (tile) {
+      if (tile.stage) {
+        tile.stage.dispose();
+        tile.stage = null;
+      }
+    });
     dlg.classList.remove('is-closing');
     lightboxLastFocus = document.activeElement;
     lightboxItem = item;
@@ -419,6 +433,8 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
       if (item.modelUrl) stage.show({ modelUrl: item.modelUrl });
       else stage.show({ modelUrl: '' });
     }
+    var figure = dlg.querySelector('.pres-lightbox-figure');
+    if (figure) figure.scrollTop = 0;
     if (closeBtn) closeBtn.focus();
   }
 
@@ -864,7 +880,7 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
     var items = (artifacts || []).map(artifactItem).filter(function (item) {
       return item.code;
     });
-    items.sort(function (a, b) { return a.code.localeCompare(b.code); });
+    items.sort(compareModelFirst);
 
     if (!items.length) {
       setSearchAvailable(false);
@@ -1172,7 +1188,12 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
   }
 
   function presidentHref(id) {
-    return '/president.html?id=' + encodeURIComponent(id);
+    var href = '/president.html?id=' + encodeURIComponent(id);
+    if (isEmbed()) href += '&embed=1';
+    var api = '';
+    try { api = text(new URLSearchParams(location.search).get('api')); } catch (e) {}
+    if (api) href += '&api=' + encodeURIComponent(api);
+    return href;
   }
 
   function goToPresident(id, dir, fromPop) {
@@ -1450,10 +1471,22 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
     var id = resolveId();
     currentId = id;
     try { history.replaceState({ pres: id }, '', location.href); } catch (err) {}
-    window.setTimeout(function () {
-      if (bootRevealed) return;
-      revealPresBoot();
-    }, 2800);
+    if (isEmbed()) {
+      document.documentElement.classList.add('pres-embed');
+      bootRevealed = true;
+      window.__presReady = true;
+      clearPresBoot();
+      var bootEl = document.getElementById('slNavLoad');
+      if (bootEl) {
+        bootEl.hidden = true;
+        bootEl.setAttribute('aria-hidden', 'true');
+      }
+    } else {
+      window.setTimeout(function () {
+        if (bootRevealed) return;
+        revealPresBoot();
+      }, 2800);
+    }
 
     document.addEventListener('langchange', function () {
       if (!currentPresident) return;

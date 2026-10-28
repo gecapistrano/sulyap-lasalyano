@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { buildCatalogGraph } from './catalog-graph.mjs?v=5';
 import { loadCatalog } from './catalog-data.mjs?v=1';
-import { createItemSheet } from './kg-item-sheet.js?v=16';
+import { createItemSheet } from './kg-item-sheet.js?v=26';
 import { catalogModelSrc } from './catalog-models.js?v=7';
 import { CATALOG_GLB_CODES } from './catalog-glb-ids.js?v=2';
-import { loadCatalogGlb, prepareCatalogMaterials } from './scan/model-stage.js?v=19';
+import { loadCatalogGlb, prepareCatalogMaterials } from './scan/model-stage.js?v=25';
 
 (function () {
   var GRAPH_URL = '/public/data/graph.json';

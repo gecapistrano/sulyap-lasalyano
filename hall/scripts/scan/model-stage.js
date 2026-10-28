@@ -59,41 +59,14 @@ function canvasTextureFrom(canvas) {
   return tex
 }
 
-const UNLIT_VERT = [
-  'varying vec2 vUv;',
-  'void main() {',
-  '  vUv = uv;',
-  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
-  '}',
-].join('\n')
-
-const UNLIT_FRAG = [
-  'uniform sampler2D uMap;',
-  'varying vec2 vUv;',
-  'void main() {',
-  '  gl_FragColor = texture2D(uMap, vUv);',
-  '}',
-].join('\n')
-
-function basicPaint(map) {
-  if (!map) {
-    const painted = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      side: THREE.DoubleSide,
-      toneMapped: false,
-    })
-    painted.userData.catalogPainted = true
-    return painted
-  }
-  const painted = new THREE.ShaderMaterial({
-    uniforms: { uMap: { value: map } },
-    vertexShader: UNLIT_VERT,
-    fragmentShader: UNLIT_FRAG,
+function studioPaint(map) {
+  const painted = new THREE.MeshStandardMaterial({
+    map: map || null,
+    color: 0xffffff,
+    metalness: 0.06,
+    roughness: 0.58,
     side: THREE.DoubleSide,
-    lights: false,
-    fog: false,
     toneMapped: false,
-    depthWrite: true,
   })
   painted.userData.catalogPainted = true
   return painted
@@ -111,9 +84,9 @@ function albedoTexture(mat) {
 }
 
 function paintCatalogMaterial(mat) {
-  if (!mat) return basicPaint(null)
+  if (!mat) return studioPaint(null)
   const map = albedoTexture(mat)
-  return basicPaint(map)
+  return studioPaint(map)
 }
 
 function paintObjectWithCanvases(object, canvases) {
@@ -130,7 +103,7 @@ function paintObjectWithCanvases(object, canvases) {
     const next = mats.map(() => {
       const canvas = list[index] || list[0] || null
       index += 1
-      return basicPaint(canvas ? canvasTextureFrom(canvas) : null)
+      return studioPaint(canvas ? canvasTextureFrom(canvas) : null)
     })
     child.material = Array.isArray(child.material) ? next : next[0]
   })
@@ -325,15 +298,16 @@ function parseGltfScene(buffer) {
   })
 }
 
-async function parseGltf(buffer) {
+async function parseGltf(buffer, preview) {
   const scene = await parseGltfScene(buffer)
   if (!scene) return null
+  if (preview) return scene
   const canvases = await canvasesFromGlb(buffer)
   if (canvases.length) return paintObjectWithCanvases(scene, canvases)
   return prepareCatalogMaterials(scene)
 }
 
-async function loadGltf(url, onProgress) {
+async function loadGltf(url, onProgress, preview) {
   const key = String(url || '').trim()
   if (!key) return null
   let buf = null
@@ -349,7 +323,7 @@ async function loadGltf(url, onProgress) {
     if (buf) rememberBuffer(key, buf)
   }
   if (!buf) return null
-  return parseGltf(buf)
+  return parseGltf(buf, preview)
 }
 
 function wrap01(v) {
@@ -432,18 +406,20 @@ function createSparkleLayer(host, reducedRef) {
 
 export function createModelStage(container, opts = {}) {
   if (!container) {
-    return { show() {}, setExpanded() {}, resize() {}, pause() {}, resume() {}, dispose() {} }
+    return { show() {}, setExpanded() {}, resize() {}, pause() {}, resume() {}, capture() {}, dispose() {} }
   }
 
-  const compact = typeof window !== 'undefined' && window.innerWidth < 720
+  const preview = !!opts.preview
+  const compact = preview || (typeof window !== 'undefined' && window.innerWidth < 720)
   const renderer = new THREE.WebGLRenderer({
     antialias: !compact,
-    alpha: true,
-    powerPreference: 'high-performance',
+    alpha: false,
+    powerPreference: preview ? 'low-power' : 'high-performance',
     stencil: false,
+    preserveDrawingBuffer: preview,
   })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.5))
-  renderer.setClearColor(0x000000, 0)
+  renderer.setPixelRatio(preview ? 1 : Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.5))
+  renderer.setClearColor(0xc6c1b8, 1)
   if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace
   if ('toneMapping' in renderer) renderer.toneMapping = THREE.NoToneMapping
   container.appendChild(renderer.domElement)
@@ -453,20 +429,21 @@ export function createModelStage(container, opts = {}) {
   renderer.domElement.style.width = '100%'
   renderer.domElement.style.height = '100%'
   renderer.domElement.style.zIndex = '1'
-  renderer.domElement.style.touchAction = 'none'
+  renderer.domElement.style.touchAction = preview ? 'auto' : 'none'
+  if (preview) renderer.domElement.style.pointerEvents = 'none'
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(45, 1, 0.12, 40)
-  scene.add(new THREE.HemisphereLight(0xf4efe6, 0x1c241c, 0.62))
-  scene.add(new THREE.AmbientLight(0xffffff, 0.58))
-  const key = new THREE.DirectionalLight(0xffffff, 1.05)
-  key.position.set(3.4, 4.2, 5)
+  scene.add(new THREE.HemisphereLight(0xf7f4ef, 0x8a8680, 0.78))
+  scene.add(new THREE.AmbientLight(0xffffff, 0.82))
+  const key = new THREE.DirectionalLight(0xffffff, 1.38)
+  key.position.set(2.8, 4.6, 5.2)
   scene.add(key)
-  const fill = new THREE.DirectionalLight(0xffffff, 0.38)
-  fill.position.set(-4, 1.2, -2)
+  const fill = new THREE.DirectionalLight(0xfff6ea, 0.72)
+  fill.position.set(-4.2, 2.4, 1.6)
   scene.add(fill)
-  const rim = new THREE.PointLight(0xc4a484, 0.48, 12)
-  rim.position.set(-1.4, 2.2, 2.4)
+  const rim = new THREE.PointLight(0xfff1de, 0.62, 14)
+  rim.position.set(-1.2, 3.1, 3.4)
   scene.add(rim)
 
   const root = new THREE.Group()
@@ -474,6 +451,7 @@ export function createModelStage(container, opts = {}) {
 
   let object = null
   let loadGen = 0
+  let shownGlb = ''
   let theta = 0.55
   let phi = 1.18
   let radius = 2.35
@@ -532,17 +510,41 @@ export function createModelStage(container, opts = {}) {
     }
     fitObject(object)
     root.add(object)
-    popped = false
-    popStart = performance.now()
-    root.scale.setScalar(reduced ? 1 : 0.001)
+    if (preview || reduced) {
+      popped = true
+      root.scale.setScalar(1)
+    } else {
+      popped = false
+      popStart = performance.now()
+      root.scale.setScalar(0.001)
+    }
+  }
+
+  function capture(dest) {
+    sizeRenderer()
+    if (preview) {
+      popped = true
+      root.scale.setScalar(1)
+    }
+    applyCamera()
+    renderer.render(scene, camera)
+    if (!dest || typeof dest.getContext !== 'function') return renderer.domElement
+    var src = renderer.domElement
+    dest.width = src.width
+    dest.height = src.height
+    var ctx = dest.getContext('2d')
+    if (ctx) ctx.drawImage(src, 0, 0)
+    return dest
   }
 
   async function show({ modelUrl, onProgress } = {}) {
-    const gen = (loadGen += 1)
-    attach(null)
     const glb = typeof modelUrl === 'string' ? modelUrl.trim() : ''
+    if (glb && glb === shownGlb) return
+    const gen = (loadGen += 1)
+    shownGlb = glb
+    attach(null)
     if (!glb) return
-    const next = await loadGltf(glb, onProgress)
+    const next = await loadGltf(glb, onProgress, preview)
     if (gen !== loadGen) return
     if (next) attach(next)
   }
@@ -644,12 +646,14 @@ export function createModelStage(container, opts = {}) {
   }
 
   const canvas = renderer.domElement
-  canvas.addEventListener('pointerdown', onPointerDown)
-  canvas.addEventListener('pointermove', onPointerMove)
-  canvas.addEventListener('pointerup', onPointerUp)
-  canvas.addEventListener('pointercancel', onPointerUp)
-  canvas.addEventListener('pointerleave', onPointerUp)
-  canvas.addEventListener('wheel', onWheel, { passive: false })
+  if (!preview) {
+    canvas.addEventListener('pointerdown', onPointerDown)
+    canvas.addEventListener('pointermove', onPointerMove)
+    canvas.addEventListener('pointerup', onPointerUp)
+    canvas.addEventListener('pointercancel', onPointerUp)
+    canvas.addEventListener('pointerleave', onPointerUp)
+    canvas.addEventListener('wheel', onWheel, { passive: false })
+  }
   window.addEventListener('resize', sizeRenderer)
 
   start()
@@ -660,16 +664,20 @@ export function createModelStage(container, opts = {}) {
     resize: sizeRenderer,
     pause: stop,
     resume: start,
+    capture,
     dispose() {
       loadGen += 1
+      shownGlb = ''
       stop()
       window.removeEventListener('resize', sizeRenderer)
-      canvas.removeEventListener('pointerdown', onPointerDown)
-      canvas.removeEventListener('pointermove', onPointerMove)
-      canvas.removeEventListener('pointerup', onPointerUp)
-      canvas.removeEventListener('pointercancel', onPointerUp)
-      canvas.removeEventListener('pointerleave', onPointerUp)
-      canvas.removeEventListener('wheel', onWheel)
+      if (!preview) {
+        canvas.removeEventListener('pointerdown', onPointerDown)
+        canvas.removeEventListener('pointermove', onPointerMove)
+        canvas.removeEventListener('pointerup', onPointerUp)
+        canvas.removeEventListener('pointercancel', onPointerUp)
+        canvas.removeEventListener('pointerleave', onPointerUp)
+        canvas.removeEventListener('wheel', onWheel)
+      }
       if (object) {
         root.remove(object)
         disposeObject(object)
@@ -678,6 +686,7 @@ export function createModelStage(container, opts = {}) {
       if (reducedMQ.removeEventListener) reducedMQ.removeEventListener('change', onReduced)
       else if (reducedMQ.removeListener) reducedMQ.removeListener(onReduced)
       sparkles.dispose()
+      if (typeof renderer.forceContextLoss === 'function') renderer.forceContextLoss()
       renderer.dispose()
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas)
     },

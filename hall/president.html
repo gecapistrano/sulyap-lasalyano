@@ -29,6 +29,13 @@ html.pres-booting #slNavLoad{display:flex!important;opacity:1!important;pointer-
 </style>
 <script>
 (function(){
+  var embed=false;
+  try{ embed=new URLSearchParams(location.search).get('embed')==='1'; }catch(e){}
+  if(embed){
+    document.documentElement.classList.add('pres-embed');
+    document.documentElement.classList.remove('pres-booting','page-tx-from');
+    return;
+  }
   document.documentElement.classList.add('pres-booting');
   try{
     if(sessionStorage.getItem('sl_page_tx') === 'president'){
@@ -46,9 +53,9 @@ html.pres-booting #slNavLoad{display:flex!important;opacity:1!important;pointer-
 </script>
 <link rel="stylesheet" href="/styles/01-tokens.css?v=17">
 <link rel="stylesheet" href="/styles/13-page-tx.css?v=8">
-<link rel="stylesheet" href="/styles/13-presidents.css?v=19">
-<link rel="stylesheet" href="/styles/14-sheet-related.css?v=1">
-<script defer src="/scripts/02-i18n.js?v=114"></script>
+<link rel="stylesheet" href="/styles/13-presidents.css?v=21">
+<link rel="stylesheet" href="/styles/14-sheet-related.css?v=3">
+<script defer src="/scripts/02-i18n.js?v=115"></script>
 <script defer src="/scripts/09-a11y.js?v=2"></script>
 <script type="importmap">
 {
@@ -57,9 +64,9 @@ html.pres-booting #slNavLoad{display:flex!important;opacity:1!important;pointer-
   }
 }
 </script>
-<script type="module" src="/scripts/16-presidents.js?v=31"></script>
+<script type="module" src="/scripts/16-presidents.js?v=41"></script>
 <script type="module" src="/scripts/18-pwa.js?v=1"></script>
-<script defer src="/scripts/16-page-tx.js?v=20"></script>
+<script defer src="/scripts/16-page-tx.js?v=21"></script>
 </head>
 <body class="pres-page is-booting">
 <div id="slNavLoad" class="sl-navload" aria-hidden="true">

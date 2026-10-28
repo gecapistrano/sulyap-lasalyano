@@ -8,10 +8,13 @@ import {
 } from './pwa-cache.mjs'
 
 assert.equal(isCatalogModelPath('/models/catalog/AG001.glb'), true)
+assert.equal(isCatalogModelPath('/models/catalog/light/AB208.glb'), true)
 assert.equal(isCatalogModelPath('/models/catalog/AG001.glb?v=meshopt1'), false)
 assert.equal(isCatalogModelPath('/models/model.onnx'), false)
 
 assert.equal(shouldPrecache('models/catalog/AG001.glb'), false)
+assert.equal(shouldPrecache('models/catalog/light/AB208.glb'), false)
+assert.equal(shouldPrecache('models/catalog/light/manifest.json'), true)
 assert.equal(shouldPrecache('models/model.onnx'), true)
 assert.equal(shouldPrecache('vendor/onnxruntime-web/ort-wasm-simd-threaded.wasm'), true)
 assert.equal(shouldPrecache('vendor/three/addons/libs/meshopt_decoder.module.js'), true)
@@ -28,6 +31,10 @@ assert.equal(navigationFallback('/curator'), '/curator.html')
 
 assert.equal(
   classifyRequest({ url: 'https://hall.local/models/catalog/RD246.glb?v=meshopt1', method: 'GET' }),
+  'model',
+)
+assert.equal(
+  classifyRequest({ url: 'https://hall.local/models/catalog/light/AB208.glb?v=light1', method: 'GET' }),
   'model',
 )
 assert.equal(

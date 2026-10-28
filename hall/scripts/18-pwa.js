@@ -1,4 +1,4 @@
-import { isQuotaError, MODEL_CACHE } from './pwa-cache.mjs?v=1'
+import { clearModelCache, countModelCache, isQuotaError, MODEL_CACHE } from './pwa-cache.mjs?v=2'
 
 function t(key, fallback) {
   if (typeof window.pmLookup === 'function') {
@@ -40,10 +40,22 @@ function mount() {
 
   const tools = document.createElement('div')
   tools.className = 'pwa-tools'
+  const actions = document.createElement('div')
+  actions.className = 'pwa-actions'
   const button = document.createElement('button')
   button.type = 'button'
   button.className = 'pwa-download'
   button.id = 'pwaDownload'
+  const remove = document.createElement('button')
+  remove.type = 'button'
+  remove.className = 'pwa-remove'
+  remove.id = 'pwaRemove'
+  remove.disabled = true
+  const where = document.createElement('p')
+  where.className = 'pwa-where'
+  where.id = 'pwaWhere'
+  button.setAttribute('aria-describedby', 'pwaWhere')
+  remove.setAttribute('aria-describedby', 'pwaWhere')
   const progress = document.createElement('p')
   progress.className = 'pwa-progress'
   progress.id = 'pwaProgress'
@@ -51,7 +63,8 @@ function mount() {
   langNote.className = 'pwa-lang'
   langNote.id = 'pwaLangNote'
   langNote.hidden = true
-  tools.append(button, progress, langNote)
+  actions.append(button, remove)
+  tools.append(actions, where, progress, langNote)
 
   const paint = () => {
     title.textContent = t('pwa.offline', 'You are offline')
@@ -60,26 +73,40 @@ function mount() {
       'Saved pages, catalog text, and images still open. 3D models you already viewed open too.',
     )
     if (!button.disabled) button.textContent = t('pwa.download', 'Download all 3D models')
+    remove.textContent = t('pwa.remove', 'Remove saved models')
+    where.textContent = t(
+      'pwa.download.where',
+      'They stay in this site’s browser storage so 3D can open offline. They are not files in Downloads. Remove them here to free space.',
+    )
     if (!langNote.hidden) langNote.textContent = t('pwa.catalogLang', 'These catalog records are archived in English.')
   }
   paint()
 
   document.body.prepend(offline)
-  const footer = document.querySelector('.site-footer .f-tile')
-  const shell = document.querySelector('.pres-shell, .kg-shell, .scan-shell')
-  if (footer) footer.append(tools)
-  else if (shell) shell.append(tools)
-  else document.body.append(tools)
-
   const setOffline = (on) => {
     offline.hidden = !on
   }
   addEventListener('offline', () => setOffline(true))
   addEventListener('online', () => setOffline(false))
   document.addEventListener('langchange', paint)
+
+  const footer = document.querySelector('.site-footer .f-tile')
+  if (!footer) return
+  footer.append(tools)
   document.addEventListener('catalogarchived', () => {
     langNote.hidden = false
     paint()
+  })
+
+  const syncRemove = () => countModelCache().then((n) => {
+    remove.disabled = n === 0
+    paint()
+    return n
+  })
+  syncRemove().then((n) => {
+    if (n && !progress.textContent) {
+      progress.textContent = fill('pwa.saved', '{total} models are in this site’s browser storage.', { total: n })
+    }
   })
 
   let busy = false
@@ -87,10 +114,32 @@ function mount() {
     if (busy) return
     busy = true
     button.disabled = true
+    remove.disabled = true
     downloadModels(progress, button).finally(() => {
       busy = false
       button.disabled = false
-      paint()
+      syncRemove()
+    })
+  })
+  remove.addEventListener('click', () => {
+    if (busy) return
+    if (!window.confirm(t(
+      'pwa.remove.confirm',
+      'Remove all saved 3D models from this browser? This frees space, but they will need a connection to open again.',
+    ))) return
+    busy = true
+    button.disabled = true
+    remove.disabled = true
+    remove.textContent = t('pwa.remove.busy', 'Removing saved models…')
+    clearModelCache().then((ok) => {
+      progress.textContent = t(
+        ok ? 'pwa.remove.done' : 'pwa.remove.empty',
+        ok ? 'Saved models were removed from this browser.' : 'No saved models in this browser.',
+      )
+    }).finally(() => {
+      busy = false
+      button.disabled = false
+      syncRemove()
     })
   })
 }
@@ -168,9 +217,11 @@ async function downloadModels(progress, button) {
       return
     }
   }
-  progress.textContent = fill('pwa.download.done', 'All {total} models are saved on this device.', {
-    total: urls.length,
-  })
+  progress.textContent = fill(
+    'pwa.download.done',
+    'All {total} models are saved in this browser, not in Downloads.',
+    { total: urls.length },
+  )
 }
 
 if ('serviceWorker' in navigator) {

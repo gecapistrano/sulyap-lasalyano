@@ -2,8 +2,9 @@
  * Shared artifact-sheet helpers: owner portrait, tag headings, related chips.
  * Tags are display-only; sibling artifacts under each tag are clickable.
  */
-import { presidentPortraitSrc as hallPortraitSrc, shortPresidentLabel } from './catalog-graph.mjs?v=5'
+import { presidentPortraitSrc as hallPortraitSrc, shortPresidentLabel } from './catalog-graph.mjs?v=6'
 import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=6'
+import { localizePresidentName } from './catalog-translate.mjs?v=2'
 
 export const RELATED_LIMIT = 3
 
@@ -11,13 +12,63 @@ const KIND_ORDER = {
   year: 0,
   owner: 1,
   type: 2,
-  country: 3,
-  theme: 4,
-  manual: 5,
+  theme: 3,
+  material: 4,
+  country: 5,
+  manual: 6,
 }
 
 function text(value) {
   return String(value == null ? '' : value).trim()
+}
+
+function isGenericType(label) {
+  return /^(artifacts?|items?|objects?|memorabilia|pieces?)$/i.test(text(label))
+}
+
+function isGenericTheme(label) {
+  return /^(scanner catalog entry|presidents'? memorabilia collection|official museum collection|catalog entry|memorabilia collection)$/i.test(text(label))
+}
+
+function hasNeedle(blob, needle) {
+  var hay = text(blob).toLowerCase()
+  var pin = text(needle).toLowerCase()
+  if (!hay || !pin) return false
+  var i = hay.indexOf(pin)
+  while (i !== -1) {
+    var before = i === 0 ? ' ' : hay.charAt(i - 1)
+    var after = hay.charAt(i + pin.length) || ' '
+    if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true
+    i = hay.indexOf(pin, i + 1)
+  }
+  return false
+}
+
+function itemBlob(item) {
+  return [item && item.title, item && item.description, item && item.subtitle, item && item.type].join(' ')
+}
+
+function labelsFromNeedles(blob, pairs) {
+  var out = []
+  var seen = Object.create(null)
+  var i
+  for (i = 0; i < pairs.length; i++) {
+    if (!hasNeedle(blob, pairs[i][0])) continue
+    var label = text(pairs[i][1])
+    var slug = slugifyTag(label)
+    if (!label || !slug || seen[slug]) continue
+    seen[slug] = true
+    out.push(label)
+  }
+  return out
+}
+
+function catalogType(row) {
+  var typed = text(row && (row.artifact_type || row.category))
+  if (typed && !isGenericType(typed)) return typed
+  var ty = text(row && row.type)
+  if (!ty || isGenericType(ty)) return ''
+  return ty
 }
 
 export function slugifyTag(label) {
@@ -67,7 +118,7 @@ export function catalogItem(row) {
     description: text(row.description),
     owner: text(row.owner || row.owner_name),
     year: text(row.year || row.year_acquired),
-    type: text(row.type || row.artifact_type || row.category),
+    type: catalogType(row),
     country: text(row.country || row.country_of_origin || row.place),
     subtitle: text(row.subtitle),
     tags: row.tags,
@@ -92,13 +143,27 @@ function yearsFromItem(item) {
 
 function typeFromTitle(item) {
   if (text(item.type)) return text(item.type)
-  var title = (item.title || '').toLowerCase()
   var kinds = [
     ['letter opener', 'letter opener'],
+    ['candle holder', 'candle holder'],
+    ['incense', 'incense burner'],
+    ['ceramic plate', 'plate'],
     ['paperweight', 'paperweight'],
     ['medallion', 'medallion'],
-    ['incense', 'incense burner'],
-    ['candle holder', 'candle holder'],
+    ['bookend', 'bookend'],
+    ['keychain', 'keychain'],
+    ['certificate', 'certificate'],
+    ['figurine', 'figurine'],
+    ['sculpture', 'sculpture'],
+    ['painting', 'painting'],
+    ['portrait', 'portrait'],
+    ['plaque', 'plaque'],
+    ['trophy', 'trophy'],
+    ['poster', 'poster'],
+    ['banner', 'banner'],
+    ['binder', 'binder'],
+    ['statue', 'statue'],
+    ['bust', 'bust'],
     ['medal', 'medal'],
     ['coin', 'coin'],
     ['plate', 'plate'],
@@ -106,20 +171,67 @@ function typeFromTitle(item) {
     ['fan', 'fan'],
     ['clock', 'clock'],
     ['doll', 'doll'],
-    ['mug', 'mug']
+    ['mug', 'mug'],
+    ['pin', 'pin'],
+    ['book', 'book'],
+    ['puzzle', 'puzzle'],
+    ['saddle', 'saddle'],
+    ['urn', 'urn'],
+    ['bowl', 'bowl'],
+    ['box', 'box']
   ]
-  var i
-  for (i = 0; i < kinds.length; i++) {
-    if (title.indexOf(kinds[i][0]) !== -1) return kinds[i][1]
-  }
-  return ''
+  var found = labelsFromNeedles(item.title || '', kinds)
+  return found[0] || ''
+}
+
+function themesFromItem(item) {
+  return labelsFromNeedles(itemBlob(item), [
+    ['horses', 'horses'],
+    ['horsew', 'horses'],
+    ['horse', 'horses'],
+    ['unicorn', 'horses'],
+    ['kalesa', 'kalesa'],
+    ['lasallian', 'Lasallian'],
+    ['de la salle', 'Lasallian'],
+    ['star', 'stars'],
+    ['lion', 'lions'],
+    ['dragon', 'dragons']
+  ])
+}
+
+function materialsFromItem(item) {
+  return labelsFromNeedles(itemBlob(item), [
+    ['frosted glass', 'glass'],
+    ['fusted glass', 'glass'],
+    ['porcelain', 'porcelain'],
+    ['ceramic', 'ceramic'],
+    ['marble', 'marble'],
+    ['crystal', 'crystal'],
+    ['glass', 'glass'],
+    ['jade', 'jade'],
+    ['wooden', 'wood'],
+    ['walnut', 'wood'],
+    ['wallnut', 'wood'],
+    ['wood', 'wood'],
+    ['bronze', 'bronze'],
+    ['bronse', 'bronze'],
+    ['pewter', 'pewter'],
+    ['brass', 'brass'],
+    ['leather', 'leather'],
+    ['lacquer', 'lacquer'],
+    ['acrylic', 'acrylic'],
+    ['resin', 'resin'],
+    ['metal', 'metal']
+  ])
 }
 
 export function tagsForItem(row) {
   var item = catalogItem(row) || row
   if (!item) return []
   var tags = normalizeTags(item.tags).filter(function (tag) {
-    return tag.kind !== 'year' || /^(19|20)\d{2}$/.test(tag.label)
+    if (tag.kind === 'year' && !/^(19|20)\d{2}$/.test(tag.label)) return false
+    if (isGenericTheme(tag.label) || isGenericType(tag.label)) return false
+    return true
   })
   var seen = Object.create(null)
   var i
@@ -127,9 +239,14 @@ export function tagsForItem(row) {
   var years = yearsFromItem(item)
   for (i = 0; i < years.length; i++) pushTag(tags, seen, years[i], 'year')
   pushTag(tags, seen, item.owner, 'owner')
-  pushTag(tags, seen, typeFromTitle(item), 'type')
+  var inferred = typeFromTitle(item)
+  if (!isGenericType(inferred)) pushTag(tags, seen, inferred, 'type')
   pushTag(tags, seen, item.country, 'country')
-  pushTag(tags, seen, item.subtitle, 'theme')
+  if (!isGenericTheme(item.subtitle)) pushTag(tags, seen, item.subtitle, 'theme')
+  var themes = themesFromItem(item)
+  for (i = 0; i < themes.length; i++) pushTag(tags, seen, themes[i], 'theme')
+  var materials = materialsFromItem(item)
+  for (i = 0; i < materials.length; i++) pushTag(tags, seen, materials[i], 'material')
   tags.sort(function (a, b) {
     var da = KIND_ORDER[a.kind] == null ? 8 : KIND_ORDER[a.kind]
     var db = KIND_ORDER[b.kind] == null ? 8 : KIND_ORDER[b.kind]
@@ -144,21 +261,23 @@ export function headingForTag(tag, t) {
   var kind = text(tag && tag.kind).toLowerCase()
   var label = text(tag && tag.label)
   if (kind === 'year') {
-    return translate('scan.relatedYear', 'Acquired from year {year}:').replace('{year}', label)
+    return translate('scan.relatedYear', 'Same year ({year})').replace('{year}', label)
   }
   if (kind === 'owner') {
-    return translate('scan.relatedOwner', 'From {name}:').replace('{name}', shortPresidentLabel(label))
+    return translate('scan.relatedOwner', 'Same president ({name})').replace('{name}', localizePresidentName(shortPresidentLabel(label)))
   }
   if (kind === 'type') {
-    var article = /^[aeiou]/i.test(label) ? 'An' : 'A'
-    return translate('scan.relatedType', '{article} {type}:')
-      .replace('{article}', article)
-      .replace('{type}', label.toLowerCase())
+    if (isGenericType(label)) return ''
+    return translate('scan.relatedType', 'Same kind ({type})').replace('{type}', label.toLowerCase())
   }
   if (kind === 'country') {
-    return translate('scan.relatedCountry', 'From {place}:').replace('{place}', label)
+    return translate('scan.relatedCountry', 'Same origin ({place})').replace('{place}', label)
   }
-  return translate('scan.relatedTheme', '{label}:').replace('{label}', label.replace(/:$/, ''))
+  if (kind === 'material') {
+    return translate('scan.relatedMaterial', 'Same material ({label})').replace('{label}', label.toLowerCase())
+  }
+  if (isGenericTheme(label)) return ''
+  return translate('scan.relatedTheme', 'Same subject ({label})').replace('{label}', label.replace(/:$/, ''))
 }
 
 function itemHasTag(item, tag) {
@@ -254,10 +373,12 @@ export function relatedGroups(source, catalog, t, limit) {
       hits.push(relatedHit(pool[j]))
     }
     if (!hits.length) continue
+    var heading = headingForTag(tag, t)
+    if (!heading) continue
     sortRelatedHits(hits)
     drafts.push({
       tag: tag,
-      heading: headingForTag(tag, t),
+      heading: heading,
       hits: hits,
       unique: hits.length,
       rank: kindRank(tag.kind),
@@ -331,7 +452,7 @@ export function paintOwnerYear(opts) {
   var photoEl = opts.photoEl
   var wrapEl = opts.wrapEl
   if (presEl) {
-    presEl.textContent = owner
+    presEl.textContent = localizePresidentName(owner)
     presEl.hidden = !owner
   }
   if (yearEl) {

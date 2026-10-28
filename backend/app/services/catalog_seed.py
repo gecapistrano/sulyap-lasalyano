@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from pathlib import Path
 
 from sqlalchemy import func, select
@@ -43,44 +44,44 @@ LABELS_CANDIDATES = (
 )
 
 PRESIDENT_ROWS = (
-    (1, "Br. Rafael S. Donato, FSC", "1987 - 1994"),
-    (2, "Br. Gus Boquer, FSC", "1994 - 1999"),
-    (3, "Br. Andrew B. Gonzalez, FSC", "1999 - 2001"),
-    (4, "Br. Rolando V. Dizon, FSC", "2001 - 2004"),
-    (6, "Br. Armin A. Luistro, FSC", "2008 - 2010"),
-    (7, "Dr. Carmelita R. Quebengco", "2010 - 2016"),
-    (8, "Br. Geminiano M. Buenaventura, FSC", "2016 - 2019"),
-    (9, 'Br. Francisco "Sockie" dela Rosa VI, FSC', "2019 - 2024"),
-    (10, "Br. Iñigo Riola, FSC", "2024 - present"),
+    (1, "Br. Rafael S. Donato FSC", "1991 - 1994"),
+    (2, "Br. Gus Boquer FSC", "1994 - 1999"),
+    (3, "Br. Andrew B. Gonzalez FSC", "1978 - 1991"),
+    (4, "Br. Rolando V. Dizon FSC", "1998 - 2003"),
+    (6, "Br. Armin A. Luistro FSC", "2004 - 2010"),
+    (7, "Dr. Carmelita R. Quebengco", "2003 - 2004"),
+    (8, "Br. Geminiano M. Buenaventura FSC", "2016 - 2019"),
+    (9, 'Br. Francisco "Sockie" dela Rosa VI FSC', "2019 - 2024"),
+    (10, "Br. Iñigo Riola FSC", "2024 - present"),
 )
 
 # Rich curatorial rows (used when catalog is empty). Keys by rd_code.
 ARTIFACT_ROWS = (
-    ("Founding Plaque", "RD204", "Br. Rafael S. Donato, FSC", "1987", "From the first expansion era", "🏺",
+    ("Founding Plaque", "RD204", "Br. Rafael S. Donato FSC", "1987", "From the first expansion era", "🏺",
      "Commemorative plaque marking a foundational period in the institution's growth."),
-    ("Excellence Trophy", "RD246", "Br. Gus Boquer, FSC", "1996", "Institutional achievement marker", "🏆",
+    ("Excellence Trophy", "RD246", "Br. Gus Boquer FSC", "1996", "Institutional achievement marker", "🏆",
      "Trophy recognizing sustained excellence in academic and community programs."),
-    ("Presidential Portrait", "RD301", "Br. Andrew B. Gonzalez, FSC", "2000", "Official museum collection", "🖼️",
+    ("Presidential Portrait", "RD301", "Br. Andrew B. Gonzalez FSC", "2000", "Official museum collection", "🖼️",
      "Formal portrait representing presidential leadership."),
-    ("Accreditation Medallion", "RD302", "Br. Rolando V. Dizon, FSC", "2003", "Quality standards milestone", "🎖️",
+    ("Accreditation Medallion", "RD302", "Br. Rolando V. Dizon FSC", "2003", "Quality standards milestone", "🎖️",
      "Medallion issued in connection with accreditation milestones."),
-    ("Charter Document", "RD303", "Br. Rafael S. Donato, FSC", "2006", "Historic governance record", "📜",
+    ("Charter Document", "RD303", "Br. Rafael S. Donato FSC", "2006", "Historic governance record", "📜",
      "Governance charter document preserved in the memorabilia gallery."),
-    ("Campus Expansion Blueprint", "RD304", "Br. Armin A. Luistro, FSC", "2009", "Planning records", "📐",
+    ("Campus Expansion Blueprint", "RD304", "Br. Armin A. Luistro FSC", "2009", "Planning records", "📐",
      "Historical planning document from the expansion era."),
     ("Leadership Citation", "RD305", "Dr. Carmelita R. Quebengco", "2012", "Recognition program", "📋",
      "Citation recognizing institutional leadership initiatives."),
-    ("Library Dedication Plaque", "RD306", "Br. Geminiano M. Buenaventura, FSC", "2017", "IRC milestone", "🏛️",
+    ("Library Dedication Plaque", "RD306", "Br. Geminiano M. Buenaventura FSC", "2017", "IRC milestone", "🏛️",
      "Dedication plaque associated with Information Resource Center history."),
-    ("Strategic Plan Binder", "RD307", 'Br. Francisco "Sockie" dela Rosa VI, FSC', "2021", "Governance records", "📚",
+    ("Strategic Plan Binder", "RD307", 'Br. Francisco "Sockie" dela Rosa VI FSC', "2021", "Governance records", "📚",
      "Binder representing strategic planning during the early 2020s."),
-    ("Lasallian Mission Statement", "RD322", "Br. Iñigo Riola, FSC", "2024", "Printed institutional text", "📄",
+    ("Lasallian Mission Statement", "RD322", "Br. Iñigo Riola FSC", "2024", "Printed institutional text", "📄",
      "Printed statement of Lasallian mission used in gallery displays."),
-    ("Inauguration Program", "RD309", "Br. Rolando V. Dizon, FSC", "2003", "Ceremonial print", "📰",
+    ("Inauguration Program", "RD309", "Br. Rolando V. Dizon FSC", "2003", "Ceremonial print", "📰",
      "Program from the same presidential era as other 2003 memorabilia."),
-    ("Campus Master Plan Folio", "RD310", "Br. Rolando V. Dizon, FSC", "2003", "Planning records", "🗂️",
+    ("Campus Master Plan Folio", "RD310", "Br. Rolando V. Dizon FSC", "2003", "Planning records", "🗂️",
      "Planning folio from the accreditation-era collection."),
-    ("Guest Lecture Poster", "RD311", "Br. Rolando V. Dizon, FSC", "2003", "Academic event", "🖼️",
+    ("Guest Lecture Poster", "RD311", "Br. Rolando V. Dizon FSC", "2003", "Academic event", "🖼️",
      "Poster from the same year cluster as other 2003 items."),
     ("Scholarship Certificate", "RD312", "Dr. Carmelita R. Quebengco", "2012", "Recognition program", "📜",
      "Certificate from the 2012 recognition program cluster."),
@@ -88,25 +89,25 @@ ARTIFACT_ROWS = (
      "Typed notes from the same presidential term."),
     ("Library Bookmark Set", "RD314", "Dr. Carmelita R. Quebengco", "2012", "IRC milestone", "🔖",
      "Bookmark set linked to the same tag cluster."),
-    ("Presidential Seal Replica", "RD315", "Br. Andrew B. Gonzalez, FSC", "2000", "Official museum collection", "🏅",
+    ("Presidential Seal Replica", "RD315", "Br. Andrew B. Gonzalez FSC", "2000", "Official museum collection", "🏅",
      "Replica sharing year and president with the portrait."),
-    ("Campus Photo Album", "RD316", "Br. Andrew B. Gonzalez, FSC", "2000", "Official museum collection", "📷",
+    ("Campus Photo Album", "RD316", "Br. Andrew B. Gonzalez FSC", "2000", "Official museum collection", "📷",
      "Photo album from the same collection cluster."),
-    ("Lasallian Values Poster", "RD317", "Br. Iñigo Riola, FSC", "2024", "Printed institutional text", "📋",
+    ("Lasallian Values Poster", "RD317", "Br. Iñigo Riola FSC", "2024", "Printed institutional text", "📋",
      "Poster sharing 2024 and president tags."),
-    ("Mission Week Banner", "RD318", "Br. Iñigo Riola, FSC", "2024", "Printed institutional text", "🎗️",
+    ("Mission Week Banner", "RD318", "Br. Iñigo Riola FSC", "2024", "Printed institutional text", "🎗️",
      "Banner from Mission Week displays."),
-    ("Heritage Lecture Ticket", "RD319", "Br. Rafael S. Donato, FSC", "1987", "Academic event", "🎫",
+    ("Heritage Lecture Ticket", "RD319", "Br. Rafael S. Donato FSC", "1987", "Academic event", "🎫",
      "Ticket stub sharing the 1987 tag with the founding plaque."),
-    ("Foundation Day Medal", "RD320", "Br. Rafael S. Donato, FSC", "1987", "From the first expansion era", "🎖️",
+    ("Foundation Day Medal", "RD320", "Br. Rafael S. Donato FSC", "1987", "From the first expansion era", "🎖️",
      "Medal from the same-era related browsing cluster."),
-    ("IRC Newsletter Vol. 2", "RD321", "Br. Geminiano M. Buenaventura, FSC", "2017", "IRC milestone", "📰",
+    ("IRC Newsletter Vol. 2", "RD321", "Br. Geminiano M. Buenaventura FSC", "2017", "IRC milestone", "📰",
      "Newsletter sharing subtitle theme with the dedication plaque."),
-    ("Strategic Retreat Binder", "RD323", 'Br. Francisco "Sockie" dela Rosa VI, FSC', "2021", "Governance records", "📚",
+    ("Strategic Retreat Binder", "RD323", 'Br. Francisco "Sockie" dela Rosa VI FSC', "2021", "Governance records", "📚",
      "Binder sharing governance subtitle tag."),
-    ("Alumni Homecoming Pin", "RD324", "Br. Armin A. Luistro, FSC", "2009", "Recognition program", "📌",
+    ("Alumni Homecoming Pin", "RD324", "Br. Armin A. Luistro FSC", "2009", "Recognition program", "📌",
      "Pin sharing year with the blueprint era."),
-    ("Presidential Trophy", "RD244", "Br. Gus Boquer, FSC", "1998", "Award", "🏆",
+    ("Presidential Trophy", "RD244", "Br. Gus Boquer FSC", "1998", "Award", "🏆",
      "Trained scanner class RD244. Curatorial copy will deepen as catalog records are edited."),
 )
 
@@ -151,8 +152,30 @@ def _curator_account(db: Session) -> User:
     return user
 
 
+_SURNAME_COMMA = re.compile(r",(\s+(?:FSC|Jr\.?|VI|III)\b)", re.I)
+
+
+def strip_surname_comma(name: str) -> str:
+    return _SURNAME_COMMA.sub(r"\1", name or "")
+
+
+def apply_president_terms(db: Session) -> None:
+    wanted = {pid: (name, service) for pid, name, service in PRESIDENT_ROWS}
+    for row in db.scalars(select(President)).all():
+        if row.id in wanted:
+            name, service = wanted[row.id]
+            row.name = name
+            row.service = service
+        else:
+            row.name = strip_surname_comma(row.name)
+    for art in db.scalars(select(Artifact)).all():
+        if art.owner_name:
+            art.owner_name = strip_surname_comma(art.owner_name)
+
+
 def _ensure_presidents(db: Session) -> None:
     if db.scalar(select(func.count()).select_from(President)) > 0:
+        apply_president_terms(db)
         return
     for president_id, name, service in PRESIDENT_ROWS:
         db.add(
@@ -219,17 +242,15 @@ def _ensure_artifacts_for_labels(db: Session, curator: User) -> int:
 
 
 def seed_catalog_if_empty(db: Session) -> None:
-    """Ensure a curator login exists. Does not insert presidents or artifacts."""
+    """Ensure a curator login exists and presidency years stay on the canonical terms."""
     _curator_account(db)
+    apply_president_terms(db)
     db.commit()
-    logger.info("Curator account ensured; catalog rows are not created on startup")
+    logger.info("Curator account ensured; president terms applied")
 
 
 def seed_demo_catalog(db: Session) -> int:
-    """Fill an empty local database with demo presidents and scanner placeholders.
-
-    Existing president and artifact rows are left unchanged.
-    """
+    """Fill an empty local database with demo presidents and scanner placeholders."""
     curator = _curator_account(db)
     _ensure_presidents(db)
     artifact_count = db.scalar(select(func.count()).select_from(Artifact)) or 0

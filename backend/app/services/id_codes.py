@@ -10,13 +10,13 @@ from pathlib import Path
 #   (AB) Augustine Boquer, (FDR) Francisco dela Rosa, (IR) Iñigo Riola
 # IMPORTANT: match longest prefix first — RDi/RDI must NOT fall through to RD.
 OWNER_BY_PREFIX: dict[str, str] = {
-    "RDI": "Br. Rolando V. Dizon, FSC",
-    "RD": "Br. Rafael S. Donato, FSC",
-    "XAG": "Br. Andrew B. Gonzalez, FSC",
-    "AG": "Br. Andrew B. Gonzalez, FSC",
-    "AB": "Br. Gus Boquer, FSC",
-    "FDR": 'Br. Francisco "Sockie" dela Rosa VI, FSC',
-    "IR": "Br. Iñigo Riola, FSC",
+    "RDI": "Br. Rolando V. Dizon FSC",
+    "RD": "Br. Rafael S. Donato FSC",
+    "XAG": "Br. Andrew B. Gonzalez FSC",
+    "AG": "Br. Andrew B. Gonzalez FSC",
+    "AB": "Br. Gus Boquer FSC",
+    "FDR": 'Br. Francisco "Sockie" dela Rosa VI FSC',
+    "IR": "Br. Iñigo Riola FSC",
 }
 
 GALLERY_OWNER_ALIASES = frozenset(

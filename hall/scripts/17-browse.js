@@ -2,8 +2,9 @@
  * Home marquee browse — live catalog presidents (same source as Scan / KG).
  * Falls back to the static HTML portraits when the catalog is unreachable.
  */
-import { slugifyPresident, shortPresidentLabel } from './catalog-graph.mjs?v=3'
+import { slugifyPresident, shortPresidentLabel } from './catalog-graph.mjs?v=6'
 import { loadCatalog } from './catalog-data.mjs?v=1'
+import { localizePresidentName } from './catalog-translate.mjs?v=2'
 
 const PHOTO_V = '3'
 /** Hall portraits on disk. Catalog rows without a photo stay off the marquee. */
@@ -46,7 +47,7 @@ function hasPortrait(row) {
 
 function cardHtml(row, hidden) {
   const slug = slugifyPresident(row.name)
-  const label = shortPresidentLabel(row.name, slug)
+  const label = localizePresidentName(shortPresidentLabel(row.name, slug))
   const src = portraitSrc(row, slug)
   const tab = hidden ? ' tabindex="-1"' : ''
   return (
@@ -72,12 +73,19 @@ async function loadPresidents() {
   return withPhotos.sort((a, b) => termStart(a.service) - termStart(b.service))
 }
 
+function paintMarquee(rows) {
+  const sets = document.querySelectorAll('#marqueeTrack .marquee-set')
+  if (!sets.length || !rows.length) return
+  fillSet(sets[0], rows, false)
+  for (let i = 1; i < sets.length; i += 1) fillSet(sets[i], rows, true)
+}
+
 loadPresidents()
   .then((rows) => {
-    const sets = document.querySelectorAll('#marqueeTrack .marquee-set')
-    if (!sets.length) return
-    fillSet(sets[0], rows, false)
-    for (let i = 1; i < sets.length; i += 1) fillSet(sets[i], rows, true)
+    paintMarquee(rows)
+    document.addEventListener('langchange', function () {
+      paintMarquee(rows)
+    })
   })
   .catch(() => {
     /* Keep the static hall portraits. */

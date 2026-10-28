@@ -2,8 +2,8 @@
  * Knowledge Graph item overlay — Live Scan sheet layout over the constellation.
  * Opens on memorabilia (and president) click; closes without leaving the graph.
  */
-import { createModelStage } from './scan/model-stage.js?v=17'
-import { catalogModelSrc } from './catalog-models.js?v=6'
+import { createModelStage } from './scan/model-stage.js?v=19'
+import { catalogModelSrc } from './catalog-models.js?v=7'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2'
 
 export function createItemSheet(opts) {

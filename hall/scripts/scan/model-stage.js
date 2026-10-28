@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three'
 import { GLTFLoader } from '/vendor/three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from '/vendor/three/addons/libs/meshopt_decoder.module.js'
 
 const MIN_DIST = 1.2
 const MAX_DIST = 3.55
@@ -311,6 +312,7 @@ function parseGltfScene(buffer) {
   return new Promise((resolve) => {
     try {
       const loader = new GLTFLoader()
+      loader.setMeshoptDecoder(MeshoptDecoder)
       loader.parse(
         buffer,
         '',

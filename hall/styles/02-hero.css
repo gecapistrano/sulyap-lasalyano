@@ -3,7 +3,7 @@
   --sky-top:#fff;
   /* Strong wash into floor — matches .about-dlsu-presidents-memorabilia --ag-bg / --sec-bg */
   --hero-fade:#122018;
-  --hero-cta-reserve:clamp(210px,31vh,285px);
+  --hero-cta-reserve:clamp(280px,38vh,360px);
   position:relative;isolation:isolate;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;
   box-sizing:border-box;
@@ -114,7 +114,7 @@ html.warm .flip-chip{color:rgba(26,22,18,.8)}
   .flip-chip{display:none}
 }
 
-/* Same CTA stack all viewports: hint → primary → KG link — always below plaque */
+/* Same CTA stack all viewports: hint → scan → kg → what — always below plaque */
 .hero-cta{
   position:relative;order:3;flex:none;z-index:6;
   display:flex;flex-direction:column;flex-wrap:nowrap;
@@ -235,6 +235,7 @@ html.warm .flip-chip{color:rgba(26,22,18,.8)}
   color:rgba(247,244,239,.92);
   text-decoration-color:rgba(247,244,239,.4);
 }
+#about-knowledge-graph{scroll-margin-top:calc(var(--hh) + 1.25rem)}
 
 .sign{
   --bw:min(94vw,680px);--rope:clamp(40px,7.5vh,88px);
@@ -454,12 +455,12 @@ html.home-enter .hero-cta{
 /* Desktop (no flip-chip): hang plaque from hero top with reserved CTA air */
 @media (min-width:901px){
   .sign{margin-top:clamp(36px,6vh,72px)}
-  .hero{--hero-cta-reserve:clamp(222px,29vh,270px)}
+  .hero{--hero-cta-reserve:clamp(300px,40vh,380px)}
 }
 
 /* Shorter viewports: shrink ropes + plaque so CTAs keep clearance */
 @media (max-height:740px){
-  .hero{min-height:520px;--hero-cta-reserve:clamp(186px,33vh,248px)}
+  .hero{min-height:520px;--hero-cta-reserve:clamp(260px,42vh,340px)}
   .sign{--rope:clamp(28px,5.5vh,56px);margin-top:clamp(4px,1vh,12px)}
   .board{
     min-height:clamp(132px,32vw,190px);
@@ -472,7 +473,7 @@ html.home-enter .hero-cta{
 
 /* Mobile: CTAs sit lower mid under plaque; chip stays above via flex order */
 @media (max-width:700px){
-  .hero{min-height:560px;--hero-cta-reserve:clamp(204px,37vh,270px)}
+  .hero{min-height:560px;--hero-cta-reserve:clamp(280px,46vh,360px)}
   .hero-cta{
     align-items:center;
     width:min(92vw,26rem);
@@ -495,7 +496,7 @@ html.home-enter .hero-cta{
   .hero-cta-hint{font-size:clamp(9.5px,2.6vw,12px);letter-spacing:.01em;padding:0}
 }
 @media (max-height:600px){
-  .hero{min-height:480px;--hero-cta-reserve:clamp(168px,39vh,222px)}
+  .hero{min-height:480px;--hero-cta-reserve:clamp(230px,50vh,300px)}
   .sign{--rope:clamp(20px,4vh,36px);scale:.9}
   .board{min-height:clamp(112px,28vw,150px);--board-title:clamp(1.2rem,5.4vw,2rem)}
   .flip-chip{margin-top:clamp(6px,1.2vh,12px);padding:8px 14px}
@@ -503,7 +504,7 @@ html.home-enter .hero-cta{
   .hero-cta .btn-primary{min-height:65px;font-size:1.25rem;padding:var(--cta-frame) 1.35rem}
 }
 @media (max-height:480px){
-  .hero{min-height:420px;--hero-cta-reserve:clamp(152px,43vh,198px)}
+  .hero{min-height:420px;--hero-cta-reserve:clamp(200px,52vh,260px)}
   .sign{--rope:14px;scale:.82;margin-top:4px}
   .board{min-height:100px;padding:12px 14px 10px}
   .hero-cta{gap:6px;margin-bottom:24px;padding-top:16px}

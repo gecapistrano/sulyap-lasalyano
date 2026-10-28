@@ -37,6 +37,7 @@
     'about-dlsu-presidents-memorabilia': 'gallery',
     'about-aeairc': 'library',
     'about-sulyap-lasalyano': 'soon',
+    'about-knowledge-graph': 'soon',
     footer: 'soon'
   };
   var lockKey = null;

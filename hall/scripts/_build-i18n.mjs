@@ -146,7 +146,8 @@ const en = {
   'cta.explore': 'Browse the collection',
   'cta.history': 'View history',
   'cta.scan': 'Scan artifacts now!',
-  'cta.kg': 'View Knowledge Graph ->',
+  'cta.kg': 'View Knowledge Graph',
+  'cta.kgWhat': "What's a knowledge graph?",
   'cta.hint': 'Are you onsite at the museum?',
   'ag.title': 'About',
   'ag.copy':
@@ -348,7 +349,8 @@ const fil = locale({
   'cta.explore': 'Tingnan ang koleksiyon',
   'cta.history': 'Tingnan ang kasaysayan',
   'cta.scan': 'I-scan ang mga bagay at matuto!',
-  'cta.kg': 'Tingnan ang Knowledge Graph ->',
+  'cta.kg': 'Tingnan ang Knowledge Graph',
+  'cta.kgWhat': 'Ano ang knowledge graph?',
   'cta.hint': 'Nasa museo ka ba ngayon?',
   'ag.title': 'Tungkol',
   'ag.copy':
@@ -629,7 +631,8 @@ const es = locale({
   'cta.explore': 'Explorar la colección',
   'cta.history': 'Ver historia',
   'cta.scan': '¡Escanea artefactos ahora!',
-  'cta.kg': 'Ver Knowledge Graph ->',
+  'cta.kg': 'Ver Knowledge Graph',
+  'cta.kgWhat': '¿Qué es un knowledge graph?',
   'cta.hint': '¿Estás en el museo?',
   'ag.title': 'Acerca de',
   'ag.copy':

@@ -64,3 +64,23 @@ export function isQuotaError(err) {
 
 export const SHELL_CACHE_PREFIX = 'sl-shell-'
 export const MODEL_CACHE = 'sl-models'
+
+export async function countModelCache(cacheApi = globalThis.caches) {
+  if (!cacheApi || typeof cacheApi.open !== 'function') return 0
+  try {
+    const cache = await cacheApi.open(MODEL_CACHE)
+    const keys = await cache.keys()
+    return keys.length
+  } catch {
+    return 0
+  }
+}
+
+export async function clearModelCache(cacheApi = globalThis.caches) {
+  if (!cacheApi || typeof cacheApi.delete !== 'function') return false
+  try {
+    return !!(await cacheApi.delete(MODEL_CACHE))
+  } catch {
+    return false
+  }
+}

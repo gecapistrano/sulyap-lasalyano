@@ -39,19 +39,19 @@ DEFAULT_PATH = Path(__file__).resolve().parents[2] / "data" / "imports" / "presi
 PLACEHOLDER_IMAGE = "https://sulyap-lasalyano-gecapistranos-projects.vercel.app/splash/splash-logo.png"
 
 SHEET_OWNER = {
-    "andrew": "Br. Andrew B. Gonzalez, FSC",
-    "gonzal": "Br. Andrew B. Gonzalez, FSC",
-    "rafael": "Br. Rafael S. Donato, FSC",
-    "donato": "Br. Rafael S. Donato, FSC",
-    "rolando": "Br. Rolando V. Dizon, FSC",
-    "dizon": "Br. Rolando V. Dizon, FSC",
-    "augustine": "Br. Gus Boquer, FSC",
-    "boquer": "Br. Gus Boquer, FSC",
-    "francisco": 'Br. Francisco "Sockie" dela Rosa VI, FSC',
-    "dela rosa": 'Br. Francisco "Sockie" dela Rosa VI, FSC',
-    "riola": "Br. Iñigo Riola, FSC",
-    "iñigo": "Br. Iñigo Riola, FSC",
-    "inigo": "Br. Iñigo Riola, FSC",
+    "andrew": "Br. Andrew B. Gonzalez FSC",
+    "gonzal": "Br. Andrew B. Gonzalez FSC",
+    "rafael": "Br. Rafael S. Donato FSC",
+    "donato": "Br. Rafael S. Donato FSC",
+    "rolando": "Br. Rolando V. Dizon FSC",
+    "dizon": "Br. Rolando V. Dizon FSC",
+    "augustine": "Br. Gus Boquer FSC",
+    "boquer": "Br. Gus Boquer FSC",
+    "francisco": 'Br. Francisco "Sockie" dela Rosa VI FSC',
+    "dela rosa": 'Br. Francisco "Sockie" dela Rosa VI FSC',
+    "riola": "Br. Iñigo Riola FSC",
+    "iñigo": "Br. Iñigo Riola FSC",
+    "inigo": "Br. Iñigo Riola FSC",
 }
 
 

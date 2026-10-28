@@ -14,8 +14,12 @@ import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
 import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=8'
 import { findArtifact, loadCatalog } from './catalog-data.mjs?v=1'
-import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=10'
-import { sanitizeTranslation } from './catalog-translate.mjs?v=1'
+import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=13'
+import {
+  cachedCatalogTranslation,
+  localizePresidentName,
+  translateCatalogFields,
+} from './catalog-translate.mjs?v=2'
 
 const MIN_CANDIDATE_CONFIDENCE = 0.32
 const MIN_LOCK_CONFIDENCE = 0.55
@@ -69,81 +73,8 @@ function t(key, fallback) {
   return v != null ? String(v) : (fallback != null ? String(fallback) : key)
 }
 
-const TRANSLATE_LANG = {
-  en: 'en',
-  fil: 'tl',
-  es: 'es',
-  fr: 'fr',
-  zh: 'zh-CN',
-  ko: 'ko',
-  ja: 'ja',
-}
-
 function currentLang() {
   return (typeof window.pmLang === 'function' && window.pmLang()) || 'en'
-}
-
-function hashText(text) {
-  let h = 2166136261
-  for (let i = 0; i < text.length; i += 1) {
-    h ^= text.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return (h >>> 0).toString(36)
-}
-
-function translateCacheKey(target, text) {
-  return `sl_tr_${target}_${hashText(text)}`
-}
-
-function cachedCatalogTranslation(text) {
-  const source = String(text ?? '').trim()
-  if (!source) return ''
-  const target = TRANSLATE_LANG[currentLang()] || 'en'
-  if (target === 'en') return source
-  try {
-    const cached = sessionStorage.getItem(translateCacheKey(target, source))
-    const clean = cached ? sanitizeTranslation(source, cached) : ''
-    if (clean) return clean
-    if (cached) sessionStorage.removeItem(translateCacheKey(target, source))
-    return null
-  } catch {
-    return null
-  }
-}
-
-async function translateCatalogText(text) {
-  const source = String(text ?? '').trim()
-  if (source && currentLang() !== 'en') document.dispatchEvent(new CustomEvent('catalogarchived'))
-  return source
-}
-
-async function translateCatalogFields(fields) {
-  const unique = [...new Set(fields.filter((s) => typeof s === 'string' && s.trim()))]
-  const map = new Map()
-  await Promise.all(unique.map(async (s) => {
-    map.set(s, await translateCatalogText(s))
-  }))
-  return fields.map((s) => (s ? (map.get(s) || s) : ''))
-}
-
-function localizePresidentName(name) {
-  const s = String(name || '').trim()
-  if (!s) return s
-  const lang = currentLang()
-  const rules = {
-    es: [[/^Br\.\s+/i, 'Hno. '], [/^Brother\s+/i, 'Hermano ']],
-    fr: [[/^Br\.\s+/i, 'F. '], [/^Brother\s+/i, 'Frère ']],
-    fil: [[/^Brother\s+/i, 'Kapatid na ']],
-    zh: [[/^Br\.\s+/i, '修士 '], [/^Brother\s+/i, '修士 '], [/^Dr\.\s+/i, '博士 ']],
-    ko: [[/^Br\.\s+/i, '수사 '], [/^Brother\s+/i, '수사 '], [/^Dr\.\s+/i, '박사 ']],
-    ja: [[/^Br\.\s+/i, 'ブラザー '], [/^Brother\s+/i, 'ブラザー '], [/^Dr\.\s+/i, '博士 ']],
-  }[lang]
-  if (!rules) return s
-  for (const [re, rep] of rules) {
-    if (re.test(s)) return s.replace(re, rep)
-  }
-  return s
 }
 
 function boxIoU(a, b) {
@@ -970,9 +901,10 @@ function initScanPage() {
     const gen = (copyGen += 1)
     const info = artifact?.artifactInfo || {}
     const code = artifact?.label || info.code || ''
+    const catalogTitle = loading ? '' : (info.name || info.subtitle || '')
     const rawTitle = loading
       ? t('scan.loadingCatalogDetails', 'Loading catalog details…')
-      : (info.name || info.subtitle || code || t('scan.unknownItem', 'Unknown item'))
+      : (catalogTitle || code || t('scan.unknownItem', 'Unknown item'))
     const rawPres = loading ? '' : (info.president || '')
     const rawDesc = loading ? '' : (info.description || '')
     const rawHist = loading ? '' : (info.historical_context || '')
@@ -1006,8 +938,16 @@ function initScanPage() {
       paintRelated(artifact)
     }
 
-    paint(rawTitle, rawPres, rawDesc, rawHist)
-    if (lang !== 'en' && !loading) document.dispatchEvent(new CustomEvent('catalogarchived'))
+    const shownTitle = lang === 'en' || loading || !catalogTitle
+      ? rawTitle
+      : (cachedCatalogTranslation(catalogTitle) || catalogTitle)
+    const shownDesc = lang === 'en' || loading ? rawDesc : (cachedCatalogTranslation(rawDesc) || rawDesc)
+    const shownHist = lang === 'en' || loading ? rawHist : (cachedCatalogTranslation(rawHist) || rawHist)
+    paint(shownTitle, localizePresidentName(rawPres), shownDesc, shownHist)
+    if (lang === 'en' || loading) return
+    const pair = await translateCatalogFields([catalogTitle, rawDesc, rawHist])
+    if (gen !== copyGen) return
+    paint(pair[0] || rawTitle, localizePresidentName(rawPres), pair[1] || rawDesc, pair[2] || rawHist)
   }
 
   function itemCode() {

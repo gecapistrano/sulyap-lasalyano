@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import {
+  MODEL_CACHE,
   classifyRequest,
+  clearModelCache,
+  countModelCache,
   isCatalogModelPath,
   isQuotaError,
   navigationFallback,
@@ -48,3 +51,27 @@ assert.equal(
 
 assert.equal(isQuotaError({ name: 'QuotaExceededError' }), true)
 assert.equal(isQuotaError({ name: 'TypeError', message: 'no' }), false)
+
+function fakeCaches(urls) {
+  const bags = new Map()
+  if (urls) bags.set(MODEL_CACHE, urls.slice())
+  return {
+    async open(name) {
+      if (!bags.has(name)) bags.set(name, [])
+      const list = bags.get(name)
+      return {
+        keys: async () => list.map((url) => ({ url })),
+      }
+    },
+    async delete(name) {
+      return bags.delete(name)
+    },
+  }
+}
+
+const api = fakeCaches(['/models/catalog/RD244.glb', '/models/catalog/RD246.glb'])
+assert.equal(await countModelCache(api), 2)
+assert.equal(await clearModelCache(api), true)
+assert.equal(await clearModelCache(api), false)
+assert.equal(await countModelCache(api), 0)
+assert.equal(await countModelCache(null), 0)

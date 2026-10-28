@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { RELATED_LIMIT, relatedGroups } from './related-panel.js'
+import { RELATED_LIMIT, catalogItem, headingForTag, relatedGroups, tagsForItem } from './related-panel.js'
 
 assert.equal(RELATED_LIMIT, 3)
 
@@ -121,5 +121,59 @@ const presidents = readFileSync(
   'utf8',
 )
 assert.match(presidents, /compareModelFirst/)
+
+const graphNode = {
+  code: 'RD204',
+  title: 'Founding Plaque',
+  type: 'artifact',
+  category: '',
+  owner: 'Br. Rafael S. Donato FSC',
+  year: '1987',
+}
+assert.equal(catalogItem(graphNode).type, '')
+assert.equal(tagsForItem(graphNode).some((tag) => tag.kind === 'type' && tag.label === 'artifact'), false)
+assert.ok(tagsForItem(graphNode).some((tag) => tag.kind === 'type' && tag.label === 'plaque'))
+assert.doesNotMatch(headingForTag({ kind: 'type', label: 'artifact' }), /An artifact/i)
+assert.equal(headingForTag({ kind: 'type', label: 'plaque' }), 'Same kind (plaque)')
+assert.equal(headingForTag({ kind: 'year', label: '1991' }), 'Same year (1991)')
+assert.match(headingForTag({ kind: 'owner', label: 'Br. Rafael S. Donato FSC' }), /Same president/)
+assert.equal(headingForTag({ kind: 'country', label: 'Japan' }), 'Same origin (Japan)')
+assert.equal(headingForTag({ kind: 'theme', label: 'horses' }), 'Same subject (horses)')
+assert.equal(headingForTag({ kind: 'material', label: 'ceramic' }), 'Same material (ceramic)')
+
+const horseRow = {
+  code: 'RD336',
+  title: 'Paperweight, designed with horse (cream) and gold chain',
+  description: 'Ceramic horse figure.',
+  owner: 'Br. Rafael S. Donato FSC',
+  year: '1991',
+  subtitle: 'Scanner catalog entry',
+  tags: [{ kind: 'theme', label: 'Scanner catalog entry' }],
+}
+const horseTags = tagsForItem(horseRow)
+assert.ok(horseTags.some((tag) => tag.kind === 'theme' && tag.label === 'horses'))
+assert.ok(horseTags.some((tag) => tag.kind === 'material' && tag.label === 'ceramic'))
+assert.ok(horseTags.some((tag) => tag.kind === 'type' && tag.label === 'paperweight'))
+assert.equal(horseTags.some((tag) => /scanner catalog/i.test(tag.label)), false)
+assert.ok(tagsForItem({ code: 'AB001', title: 'Founding Plaque' }).some((tag) => tag.kind === 'type' && tag.label === 'plaque'))
+assert.ok(tagsForItem({ code: 'RD200', title: 'Wooden kalesa souvenir' }).some((tag) => tag.kind === 'theme' && tag.label === 'kalesa'))
+assert.ok(tagsForItem({ code: 'RD200', title: 'Wooden kalesa souvenir' }).some((tag) => tag.kind === 'material' && tag.label === 'wood'))
+assert.equal(
+  tagsForItem({
+    code: 'RD001',
+    title: 'Clock',
+    subtitle: "Presidents' Memorabilia Collection",
+  }).some((tag) => /memorabilia collection/i.test(tag.label)),
+  false,
+)
+
+const horseGroups = relatedGroups(horseRow, [
+  horseRow,
+  { code: 'RD244', title: 'Miniature horse (brown)', owner: 'Another president', year: '1980' },
+  { code: 'RD246', title: 'Bust of horses from Engracia Family', owner: 'Another president', year: '1980' },
+])
+const horseTheme = horseGroups.find((g) => g.tag && g.tag.kind === 'theme' && g.tag.label === 'horses')
+assert.ok(horseTheme, 'horses subject group exists')
+assert.ok(horseTheme.items.some((item) => item.code === 'RD244'))
 
 console.log('ok')

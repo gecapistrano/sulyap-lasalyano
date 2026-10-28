@@ -13,7 +13,7 @@
   var MARKUP = (
     '<img class="sl-navload-icon" src="/icon-192.png" alt="" width="192" height="192" decoding="async">' +
     '<p class="sl-navload-brand">Sulyap Lasalyano</p>' +
-    '<p class="sl-navload-label">Loading</p>' +
+    '<p class="sl-navload-label" data-i="pre.loading">Loading…</p>' +
     '<div class="sl-loadbar" role="progressbar" aria-hidden="true"><i class="sl-loadbar-fill"></i></div>'
   );
 
@@ -107,15 +107,15 @@
     if(mode === 'president'){
       key = 'pres.loading';
       text = 'Loading president';
-      if(typeof window.pmLookup === 'function'){
-        lookup = window.pmLookup(key);
-        if(lookup) text = lookup;
-      }
-      el.setAttribute('data-i', key);
     } else {
-      text = 'Loading';
-      el.removeAttribute('data-i');
+      key = 'pre.loading';
+      text = 'Loading…';
     }
+    if(typeof window.pmLookup === 'function'){
+      lookup = window.pmLookup(key);
+      if(lookup) text = lookup;
+    }
+    el.setAttribute('data-i', key);
     el.textContent = text;
   }
 

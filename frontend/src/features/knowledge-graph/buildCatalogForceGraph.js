@@ -10,28 +10,39 @@ export const CATALOG_GRAPH_LIMIT = 2000
 
 /** Accession prefix → canonical president name (must match catalog rows). Longest prefix first. */
 export const OWNER_BY_PREFIX = {
-  RDI: 'Br. Rolando V. Dizon, FSC',
-  RD: 'Br. Rafael S. Donato, FSC',
-  XAG: 'Br. Andrew B. Gonzalez, FSC',
-  AG: 'Br. Andrew B. Gonzalez, FSC',
-  AB: 'Br. Gus Boquer, FSC',
-  FDR: 'Br. Francisco "Sockie" dela Rosa VI, FSC',
-  IR: 'Br. Iñigo Riola, FSC',
+  RDI: 'Br. Rolando V. Dizon FSC',
+  RD: 'Br. Rafael S. Donato FSC',
+  XAG: 'Br. Andrew B. Gonzalez FSC',
+  AG: 'Br. Andrew B. Gonzalez FSC',
+  AB: 'Br. Gus Boquer FSC',
+  FDR: 'Br. Francisco "Sockie" dela Rosa VI FSC',
+  IR: 'Br. Iñigo Riola FSC',
 }
 
 const KNOWN_SLUGS = {
   'br. rafael s. donato, fsc': 'br-donato',
+  'br. rafael s. donato fsc': 'br-donato',
   'br. gus boquer, fsc': 'br-gus',
+  'br. gus boquer fsc': 'br-gus',
   'br. andrew b. gonzalez, fsc': 'br-andrew',
+  'br. andrew b. gonzalez fsc': 'br-andrew',
   'br. andrew b. gonzales, fsc': 'br-andrew',
+  'br. andrew b. gonzales fsc': 'br-andrew',
   'br. rolando v. dizon, fsc': 'br-rolly',
+  'br. rolando v. dizon fsc': 'br-rolly',
   'br. armin a. luistro, fsc': 'br-armin',
+  'br. armin a. luistro fsc': 'br-armin',
   'dr. carmelita r. quebengco': 'dr-quebengco',
   'br. geminiano m. buenaventura, fsc': 'br-mawel',
+  'br. geminiano m. buenaventura fsc': 'br-mawel',
   'br. francisco "sockie" dela rosa vi, fsc': 'br-sockie',
+  'br. francisco "sockie" dela rosa vi fsc': 'br-sockie',
   'br. francisco sockie dela rosa vi, fsc': 'br-sockie',
+  'br. francisco sockie dela rosa vi fsc': 'br-sockie',
   'br. iñigo riola, fsc': 'br-inigo',
+  'br. iñigo riola fsc': 'br-inigo',
   'br. inigo riola, fsc': 'br-inigo',
+  'br. inigo riola fsc': 'br-inigo',
 }
 
 const KNOWN_SHORT = {

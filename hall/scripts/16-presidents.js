@@ -2,35 +2,42 @@
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26';
 import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=8';
 import { loadCatalog as loadCatalogFile } from './catalog-data.mjs?v=1';
-import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst } from './related-panel.js?v=10';
+import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst } from './related-panel.js?v=13';
+import {
+  cachedCatalogTranslation,
+  localizePresidentName,
+  translateCatalogText,
+} from './catalog-translate.mjs?v=2';
 
 (function () {
   var FALLBACK = '/';
   var PHOTO_V = '3';
   var MAX_LIVE_STAGES = 6;
-  var TRANSLATE_LANG = {
-    en: 'en',
-    fil: 'tl',
-    es: 'es',
-    fr: 'fr',
-    zh: 'zh-CN',
-    ko: 'ko',
-    ja: 'ja'
-  };
 
   var KNOWN_SLUGS = {
     'br. rafael s. donato, fsc': 'br-donato',
+    'br. rafael s. donato fsc': 'br-donato',
     'br. gus boquer, fsc': 'br-gus',
+    'br. gus boquer fsc': 'br-gus',
     'br. andrew b. gonzalez, fsc': 'br-andrew',
+    'br. andrew b. gonzalez fsc': 'br-andrew',
     'br. andrew b. gonzales, fsc': 'br-andrew',
+    'br. andrew b. gonzales fsc': 'br-andrew',
     'br. rolando v. dizon, fsc': 'br-rolly',
+    'br. rolando v. dizon fsc': 'br-rolly',
     'br. armin a. luistro, fsc': 'br-armin',
+    'br. armin a. luistro fsc': 'br-armin',
     'dr. carmelita r. quebengco': 'dr-quebengco',
     'br. geminiano m. buenaventura, fsc': 'br-mawel',
+    'br. geminiano m. buenaventura fsc': 'br-mawel',
     'br. francisco "sockie" dela rosa vi, fsc': 'br-sockie',
+    'br. francisco "sockie" dela rosa vi fsc': 'br-sockie',
     'br. francisco sockie dela rosa vi, fsc': 'br-sockie',
+    'br. francisco sockie dela rosa vi fsc': 'br-sockie',
     'br. iñigo riola, fsc': 'br-inigo',
-    'br. inigo riola, fsc': 'br-inigo'
+    'br. iñigo riola fsc': 'br-inigo',
+    'br. inigo riola, fsc': 'br-inigo',
+    'br. inigo riola fsc': 'br-inigo'
   };
 
   /**
@@ -40,56 +47,56 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst 
   var PRESIDENTS = {
     'br-inigo': {
       display: 'Br. Inigo',
-      fullName: 'Br. Iñigo Riola, FSC',
+      fullName: 'Br. Iñigo Riola FSC',
       nickname: 'Inigo',
       file: 'br-inigo.jpg',
       years: '2024–present'
     },
     'br-andrew': {
       display: 'Br. Andrew',
-      fullName: 'Br. Andrew B. Gonzalez, FSC',
+      fullName: 'Br. Andrew B. Gonzalez FSC',
       nickname: 'Andrew',
       file: 'br-andrew.jpg',
-      years: '1999–2001'
+      years: '1978–1991'
     },
     'br-armin': {
       display: 'Br. Armin',
-      fullName: 'Br. Armin A. Luistro, FSC',
+      fullName: 'Br. Armin A. Luistro FSC',
       nickname: 'Armin',
       file: 'br-armin.jpg',
-      years: '2008–2010'
+      years: '2004–2010'
     },
     'br-donato': {
       display: 'Br. Donato',
-      fullName: 'Br. Rafael S. Donato, FSC',
+      fullName: 'Br. Rafael S. Donato FSC',
       nickname: 'Donato',
       file: 'br-donato.jpg',
-      years: '1987–1994'
+      years: '1991–1994'
     },
     'br-gus': {
       display: 'Br. Gus',
-      fullName: 'Br. Gus Boquer, FSC',
+      fullName: 'Br. Gus Boquer FSC',
       nickname: 'Gus',
       file: 'br-gus.jpg',
       years: '1994–1999'
     },
     'br-mawel': {
       display: 'Br. Mawel',
-      fullName: 'Br. Geminiano M. Buenaventura, FSC',
+      fullName: 'Br. Geminiano M. Buenaventura FSC',
       nickname: 'Mawel',
       file: 'br-mawel.jpg',
       years: '2016–2019'
     },
     'br-rolly': {
       display: 'Br. Rolly',
-      fullName: 'Br. Rolando V. Dizon, FSC',
+      fullName: 'Br. Rolando V. Dizon FSC',
       nickname: 'Rolly',
       file: 'br-rolly.jpg',
-      years: '2001–2004'
+      years: '1998–2003'
     },
     'br-sockie': {
       display: 'Br. Sockie',
-      fullName: 'Br. Francisco "Sockie" dela Rosa VI, FSC',
+      fullName: 'Br. Francisco "Sockie" dela Rosa VI FSC',
       nickname: 'Sockie',
       file: 'br-sockie.jpg',
       years: '2019–2024'
@@ -99,7 +106,7 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst 
       fullName: 'Dr. Carmelita R. Quebengco',
       nickname: 'Quebengco',
       file: 'dr-quebengco.jpg',
-      years: '2010–2016'
+      years: '2003–2004'
     }
   };
 
@@ -170,94 +177,6 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst 
 
   function currentLang() {
     return (typeof window.pmLang === 'function' && window.pmLang()) || 'en';
-  }
-
-  function hashText(value) {
-    var h = 2166136261;
-    var src = String(value || '');
-    for (var i = 0; i < src.length; i++) {
-      h ^= src.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return (h >>> 0).toString(36);
-  }
-
-  function translateCacheKey(target, value) {
-    return 'sl_tr_' + target + '_' + hashText(value);
-  }
-
-  var translateInFlight = 0;
-  var translateWaiters = [];
-  var TRANSLATE_CONCURRENCY = 2;
-
-  function isUsableTranslation(source, translated) {
-    var src = text(source);
-    var out = text(translated);
-    if (!out) return false;
-    if (/MYMEMORY|QUERY LENGTH|USAGE LIMIT|PLEASE SELECT TWO DISTINCT/i.test(out)) return false;
-    if (/https?:\/\/|\bwww\./i.test(out) && !/https?:\/\/|\bwww\./i.test(src)) return false;
-    if (/\b[\w.+-]+@[\w.-]+\.\w{2,}\b/.test(out) && !/@/.test(src)) return false;
-    if (/\+\d{1,3}[\s.-]?\(?\d/.test(out) && !/\+\d/.test(src)) return false;
-    return true;
-  }
-
-  function cachedCatalogTranslation(value) {
-    var source = text(value);
-    if (!source) return '';
-    var target = TRANSLATE_LANG[currentLang()] || 'en';
-    if (target === 'en') return source;
-    try {
-      var cached = sessionStorage.getItem(translateCacheKey(target, source));
-      if (cached && isUsableTranslation(source, cached)) return cached;
-      if (cached) sessionStorage.removeItem(translateCacheKey(target, source));
-      return null;
-    } catch (err) {
-      return null;
-    }
-  }
-
-  function runTranslateQueue() {
-    while (translateInFlight < TRANSLATE_CONCURRENCY && translateWaiters.length) {
-      var job = translateWaiters.shift();
-      translateInFlight += 1;
-      job.start()
-        .then(job.resolve, job.reject)
-        .then(function () {
-          translateInFlight -= 1;
-          runTranslateQueue();
-        });
-    }
-  }
-
-  function enqueueTranslate(start) {
-    return new Promise(function (resolve, reject) {
-      translateWaiters.push({ start: start, resolve: resolve, reject: reject });
-      runTranslateQueue();
-    });
-  }
-
-  function translateCatalogText(value) {
-    var source = text(value);
-    if (source && currentLang() !== 'en') document.dispatchEvent(new CustomEvent('catalogarchived'));
-    return Promise.resolve(source);
-  }
-
-  function localizePresidentName(name) {
-    var s = text(name);
-    if (!s) return s;
-    var rules = {
-      es: [[/^Br\.\s+/i, 'Hno. '], [/^Brother\s+/i, 'Hermano ']],
-      fr: [[/^Br\.\s+/i, 'F. '], [/^Brother\s+/i, 'Frère ']],
-      fil: [[/^Brother\s+/i, 'Kapatid na ']],
-      zh: [[/^Br\.\s+/i, '修士 '], [/^Brother\s+/i, '修士 '], [/^Dr\.\s+/i, '博士 ']],
-      ko: [[/^Br\.\s+/i, '수사 '], [/^Brother\s+/i, '수사 '], [/^Dr\.\s+/i, '박사 ']],
-      ja: [[/^Br\.\s+/i, 'ブラザー '], [/^Brother\s+/i, 'ブラザー '], [/^Dr\.\s+/i, '博士 ']]
-    }[currentLang()];
-    if (!rules) return s;
-    for (var i = 0; i < rules.length; i++) {
-      if (rules[i][0].test(s)) return s.replace(rules[i][0], rules[i][1]);
-    }
-    return s;
   }
 
   function goBack() {

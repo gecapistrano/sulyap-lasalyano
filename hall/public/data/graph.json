@@ -10,17 +10,17 @@
     {
       "id": "pres:br-donato",
       "type": "president",
-      "label": "Br. Rafael S. Donato, FSC",
-      "displayName": "Br. Rafael S. Donato, FSC",
-      "termStart": "1987",
+      "label": "Br. Rafael S. Donato FSC",
+      "displayName": "Br. Rafael S. Donato FSC",
+      "termStart": "1991",
       "termEnd": "1994",
       "photo": "/assets/presidents/br-donato.jpg"
     },
     {
       "id": "pres:br-gus",
       "type": "president",
-      "label": "Br. Gus Boquer, FSC",
-      "displayName": "Br. Gus Boquer, FSC",
+      "label": "Br. Gus Boquer FSC",
+      "displayName": "Br. Gus Boquer FSC",
       "termStart": "1994",
       "termEnd": "1999",
       "photo": "/assets/presidents/br-gus.jpg"
@@ -28,27 +28,27 @@
     {
       "id": "pres:br-andrew",
       "type": "president",
-      "label": "Br. Andrew B. Gonzalez, FSC",
-      "displayName": "Br. Andrew B. Gonzalez, FSC",
-      "termStart": "1999",
-      "termEnd": "2001",
+      "label": "Br. Andrew B. Gonzalez FSC",
+      "displayName": "Br. Andrew B. Gonzalez FSC",
+      "termStart": "1978",
+      "termEnd": "1991",
       "photo": "/assets/presidents/br-andrew.jpg"
     },
     {
       "id": "pres:br-rolly",
       "type": "president",
-      "label": "Br. Rolando V. Dizon, FSC",
-      "displayName": "Br. Rolando V. Dizon, FSC",
-      "termStart": "2001",
-      "termEnd": "2004",
+      "label": "Br. Rolando V. Dizon FSC",
+      "displayName": "Br. Rolando V. Dizon FSC",
+      "termStart": "1998",
+      "termEnd": "2003",
       "photo": "/assets/presidents/br-rolly.jpg"
     },
     {
       "id": "pres:br-armin",
       "type": "president",
-      "label": "Br. Armin A. Luistro, FSC",
-      "displayName": "Br. Armin A. Luistro, FSC",
-      "termStart": "2008",
+      "label": "Br. Armin A. Luistro FSC",
+      "displayName": "Br. Armin A. Luistro FSC",
+      "termStart": "2004",
       "termEnd": "2010",
       "photo": "/assets/presidents/br-armin.jpg"
     },
@@ -57,15 +57,15 @@
       "type": "president",
       "label": "Dr. Carmelita R. Quebengco",
       "displayName": "Dr. Carmelita R. Quebengco",
-      "termStart": "2010",
-      "termEnd": "2016",
+      "termStart": "2003",
+      "termEnd": "2004",
       "photo": "/assets/presidents/dr-quebengco.jpg"
     },
     {
       "id": "pres:br-mawel",
       "type": "president",
-      "label": "Br. Geminiano M. Buenaventura, FSC",
-      "displayName": "Br. Geminiano M. Buenaventura, FSC",
+      "label": "Br. Geminiano M. Buenaventura FSC",
+      "displayName": "Br. Geminiano M. Buenaventura FSC",
       "termStart": "2016",
       "termEnd": "2019",
       "photo": "/assets/presidents/br-mawel.jpg"
@@ -73,8 +73,8 @@
     {
       "id": "pres:br-sockie",
       "type": "president",
-      "label": "Br. Francisco \"Sockie\" dela Rosa VI, FSC",
-      "displayName": "Br. Francisco \"Sockie\" dela Rosa VI, FSC",
+      "label": "Br. Francisco \"Sockie\" dela Rosa VI FSC",
+      "displayName": "Br. Francisco \"Sockie\" dela Rosa VI FSC",
       "termStart": "2019",
       "termEnd": "2024",
       "photo": "/assets/presidents/br-sockie.jpg"
@@ -82,8 +82,8 @@
     {
       "id": "pres:br-inigo",
       "type": "president",
-      "label": "Br. Iñigo Riola, FSC",
-      "displayName": "Br. Iñigo Riola, FSC",
+      "label": "Br. Iñigo Riola FSC",
+      "displayName": "Br. Iñigo Riola FSC",
       "termStart": "2024",
       "termEnd": "present",
       "photo": "/assets/presidents/br-inigo.jpg"
@@ -292,7 +292,7 @@
       "event": "",
       "givenBy": "",
       "place": "",
-      "description": "Ceramic canister of Assumption University (ABAC) gift of Bro. Andrew Gonzalez, FSC",
+      "description": "Ceramic canister of Assumption University (ABAC) gift of Bro. Andrew Gonzalez FSC",
       "image": "",
       "modelFile": ""
     },

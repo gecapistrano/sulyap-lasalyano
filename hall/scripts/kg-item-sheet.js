@@ -4,8 +4,13 @@
  */
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
 import { catalogModelSrc } from './catalog-models.js?v=8'
-import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=10'
+import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=13'
 import { previousView, recordView } from './kg-item-nav.mjs?v=1'
+import {
+  cachedCatalogTranslation,
+  localizePresidentName,
+  translateCatalogFields,
+} from './catalog-translate.mjs?v=2'
 
 export function createItemSheet(opts) {
   var t = opts.t || function (_k, fallback) { return fallback; };
@@ -53,6 +58,11 @@ export function createItemSheet(opts) {
   var shownUrl = '';
   var viewStack = [];
   var presentGen = 0;
+  var copyGen = 0;
+  var lastFields = null;
+  var lastModelUrl = '';
+  var lastPresSlug = '';
+  var lastPresName = '';
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function (ev) {
     reduced = ev.matches;
@@ -231,6 +241,21 @@ export function createItemSheet(opts) {
     return true;
   }
 
+  function withTranslatedCopy(fields, name, desc, hist) {
+    return Object.assign({}, fields, {
+      name: name || fields.name,
+      description: desc || fields.description,
+      history: hist || fields.history,
+      president: localizePresidentName(fields.president || ''),
+    });
+  }
+
+  function cachedCopy(value) {
+    var lang = (typeof window.pmLang === 'function' && window.pmLang()) || 'en';
+    if (lang === 'en') return value || '';
+    return cachedCatalogTranslation(value) || value || '';
+  }
+
   function paint(fields) {
     var code = fields.code || '';
     var name = fields.name || t('scan.unknownItem', 'Unknown item');
@@ -273,11 +298,21 @@ export function createItemSheet(opts) {
   }
 
   function present(fields, modelUrl) {
+    lastFields = fields;
+    if (arguments.length > 1) lastModelUrl = modelUrl || '';
     var gen = (presentGen += 1);
-    paint(fields);
-    showModel(modelUrl);
+    var copy = (copyGen += 1);
+    var lang = (typeof window.pmLang === 'function' && window.pmLang()) || 'en';
+    paint(withTranslatedCopy(fields, cachedCopy(fields.name), cachedCopy(fields.description), cachedCopy(fields.history)));
+    showModel(lastModelUrl);
     window.requestAnimationFrame(function () {
       if (gen !== presentGen) return;
+      paintRelated(fields);
+    });
+    if (lang === 'en') return;
+    translateCatalogFields([fields.name || '', fields.description || '', fields.history || '']).then(function (pair) {
+      if (copy !== copyGen) return;
+      paint(withTranslatedCopy(fields, pair[0], pair[1], pair[2]));
       paintRelated(fields);
     });
   }
@@ -435,6 +470,15 @@ export function createItemSheet(opts) {
     return String((node && node.id) || '').replace(/^pres:/i, '').trim();
   }
 
+  function presFrameSrc(slug) {
+    var api = '';
+    try { api = (new URLSearchParams(location.search).get('api') || '').trim(); } catch (e) {}
+    var lang = (typeof window.pmLang === 'function' && window.pmLang()) || 'en';
+    var src = 'president.html?id=' + encodeURIComponent(slug) + '&embed=1&hl=' + encodeURIComponent(lang);
+    if (api) src += '&api=' + encodeURIComponent(api);
+    return src;
+  }
+
   function openArtifact(node, opts) {
     if (!node) return;
     if (presOpen) hidePresImmediate();
@@ -451,7 +495,7 @@ export function createItemSheet(opts) {
       description: node.description || '',
       history: '',
       tags: node.tags || [],
-      type: node.category || node.type || '',
+      type: node.category || '',
       country: node.place || node.country || '',
       subtitle: node.subtitle || '',
     };
@@ -459,9 +503,6 @@ export function createItemSheet(opts) {
     else collapse();
     setPhoto(localMedia(node.image), fields.name);
     present(fields, catalogModelSrc(node.modelFile || '', code));
-    if (typeof window.pmLang === 'function' && window.pmLang() !== 'en') {
-      document.dispatchEvent(new CustomEvent('catalogarchived'));
-    }
   }
 
   function openPresident(node) {
@@ -471,18 +512,16 @@ export function createItemSheet(opts) {
     var alreadyView = itemViewActive();
     if (open) hideOverlayKeepPaused();
     presOpen = true;
-    var name = node.displayName || node.label || node.shortLabel || slug;
+    lastPresSlug = slug;
+    lastPresName = node.displayName || node.label || node.shortLabel || slug;
+    var name = localizePresidentName(lastPresName);
     if (presName) presName.textContent = name;
     if (titleCode) {
       titleCode.textContent = node.shortLabel ? '- ' + node.shortLabel : '- ' + name;
       titleCode.setAttribute('aria-hidden', 'false');
     }
     if (titleRest) titleRest.setAttribute('aria-hidden', 'true');
-    var api = '';
-    try { api = (new URLSearchParams(location.search).get('api') || '').trim(); } catch (e) {}
-    var src = 'president.html?id=' + encodeURIComponent(slug) + '&embed=1';
-    if (api) src += '&api=' + encodeURIComponent(api);
-    presFrame.src = src;
+    presFrame.src = presFrameSrc(slug);
     presOverlay.hidden = false;
     presOverlay.setAttribute('aria-hidden', 'false');
     presOverlay.classList.remove('is-out');
@@ -613,6 +652,17 @@ export function createItemSheet(opts) {
       close();
     }
   }, true);
+
+  document.addEventListener('langchange', function () {
+    syncToggle();
+    syncPresToggle();
+    syncHistoryChrome();
+    if (open && lastFields) present(lastFields);
+    if (presOpen && lastPresSlug && presFrame) {
+      if (presName) presName.textContent = localizePresidentName(lastPresName || lastPresSlug);
+      presFrame.src = presFrameSrc(lastPresSlug);
+    }
+  });
 
   return {
     openArtifact: openArtifact,

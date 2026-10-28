@@ -14,13 +14,13 @@
 
 /** @type {Record<string, string>} */
 export const OWNER_BY_PREFIX = {
-  RDI: 'Br. Rolando V. Dizon, FSC',
-  RD: 'Br. Rafael S. Donato, FSC',
-  XAG: 'Br. Andrew B. Gonzalez, FSC',
-  AG: 'Br. Andrew B. Gonzalez, FSC',
-  AB: 'Br. Gus Boquer, FSC',
-  FDR: 'Br. Francisco "Sockie" dela Rosa VI, FSC',
-  IR: 'Br. Iñigo Riola, FSC',
+  RDI: 'Br. Rolando V. Dizon FSC',
+  RD: 'Br. Rafael S. Donato FSC',
+  XAG: 'Br. Andrew B. Gonzalez FSC',
+  AG: 'Br. Andrew B. Gonzalez FSC',
+  AB: 'Br. Gus Boquer FSC',
+  FDR: 'Br. Francisco "Sockie" dela Rosa VI FSC',
+  IR: 'Br. Iñigo Riola FSC',
 }
 
 const GALLERY_OWNER_ALIASES = new Set([

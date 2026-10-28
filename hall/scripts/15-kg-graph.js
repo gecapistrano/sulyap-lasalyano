@@ -65,8 +65,8 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
   var hoverId = null;
   var selectedId = null;
   var didFit = false;
-  var PRES_KEEP = 34;
-  var PRES_KEEP_TIMELINE = 50;
+  var PRES_KEEP = 48;
+  var PRES_KEEP_TIMELINE = 70;
   var yearFitTimer = 0;
   var yearPlayTimer = 0;
   var yearOutTimer = 0;
@@ -554,13 +554,13 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
 
     if (node.type === 'president') {
       var pc = presidentCanvas(node, focused);
-      var presW = layout === 'timeline' ? 64 : 42;
+      var presW = layout === 'timeline' ? 38 : 25;
       sprite = spriteFromTexture(canvasTexture(pc), presW, presW * (pc.height / pc.width), {
-        renderOrder: 40,
-        depthTest: false,
+        renderOrder: 2,
+        depthTest: true,
         centerY: 1 - (128 / pc.height)
       });
-      group.renderOrder = 40;
+      group.renderOrder = 2;
       group.add(sprite);
     } else if (node.type === 'artifact') {
       var glbUrl = artifactGlbUrl(node);
@@ -699,7 +699,7 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
   }
 
   function presDiscKeepout() {
-    var w = layout === 'timeline' ? 64 : 42;
+    var w = layout === 'timeline' ? 38 : 25;
     // Portrait circle is 118px in a 256px canvas, plus the gold stroke.
     return w * (121 / 256) + 0.35;
   }
@@ -821,7 +821,7 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
 
   function shellRadius(presId) {
     var n = artCounts[presId] || 1;
-    var inner = presKeep() + 16;
+    var inner = presKeep() + 28;
     var grow = layout === 'timeline' ? 4.2 : 2.6;
     var cap = layout === 'timeline' ? 118 : 68;
     return Math.min(cap, inner + Math.sqrt(n) * grow);
@@ -840,7 +840,7 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
       if (!p) return;
       group = buckets[id];
       R = shellRadius(id);
-      inner = presKeep() + 16;
+      inner = presKeep() + 28;
       px = p.fx != null ? p.fx : p.x || 0;
       py = p.fy != null ? p.fy : p.y || 0;
       pz = p.fz != null ? p.fz : p.z || 0;
@@ -1015,7 +1015,7 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
   function clusterForce(alpha) {
     var i, n, p, k, dx, dy, dist, R, inner, f, ux, uy, px, py, pz;
     k = (layout === 'timeline' ? 0.38 : 0.28) * alpha;
-    inner = presKeep() + 16;
+    inner = presKeep() + 28;
     for (i = 0; i < nodes.length; i++) {
       n = nodes[i];
       if (n.type !== 'artifact' || !n.presidentId) continue;

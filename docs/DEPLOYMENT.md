@@ -197,6 +197,8 @@ Keep laptop copies in `backend/uploads/artifacts/` and `backend/uploads/models/`
 | Local (`APP_ENV` ≠ `production`) | Local SQLite, or Postgres if `DATABASE_URL` points at Supabase | Files under `backend/uploads/` when they exist. Catalog `image_url` becomes `/catalog/artifacts/id/{CODE}/photo`; `model_url` becomes `/media/models/{CODE}.glb`. Hall `serve.mjs` proxies `/catalog` and `/media` to FastAPI (`SULYAP_API_PROXY`, default `http://127.0.0.1:8000`). |
 | Production (Vercel hall + Render API) | Supabase Postgres | Photos: stored https Storage URLs. GLBs: `{PUBLIC_MODEL_BASE_URL}/models/{CODE}.glb`, or omitted until that host exists. `CATALOG_PREFER_LOCAL_MEDIA` is forced off. `CATALOG_OMIT_STORAGE_MODELS` is forced on. |
 
+The visitor hall ships the same accessions at `hall/models/catalog/{CODE}.glb`. Those copies are meshopt-compressed (glTF-Transform `meshopt` level `high`: 14-bit positions, 12-bit UVs, octahedral normals, triangle count unchanged, JPEG textures left as-is). Live Scan, Knowledge Graph, and president pages decode them with `MeshoptDecoder` on `GLTFLoader`. Do not replace that folder with the lossy `--simplify-ratio 0.18` output below.
+
 Copy GLBs into `backend/uploads/models/AG013.glb` (accession filename) from your original photogrammetry export. Prefer `npm run models:compress` so local Live Scan uses the small files. Drop `CATALOG_PREFER_LOCAL_MEDIA=false` only if you need the local API to return cloud URLs anyway.
 
 ### Live Scan 3D models and Storage egress

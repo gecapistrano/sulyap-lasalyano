@@ -58,7 +58,7 @@ export function hasVendoredCatalogModel(idCode) {
 export function catalogModelSrc(modelUrl, idCode) {
   const value = typeof modelUrl === 'string' ? modelUrl.trim() : ''
   const vendored = firstVendoredCode(idCode)
-  if (vendored) return `/models/catalog/${encodeURIComponent(vendored)}.glb?v=hq1`
+  if (vendored) return `/models/catalog/${encodeURIComponent(vendored)}.glb?v=meshopt1`
   const code = accessionCodesFromLabel(idCode)[0] || String(idCode || '').trim().toUpperCase()
   if (value.startsWith('/') && !/^https?:\/\//i.test(value)) return value
   if (code && isLocalHall()) return `/media/models/${encodeURIComponent(code)}.glb`

@@ -1,7 +1,7 @@
 {
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "dev": "concurrently -n hall,api -c green,magenta \"npm run dev:hall\" \"npm run dev:backend\"",
+    "dev": "node hall/serve.mjs",
     "dev:hall": "node hall/serve.mjs",
     "dev:static": "node hall/serve.mjs",
     "dev:frontend": "npm --prefix frontend run dev",

@@ -34,6 +34,14 @@ const doc = sanitizeCatalog({
 
 assert.equal(findArtifact(doc, 'RD246').title, 'Plaque')
 assert.deepEqual(mediaUrls(doc).filter((url) => /^https?:/i.test(url)), [])
+assert.deepEqual(doc.translations, {})
+
+const withTx = sanitizeCatalog({
+  presidents: doc.presidents,
+  artifacts: doc.artifacts,
+  translations: { es: { Plaque: 'Placa' } },
+})
+assert.equal(withTx.translations.es.Plaque, 'Placa')
 
 assert.throws(() =>
   sanitizeCatalog({

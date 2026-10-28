@@ -2,18 +2,12 @@
  * On-device YOLOv8 ONNX classifier for Live Scan (ported from frontend/src/lib/rdClassifier.js).
  * Expects global `ort` from vendor/onnxruntime-web/ort.wasm.min.js.
  */
-const cfg = (typeof window !== 'undefined' && window.SL_SCAN_CONFIG) || {}
-const MODEL_ASSET_BASE_URL = String(cfg.modelAssetBaseUrl || '').trim().replace(/\/+$/, '')
 /** Bump when replacing ONNX or training-order labels. */
 const MODEL_ASSET_VERSION = 'v147-yolov8s-20261022'
 /** Site-root absolute paths (not import.meta) so /scan rewrite and local servers resolve the same. */
-const MODEL_URL = MODEL_ASSET_BASE_URL
-  ? `${MODEL_ASSET_BASE_URL}/model.onnx?v=${MODEL_ASSET_VERSION}`
-  : `/models/model.onnx?v=${MODEL_ASSET_VERSION}`
-const LABELS_URL = MODEL_ASSET_BASE_URL
-  ? `${MODEL_ASSET_BASE_URL}/labels.txt?v=${MODEL_ASSET_VERSION}`
-  : `/models/labels.txt?v=${MODEL_ASSET_VERSION}`
-const WASM_PATHS = String(cfg.wasmPaths || '').trim() || '/vendor/onnxruntime-web/'
+const MODEL_URL = `/models/model.onnx?v=${MODEL_ASSET_VERSION}`
+const LABELS_URL = `/models/labels.txt?v=${MODEL_ASSET_VERSION}`
+const WASM_PATHS = '/vendor/onnxruntime-web/'
 const ORT_WASM_JS = `${WASM_PATHS.endsWith('/') ? WASM_PATHS : `${WASM_PATHS}/`}ort-wasm-simd-threaded.mjs`
 /** Reject truncated / missing ONNX copies (full YOLOv8 det export is ~12MB). */
 const MIN_MODEL_BYTES = 1_000_000

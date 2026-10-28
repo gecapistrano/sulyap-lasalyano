@@ -95,9 +95,27 @@ export function sanitizeCatalog(input) {
     source: clip(input.source, 240),
     gaps: (Array.isArray(input.gaps) ? input.gaps : []).map((item) => clip(item, 400)).filter(Boolean).slice(0, 40),
     editedAt: clip(input.editedAt, 40),
+    translations: sanitizeTranslations(input.translations),
     presidents,
     artifacts,
   }
+}
+
+function sanitizeTranslations(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return {}
+  const out = {}
+  for (const [lang, bag] of Object.entries(input)) {
+    const key = clip(lang, 12).trim()
+    if (!key || !bag || typeof bag !== 'object' || Array.isArray(bag)) continue
+    const clean = {}
+    for (const [src, dst] of Object.entries(bag)) {
+      const source = clip(src, LIMITS.description).trim()
+      const translated = clip(dst, LIMITS.description).trim()
+      if (source && translated) clean[source] = translated
+    }
+    if (Object.keys(clean).length) out[key] = clean
+  }
+  return out
 }
 
 export function findArtifact(doc, code) {

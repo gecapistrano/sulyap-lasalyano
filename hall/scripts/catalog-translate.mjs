@@ -8,9 +8,11 @@ export const TRANSLATE_LANG = {
   ja: 'ja',
 }
 
-const CONCURRENCY = 2
-let inflight = 0
-const waiters = []
+let baked = {}
+
+export function setCatalogTranslations(map) {
+  baked = map && typeof map === 'object' && !Array.isArray(map) ? map : {}
+}
 
 export function isUsableTranslation(source, translated) {
   const src = String(source || '').trim()
@@ -39,36 +41,9 @@ export function currentLang() {
   return 'en'
 }
 
-function hashText(text) {
-  let h = 2166136261
-  const src = String(text || '')
-  for (let i = 0; i < src.length; i += 1) {
-    h ^= src.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return (h >>> 0).toString(36)
-}
-
-function translateCacheKey(target, text) {
-  return `sl_tr_${target}_${hashText(text)}`
-}
-
-function isOnline() {
-  if (typeof navigator === 'undefined') return true
-  return navigator.onLine !== false
-}
-
 function noteArchived() {
   if (typeof document === 'undefined' || typeof document.dispatchEvent !== 'function') return
   document.dispatchEvent(new CustomEvent('catalogarchived'))
-}
-
-function storage() {
-  try {
-    return sessionStorage
-  } catch {
-    return null
-  }
 }
 
 export function cachedCatalogTranslation(text) {
@@ -76,50 +51,9 @@ export function cachedCatalogTranslation(text) {
   if (!source) return ''
   const target = TRANSLATE_LANG[currentLang()] || 'en'
   if (target === 'en') return source
-  const bag = storage()
-  if (!bag) return null
-  try {
-    const cached = bag.getItem(translateCacheKey(target, source))
-    const clean = cached ? sanitizeTranslation(source, cached) : ''
-    if (clean) return clean
-    if (cached) bag.removeItem(translateCacheKey(target, source))
-    return null
-  } catch {
-    return null
-  }
-}
-
-function pump() {
-  while (inflight < CONCURRENCY && waiters.length) {
-    const job = waiters.shift()
-    inflight += 1
-    Promise.resolve()
-      .then(job.start)
-      .then(job.resolve, job.reject)
-      .then(() => {
-        inflight -= 1
-        pump()
-      })
-  }
-}
-
-function enqueue(start) {
-  return new Promise((resolve, reject) => {
-    waiters.push({ start, resolve, reject })
-    pump()
-  })
-}
-
-async function fetchTranslation(source, target) {
-  const chunk = source.slice(0, 900)
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|${encodeURIComponent(target)}`
-  const res = await fetch(url)
-  if (!res.ok) return ''
-  const data = await res.json()
-  const translated = data && data.responseData && data.responseData.translatedText
-  if (typeof translated !== 'string') return ''
-  const raw = source.length > 900 ? `${translated}…` : translated
-  return sanitizeTranslation(source, raw)
+  const bag = baked[target]
+  const hit = bag && typeof bag[source] === 'string' ? sanitizeTranslation(source, bag[source]) : ''
+  return hit || null
 }
 
 export async function translateCatalogText(text) {
@@ -129,31 +63,8 @@ export async function translateCatalogText(text) {
   if (target === 'en') return source
   const cached = cachedCatalogTranslation(source)
   if (cached) return cached
-  if (!isOnline()) {
-    noteArchived()
-    return source
-  }
-  return enqueue(async () => {
-    try {
-      const out = await fetchTranslation(source, target)
-      if (!out) {
-        noteArchived()
-        return source
-      }
-      const bag = storage()
-      if (bag) {
-        try {
-          bag.setItem(translateCacheKey(target, source), out)
-        } catch {
-          /* quota */
-        }
-      }
-      return out
-    } catch {
-      noteArchived()
-      return source
-    }
-  })
+  noteArchived()
+  return source
 }
 
 export async function translateCatalogFields(fields) {

@@ -1,4 +1,5 @@
 import { findArtifact } from './catalog-file.mjs?v=1'
+import { setCatalogTranslations } from './catalog-translate.mjs?v=3'
 
 const URL = '/public/data/catalog.json'
 let pending = null
@@ -11,6 +12,7 @@ export function loadCatalog() {
       if (!data || !Array.isArray(data.presidents) || !Array.isArray(data.artifacts)) {
         throw new Error('catalog shape')
       }
+      setCatalogTranslations(data.translations)
       return data
     })
   }

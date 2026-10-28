@@ -15,6 +15,12 @@ const runtime = [
   'scripts/16-presidents.js',
   'scripts/17-browse.js',
   'scripts/kg-item-sheet.js',
+  'scripts/catalog-models.js',
+  'scripts/catalog-graph.mjs',
+  'scripts/catalog-translate.mjs',
+  'scripts/catalog-data.mjs',
+  'scan.html',
+  'knowledge-graph.html',
   'vercel.json',
   'serve.mjs',
 ]

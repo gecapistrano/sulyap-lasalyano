@@ -2,9 +2,9 @@
  * Shared artifact-sheet helpers: owner portrait, tag headings, related chips.
  * Tags are display-only; sibling artifacts under each tag are clickable.
  */
-import { presidentPortraitSrc as hallPortraitSrc, shortPresidentLabel } from './catalog-graph.mjs?v=6'
-import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=6'
-import { localizePresidentName } from './catalog-translate.mjs?v=2'
+import { presidentPortraitSrc as hallPortraitSrc, shortPresidentLabel } from './catalog-graph.mjs?v=7'
+import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=9'
+import { localizePresidentName } from './catalog-translate.mjs?v=3'
 
 export const RELATED_LIMIT = 3
 

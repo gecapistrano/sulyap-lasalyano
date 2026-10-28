@@ -3,7 +3,7 @@ const PRECACHE_EXT = /\.(html|css|js|mjs|json|png|jpe?g|webp|gif|svg|ico|woff2|w
 const SKIP_BASE = new Set([
   'sw.js',
   'serve.mjs',
-  'export-catalog.mjs',
+  'bake-catalog-i18n.mjs',
   'build-sw.mjs',
   'build-light-models.mjs',
   'bench-model-load.mjs',

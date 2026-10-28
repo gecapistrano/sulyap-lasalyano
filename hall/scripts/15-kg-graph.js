@@ -1,9 +1,9 @@
 /* Knowledge Graph — 3D constellation (orbit / pan / zoom / select / layouts). */
 import * as THREE from 'three';
-import { buildCatalogGraph } from './catalog-graph.mjs?v=6';
-import { loadCatalog } from './catalog-data.mjs?v=1';
+import { buildCatalogGraph } from './catalog-graph.mjs?v=7';
+import { loadCatalog } from './catalog-data.mjs?v=2';
 import { createItemSheet } from './kg-item-sheet.js?v=29';
-import { catalogLightUrl, catalogModelSrc } from './catalog-models.js?v=8';
+import { catalogLightUrl, catalogModelSrc } from './catalog-models.js?v=9';
 import { CATALOG_GLB_CODES } from './catalog-glb-ids.js?v=2';
 import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from './scan/model-stage.js?v=26';
 
@@ -1778,7 +1778,7 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
   function loadLiveCatalog() {
     return loadCatalog().then(function (doc) {
       if (!doc.presidents.length) throw new Error('empty presidents');
-      return buildCatalogGraph(doc.presidents, doc.artifacts, { apiBase: '' });
+      return buildCatalogGraph(doc.presidents, doc.artifacts);
     });
   }
 

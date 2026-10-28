@@ -11,8 +11,8 @@ import {
   preloadRdScanner,
 } from './scan/rd-classifier.js?v=4'
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
-import { createModelStage } from './scan/model-stage.js?v=17'
-import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=6'
+import { createModelStage } from './scan/model-stage.js?v=19'
+import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=7'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2'
 import { sanitizeTranslation } from './catalog-translate.mjs?v=1'
 

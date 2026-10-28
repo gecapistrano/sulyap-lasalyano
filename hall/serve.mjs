@@ -9,15 +9,15 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
-import { Readable } from 'node:stream'
-import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
+import { imageExtForType, sanitizeCatalog } from './scripts/catalog-file.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname)
 const PORT = Number(process.argv[2]) || 8765
-/** Local-only FastAPI proxy so KG/Scan can fetch `/catalog` and `/media` same-origin. */
-const API_PROXY = process.env.SULYAP_API_PROXY || 'http://127.0.0.1:8000'
+const CATALOG_FILE = path.join(ROOT, 'public', 'data', 'catalog.json')
+const MAX_CATALOG_BYTES = 8 * 1024 * 1024
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -67,59 +67,93 @@ function rewriteUrlPath(urlPath) {
   return urlPath
 }
 
-function catalogProxyOrigin() {
-  try {
-    const parsed = new URL(API_PROXY)
-    if (parsed.hostname !== '127.0.0.1' && parsed.hostname !== 'localhost') return ''
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return ''
-    return parsed.origin
-  } catch {
-    return ''
-  }
+function looksLikeImage(bytes, ext) {
+  if (ext === 'png') return bytes[0] === 0x89 && bytes[1] === 0x50
+  if (ext === 'jpg') return bytes[0] === 0xff && bytes[1] === 0xd8
+  if (ext === 'gif') return bytes.slice(0, 3).toString('ascii') === 'GIF'
+  if (ext === 'webp') return bytes.slice(0, 4).toString('ascii') === 'RIFF' && bytes.slice(8, 12).toString('ascii') === 'WEBP'
+  return false
 }
 
-function isApiProxyPath(urlPath) {
-  return (
-    urlPath === '/catalog' ||
-    urlPath.startsWith('/catalog/') ||
-    urlPath === '/media' ||
-    urlPath.startsWith('/media/')
-  )
+function isLoopback(req) {
+  const addr = req.socket?.remoteAddress || ''
+  return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1'
 }
 
-async function proxyApi(req, res, urlPath, query) {
-  const origin = catalogProxyOrigin()
-  if (!origin) return send(res, 502, 'Catalog proxy unavailable')
-  const target = new URL(urlPath, origin)
-  if (query) target.search = query
-  const ac = new AbortController()
-  const onAbort = () => ac.abort()
-  req.on('aborted', onAbort)
-  try {
-    const upstream = await fetch(target, {
-      method: req.method || 'GET',
-      headers: { Accept: req.headers.accept || '*/*' },
-      signal: ac.signal,
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    const chunks = []
+    let size = 0
+    req.on('data', (chunk) => {
+      size += chunk.length
+      if (size > limit) {
+        reject(new Error('too large'))
+        req.destroy()
+        return
+      }
+      chunks.push(chunk)
     })
-    if (res.writableEnded || res.destroyed) return
-    const headers = {
-      'Content-Type': upstream.headers.get('content-type') || 'application/octet-stream',
-      'Cache-Control': 'no-store',
-    }
-    const len = upstream.headers.get('content-length')
-    if (len) headers['Content-Length'] = len
-    res.writeHead(upstream.status, headers)
-    if ((req.method || 'GET').toUpperCase() === 'HEAD' || !upstream.body) {
-      res.end()
-      return
-    }
-    await pipeline(Readable.fromWeb(upstream.body), res)
+    req.on('end', () => resolve(Buffer.concat(chunks)))
+    req.on('error', reject)
+  })
+}
+
+function curatorAllowed(req) {
+  return isLoopback(req) && req.headers['x-curator-local'] === 'hall'
+}
+
+async function saveCatalog(req, res) {
+  if (!curatorAllowed(req)) return send(res, 403, 'Catalog edits are local only')
+  let body
+  try {
+    body = await readBody(req, MAX_CATALOG_BYTES)
   } catch {
-    if (!res.headersSent) send(res, 502, 'Catalog proxy unavailable')
-    else if (!res.writableEnded) res.destroy()
-  } finally {
-    req.off('aborted', onAbort)
+    return send(res, 413, 'Catalog is too large')
   }
+  let parsed
+  try {
+    parsed = sanitizeCatalog(JSON.parse(body.toString('utf8')))
+  } catch (err) {
+    return send(res, 400, err instanceof Error ? err.message : 'Invalid catalog')
+  }
+  parsed.editedAt = new Date().toISOString()
+  fs.writeFileSync(CATALOG_FILE, `${JSON.stringify(parsed, null, 2)}\n`)
+  send(res, 200, JSON.stringify({ ok: true, editedAt: parsed.editedAt }), 'application/json; charset=utf-8')
+}
+
+async function saveImage(req, res) {
+  if (!curatorAllowed(req)) return send(res, 403, 'Catalog edits are local only')
+  let body
+  try {
+    body = await readBody(req, MAX_IMAGE_BYTES + 1024 * 1024)
+  } catch {
+    return send(res, 413, 'Image is too large')
+  }
+  let parsed
+  try {
+    parsed = JSON.parse(body.toString('utf8'))
+  } catch {
+    return send(res, 400, 'Invalid image')
+  }
+  const ext = imageExtForType(parsed.contentType)
+  const code = String(parsed.id_code || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+  const president = parsed.kind === 'president'
+  const slug = president ? String(parsed.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '') : ''
+  if (!ext || (president ? !slug : !code)) return send(res, 400, 'Invalid image name')
+  let bytes
+  try {
+    bytes = Buffer.from(String(parsed.dataBase64 || ''), 'base64')
+  } catch {
+    return send(res, 400, 'Invalid image')
+  }
+  if (!bytes.length || bytes.length > MAX_IMAGE_BYTES || !looksLikeImage(bytes, ext)) {
+    return send(res, 400, 'Invalid image')
+  }
+  const rel = president ? `assets/catalog/presidents/${slug}.${ext}` : `assets/catalog/${code}.${ext}`
+  const dest = path.join(ROOT, rel)
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  fs.writeFileSync(dest, bytes)
+  send(res, 200, JSON.stringify({ image_url: `/${rel}` }), 'application/json; charset=utf-8')
 }
 
 const server = http.createServer((req, res) => {
@@ -128,19 +162,21 @@ const server = http.createServer((req, res) => {
   req.on('error', () => {})
 
   const method = (req.method || 'GET').toUpperCase()
+  const urlPath = (req.url || '/').split('?')[0]
+  if (method === 'PUT' && urlPath === '/local-curator/catalog') {
+    void saveCatalog(req, res)
+    return
+  }
+  if (method === 'POST' && urlPath === '/local-curator/media') {
+    void saveImage(req, res)
+    return
+  }
   if (method !== 'GET' && method !== 'HEAD') {
     return send(res, 405, 'Method not allowed')
   }
 
-  let urlPath = rewriteUrlPath((req.url || '/').split('?')[0])
-  const query = (req.url || '').includes('?') ? (req.url || '').split('?').slice(1).join('?') : ''
-
-  if (isApiProxyPath(urlPath)) {
-    void proxyApi(req, res, urlPath, query)
-    return
-  }
-
-  let filePath = safeJoin(ROOT, urlPath === '/' ? '/index.html' : urlPath)
+  const routed = rewriteUrlPath(urlPath)
+  let filePath = safeJoin(ROOT, routed === '/' ? '/index.html' : routed)
   if (!filePath) return send(res, 403, 'Forbidden')
 
   fs.stat(filePath, (err, st) => {

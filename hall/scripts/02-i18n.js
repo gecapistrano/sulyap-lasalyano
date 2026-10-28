@@ -102,7 +102,19 @@
       "toast.lang":"Language",
       "toast.lang.detail":"Switched to English",
       "toast.offline":"You are offline",
-      "toast.offline.detail":"Some links may not work until you reconnect.",
+      "toast.offline.detail":"Saved pages, catalog text, and images still open.",
+      "pwa.offline":"You are offline",
+      "pwa.offline.detail":"Saved pages, catalog text, and images still open. 3D models you already viewed open too.",
+      "pwa.download":"Download all 3D models",
+      "pwa.download.busy":"Saving models on this device…",
+      "pwa.download.progress":"{done} of {total}",
+      "pwa.download.done":"All {total} models are saved on this device.",
+      "pwa.download.partial":"Saved {done} of {total}. This browser stopped because storage is full. Models already saved still open offline. On iPhone, add the site to the Home Screen, free some space, and try again.",
+      "pwa.download.stopped":"Saved {done} of {total}. The rest need a connection.",
+      "pwa.download.estimate":"Full set is about {size}. About {free} is free for this site.",
+      "pwa.download.needOnline":"Connect once to save models for offline use.",
+      "pwa.catalogLang":"These catalog records are archived in English.",
+      "pwa.bytesUnknown":"an unknown amount",
       "toast.online":"Back online",
       "toast.online.detail":"Connection restored.",
       "img.fail":"Image unavailable",
@@ -157,8 +169,7 @@
       "scan.monitor.found":"found {code}",
       "scan.tipPrefix":"Tip:",
       "scan.tip1":"Hold steady — an outline appears only after a confident lock. Tap it for details.",
-      "scan.tip2":"Tap ×1 to zoom, or pinch with two fingers.",
-      "scan.zoom":"Zoom {n}×. Tap for {next}×",
+      "scan.tip2":"Pinch with two fingers to zoom the camera.",
       "scan.tip3":"Ensure good lighting for better detection.",
       "scan.tip4":"Tap X to return to the camera and scan another item.",
       "scan.needAccess":"Camera access needed",
@@ -345,7 +356,19 @@
       "toast.lang":"Wika",
       "toast.lang.detail":"Lumipat sa Filipino",
       "toast.offline":"Walang koneksyon",
-      "toast.offline.detail":"Maaaring hindi gumana ang ilang link hanggang makabalik ang koneksyon.",
+      "toast.offline.detail":"Bumubukas pa rin ang naka-save na pahina, teksto, at larawan.",
+      "pwa.offline":"Walang koneksyon",
+      "pwa.offline.detail":"Bumubukas pa rin ang naka-save na pahina, teksto, at larawan. Bumubukas din ang 3D model na nabuksan mo na.",
+      "pwa.download":"I-download ang lahat ng 3D model",
+      "pwa.download.busy":"Sine-save ang mga model sa device na ito…",
+      "pwa.download.progress":"{done} sa {total}",
+      "pwa.download.done":"Naka-save na sa device na ito ang {total} model.",
+      "pwa.download.partial":"Naka-save ang {done} sa {total}. Huminto ang browser dahil puno ang storage. Bumubukas pa rin offline ang naka-save. Sa iPhone, idagdag ang site sa Home Screen, magbakante ng espasyo, at subukan ulit.",
+      "pwa.download.stopped":"Naka-save ang {done} sa {total}. Kailangan ng koneksyon para sa iba.",
+      "pwa.download.estimate":"Ang buong set ay mga {size}. May mga {free} pang libre para sa site na ito.",
+      "pwa.download.needOnline":"Kumonekta muna nang isang beses para ma-save ang mga model.",
+      "pwa.catalogLang":"Naka-archive sa Ingles ang mga catalog record na ito.",
+      "pwa.bytesUnknown":"hindi alam na dami",
       "toast.online":"May koneksyon na",
       "toast.online.detail":"Nabawi ang koneksyon.",
       "img.fail":"Hindi available ang larawan",
@@ -400,8 +423,7 @@
       "scan.monitor.found":"nakita {code}",
       "scan.tipPrefix":"Tip:",
       "scan.tip1":"Hawakan nang steady — lalabas ang outline kapag confident na ang lock. I-tap para sa detalye.",
-      "scan.tip2":"I-tap ang ×1 para mag-zoom, o mag-pinch gamit ang dalawang daliri.",
-      "scan.zoom":"Zoom {n}×. I-tap para {next}×",
+      "scan.tip2":"Mag-pinch gamit ang dalawang daliri para mag-zoom.",
       "scan.tip3":"Siguraduhing maliwanag para mas magandang detection.",
       "scan.tip4":"I-tap ang X para bumalik sa camera at mag-scan ng iba.",
       "scan.needAccess":"Kailangan ang access sa camera",
@@ -588,7 +610,19 @@
       "toast.lang":"Idioma",
       "toast.lang.detail":"Cambiado a español",
       "toast.offline":"Sin conexión",
-      "toast.offline.detail":"Algunos enlaces pueden no funcionar hasta que te reconectes.",
+      "toast.offline.detail":"Las páginas, el texto y las imágenes guardados siguen abriéndose.",
+      "pwa.offline":"Sin conexión",
+      "pwa.offline.detail":"Las páginas, el texto y las imágenes guardados siguen abriéndose. También los modelos 3D que ya abriste.",
+      "pwa.download":"Descargar todos los modelos 3D",
+      "pwa.download.busy":"Guardando modelos en este dispositivo…",
+      "pwa.download.progress":"{done} de {total}",
+      "pwa.download.done":"Los {total} modelos están guardados en este dispositivo.",
+      "pwa.download.partial":"Se guardaron {done} de {total}. El navegador se detuvo porque el almacenamiento está lleno. Los modelos guardados siguen abriendo sin conexión. En iPhone, añade el sitio a la pantalla de inicio, libera espacio y vuelve a intentarlo.",
+      "pwa.download.stopped":"Se guardaron {done} de {total}. El resto necesita conexión.",
+      "pwa.download.estimate":"El conjunto completo ocupa unos {size}. Quedan unos {free} para este sitio.",
+      "pwa.download.needOnline":"Conéctate una vez para guardar los modelos sin conexión.",
+      "pwa.catalogLang":"Estas fichas del catálogo están archivadas en inglés.",
+      "pwa.bytesUnknown":"una cantidad desconocida",
       "toast.online":"De nuevo en línea",
       "toast.online.detail":"Conexión restaurada.",
       "img.fail":"Imagen no disponible",
@@ -643,8 +677,7 @@
       "scan.monitor.found":"encontrado {code}",
       "scan.tipPrefix":"Consejo:",
       "scan.tip1":"Mantén firme — el contorno aparece solo con un bloqueo confiable. Tócalo para detalles.",
-      "scan.tip2":"Toca ×1 para zoom, o pellizca con dos dedos.",
-      "scan.zoom":"Zoom {n}×. Toca para {next}×",
+      "scan.tip2":"Pellizca con dos dedos para hacer zoom.",
       "scan.tip3":"Asegura buena iluminación para mejor detección.",
       "scan.tip4":"Toca X para volver a la cámara y escanear otro ítem.",
       "scan.needAccess":"Se necesita acceso a la cámara",
@@ -831,7 +864,19 @@
       "toast.lang":"Langue",
       "toast.lang.detail":"Passé en français",
       "toast.offline":"Vous êtes hors ligne",
-      "toast.offline.detail":"Certains liens peuvent ne pas fonctionner jusqu’à la reconnexion.",
+      "toast.offline.detail":"Les pages, le texte et les images enregistrés s’ouvrent encore.",
+      "pwa.offline":"Vous êtes hors ligne",
+      "pwa.offline.detail":"Les pages, le texte et les images enregistrés s’ouvrent encore. Les modèles 3D déjà consultés aussi.",
+      "pwa.download":"Télécharger tous les modèles 3D",
+      "pwa.download.busy":"Enregistrement des modèles sur cet appareil…",
+      "pwa.download.progress":"{done} sur {total}",
+      "pwa.download.done":"Les {total} modèles sont enregistrés sur cet appareil.",
+      "pwa.download.partial":"Enregistré : {done} sur {total}. Le navigateur s’est arrêté car le stockage est plein. Les modèles déjà enregistrés s’ouvrent hors ligne. Sur iPhone, ajoutez le site à l’écran d’accueil, libérez de l’espace, puis réessayez.",
+      "pwa.download.stopped":"Enregistré : {done} sur {total}. Le reste a besoin d’une connexion.",
+      "pwa.download.estimate":"L’ensemble complet fait environ {size}. Environ {free} restent libres pour ce site.",
+      "pwa.download.needOnline":"Connectez-vous une fois pour enregistrer les modèles hors ligne.",
+      "pwa.catalogLang":"Ces notices du catalogue sont archivées en anglais.",
+      "pwa.bytesUnknown":"une quantité inconnue",
       "toast.online":"De nouveau en ligne",
       "toast.online.detail":"Connexion rétablie.",
       "img.fail":"Image indisponible",
@@ -886,8 +931,7 @@
       "scan.monitor.found":"trouvé {code}",
       "scan.tipPrefix":"Astuce :",
       "scan.tip1":"Tenez stable — un contour n’apparaît qu’après un verrouillage fiable. Touchez pour les détails.",
-      "scan.tip2":"Touchez ×1 pour zoomer, ou pincez avec deux doigts.",
-      "scan.zoom":"Zoom {n}×. Touchez pour {next}×",
+      "scan.tip2":"Pincez avec deux doigts pour zoomer.",
       "scan.tip3":"Assurez un bon éclairage pour une meilleure détection.",
       "scan.tip4":"Touchez X pour revenir à la caméra et scanner un autre objet.",
       "scan.needAccess":"Accès caméra requis",
@@ -1074,7 +1118,19 @@
       "toast.lang":"语言",
       "toast.lang.detail":"已切换为中文",
       "toast.offline":"您已离线",
-      "toast.offline.detail":"重新联网前部分链接可能无法使用。",
+      "toast.offline.detail":"已保存的页面、文字和图片仍可打开。",
+      "pwa.offline":"您已离线",
+      "pwa.offline.detail":"已保存的页面、文字和图片仍可打开。已经看过的三维模型也可以打开。",
+      "pwa.download":"下载全部三维模型",
+      "pwa.download.busy":"正在把模型保存到这台设备…",
+      "pwa.download.progress":"{done} / {total}",
+      "pwa.download.done":"全部 {total} 个模型已保存在这台设备上。",
+      "pwa.download.partial":"已保存 {done} / {total}。浏览器因存储空间已满而停止。已保存的模型仍可离线打开。在 iPhone 上，请把本站加到主屏幕，腾出空间后再试。",
+      "pwa.download.stopped":"已保存 {done} / {total}。其余部分需要网络。",
+      "pwa.download.estimate":"全部大约 {size}。本站大约还可使用 {free}。",
+      "pwa.download.needOnline":"请先连网一次，以便离线保存模型。",
+      "pwa.catalogLang":"这些藏品记录以英文存档。",
+      "pwa.bytesUnknown":"未知大小",
       "toast.online":"已重新联网",
       "toast.online.detail":"连接已恢复。",
       "img.fail":"图片不可用",
@@ -1129,8 +1185,7 @@
       "scan.monitor.found":"已找到 {code}",
       "scan.tipPrefix":"提示：",
       "scan.tip1":"保持稳定——仅在可靠锁定后才会出现轮廓。点按可看详情。",
-      "scan.tip2":"点按 ×1 缩放，或双指捏合。",
-      "scan.zoom":"缩放 {n}×。点按切换到 {next}×",
+      "scan.tip2":"双指捏合可缩放相机。",
       "scan.tip3":"保证光线充足以获得更好识别。",
       "scan.tip4":"点按 X 返回相机并扫描其他藏品。",
       "scan.needAccess":"需要相机权限",
@@ -1317,7 +1372,19 @@
       "toast.lang":"언어",
       "toast.lang.detail":"한국어로 전환됨",
       "toast.offline":"오프라인 상태입니다",
-      "toast.offline.detail":"다시 연결될 때까지 일부 링크가 작동하지 않을 수 있습니다.",
+      "toast.offline.detail":"저장된 페이지, 글, 이미지는 계속 열립니다.",
+      "pwa.offline":"오프라인 상태입니다",
+      "pwa.offline.detail":"저장된 페이지, 글, 이미지는 계속 열립니다. 이미 본 3D 모델도 열립니다.",
+      "pwa.download":"3D 모델 모두 받기",
+      "pwa.download.busy":"이 기기에 모델을 저장하는 중…",
+      "pwa.download.progress":"{done} / {total}",
+      "pwa.download.done":"모델 {total}개가 이 기기에 저장되었습니다.",
+      "pwa.download.partial":"{done} / {total}개를 저장했습니다. 저장 공간이 부족해 브라우저가 멈췄습니다. 저장된 모델은 오프라인에서도 열립니다. iPhone에서는 사이트를 홈 화면에 추가하고 공간을 비운 뒤 다시 시도하세요.",
+      "pwa.download.stopped":"{done} / {total}개를 저장했습니다. 나머지는 연결이 필요합니다.",
+      "pwa.download.estimate":"전체는 약 {size}입니다. 이 사이트에 약 {free}가 남아 있습니다.",
+      "pwa.download.needOnline":"오프라인으로 쓰려면 한 번 연결해 모델을 저장하세요.",
+      "pwa.catalogLang":"이 소장품 기록은 영어로 보관되어 있습니다.",
+      "pwa.bytesUnknown":"알 수 없는 용량",
       "toast.online":"다시 온라인",
       "toast.online.detail":"연결이 복구되었습니다.",
       "img.fail":"이미지를 사용할 수 없음",
@@ -1372,8 +1439,7 @@
       "scan.monitor.found":"{code} 발견",
       "scan.tipPrefix":"팁:",
       "scan.tip1":"안정적으로 — 확실한 잠금 후에만 윤곽이 나타납니다. 탭하면 상세 정보가 열립니다.",
-      "scan.tip2":"×1을 눌러 확대하거나 두 손가락으로 핀치하세요.",
-      "scan.zoom":"{n}× 확대. 누르면 {next}×",
+      "scan.tip2":"두 손가락으로 핀치하여 확대하세요.",
       "scan.tip3":"더 나은 인식을 위해 조명을 확보하세요.",
       "scan.tip4":"X를 탭하면 카메라로 돌아가 다른 항목을 스캔합니다.",
       "scan.needAccess":"카메라 권한이 필요합니다",
@@ -1560,7 +1626,19 @@
       "toast.lang":"言語",
       "toast.lang.detail":"日本語に切り替えました",
       "toast.offline":"オフラインです",
-      "toast.offline.detail":"再接続するまで一部のリンクが使えない場合があります。",
+      "toast.offline.detail":"保存済みのページ、文章、画像は開きます。",
+      "pwa.offline":"オフラインです",
+      "pwa.offline.detail":"保存済みのページ、文章、画像は開きます。一度開いた3Dモデルも開きます。",
+      "pwa.download":"3Dモデルをすべて保存",
+      "pwa.download.busy":"この端末にモデルを保存しています…",
+      "pwa.download.progress":"{done} / {total}",
+      "pwa.download.done":"{total}点のモデルをこの端末に保存しました。",
+      "pwa.download.partial":"{done} / {total}点を保存しました。空き容量が足りずブラウザが停止しました。保存済みのモデルはオフラインでも開きます。iPhoneではホーム画面に追加し、空き容量を確保してから再度お試しください。",
+      "pwa.download.stopped":"{done} / {total}点を保存しました。残りは接続が必要です。",
+      "pwa.download.estimate":"全体は約{size}です。このサイトには約{free}の空きがあります。",
+      "pwa.download.needOnline":"オフラインで使うには、一度接続してモデルを保存してください。",
+      "pwa.catalogLang":"これらの収蔵記録は英語で保管されています。",
+      "pwa.bytesUnknown":"不明な容量",
       "toast.online":"オンラインに戻りました",
       "toast.online.detail":"接続が回復しました。",
       "img.fail":"画像を表示できません",
@@ -1615,8 +1693,7 @@
       "scan.monitor.found":"{code} を検出",
       "scan.tipPrefix":"ヒント:",
       "scan.tip1":"安定させて — 確実なロック後にだけ輪郭が出ます。タップで詳細。",
-      "scan.tip2":"×1 をタップしてズーム。またはピンチ。",
-      "scan.zoom":"{n}×。タップで {next}×",
+      "scan.tip2":"二本指でピンチしてズーム。",
       "scan.tip3":"認識のため十分な明るさを確保してください。",
       "scan.tip4":"X をタップしてカメラに戻り、別の品をスキャンします。",
       "scan.needAccess":"カメラへのアクセスが必要です",
@@ -1802,7 +1879,6 @@
       if(btn) btn.setAttribute('aria-expanded', 'false');
     });
     document.querySelectorAll('.lang-dd-menu').forEach(function(menu){
-      menu.classList.remove('is-open');
       if(menu.hidden){
         menu.classList.remove('is-closing');
         return;
@@ -1816,49 +1892,38 @@
       menu.classList.add('is-closing');
       var done = function(e){
         if(e && e.target !== menu) return;
-        if(e && e.type === 'transitionend' && e.propertyName && e.propertyName !== 'opacity' && e.propertyName !== 'transform') return;
         menu.removeEventListener('animationend', done);
-        menu.removeEventListener('transitionend', done);
         clearTimeout(menu._closeT);
         menu.classList.remove('is-closing');
         menu.hidden = true;
       };
       menu.addEventListener('animationend', done);
-      menu.addEventListener('transitionend', done);
-      menu._closeT = setTimeout(done, 280);
+      menu._closeT = setTimeout(done, 260);
     });
     syncLangUI();
   }
 
   function placeMenu(btn, menu){
     var r = btn.getBoundingClientRect();
-    var pad = 8;
-    var minW = Math.max(Math.round(r.width), 188);
     menu.style.position = 'fixed';
+    menu.style.top = Math.round(r.bottom + 8) + 'px';
+    menu.style.left = Math.round(r.left) + 'px';
     menu.style.right = 'auto';
-    menu.style.minWidth = minW + 'px';
-    menu.style.zIndex = '260';
-    menu.style.top = '0px';
-    menu.style.left = '0px';
-    var mw = Math.max(menu.offsetWidth, minW);
-    var mh = menu.offsetHeight;
-    var left = Math.round(r.right - mw);
-    if(left + mw > innerWidth - pad) left = innerWidth - mw - pad;
-    if(left < pad) left = pad;
-    var top = Math.round(r.bottom + pad);
-    if(top + mh > innerHeight - pad) top = Math.max(pad, Math.round(r.top - mh - pad));
-    menu.style.left = left + 'px';
-    menu.style.top = top + 'px';
+    menu.style.minWidth = Math.max(Math.round(r.width), 188) + 'px';
+    menu.style.zIndex = '120';
+    requestAnimationFrame(function(){
+      var mr = menu.getBoundingClientRect();
+      if(mr.right > innerWidth - 8){
+        menu.style.left = Math.max(8, Math.round(innerWidth - mr.width - 8)) + 'px';
+      }
+      if(mr.bottom > innerHeight - 8){
+        menu.style.top = Math.max(8, Math.round(r.top - mr.height - 8)) + 'px';
+      }
+    });
   }
 
   var langOpen = false;
-  var langIgnoreUntil = 0;
   var langIgnoreScroll = 0;
-  var langFromPointer = false;
-
-  function menuIsClosed(menu){
-    return !menu || menu.hidden || menu.classList.contains('is-closing');
-  }
 
   function openLang(dd){
     closeAllLang(true);
@@ -1870,19 +1935,15 @@
       document.body.appendChild(menu);
       menu._langDd = dd;
     }
-    clearTimeout(menu._closeT);
     menu.classList.remove('is-closing');
-    menu.classList.remove('is-open');
-    menu.style.animation = '';
     menu.hidden = false;
     placeMenu(btn, menu);
+    menu.style.animation = 'none';
+    void menu.offsetWidth;
+    menu.style.animation = '';
     btn.setAttribute('aria-expanded', 'true');
-    requestAnimationFrame(function(){
-      menu.classList.add('is-open');
-    });
     langOpen = true;
-    langIgnoreUntil = Date.now() + 320;
-    langIgnoreScroll = langIgnoreUntil;
+    langIgnoreScroll = Date.now() + 400;
     syncLangUI();
   }
 
@@ -1891,8 +1952,7 @@
     var id = btn && btn.getAttribute('aria-controls');
     var menu = (id && document.getElementById(id)) || dd.querySelector('.lang-dd-menu');
     if(!menu) return;
-    if(menuIsClosed(menu)) openLang(dd);
-    else closeAllLang();
+    if(menu.hidden) openLang(dd); else closeAllLang();
   }
 
   window.applyLang = applyLang;
@@ -1908,60 +1968,29 @@
     menu.querySelectorAll('[role="option"]').forEach(function(opt){
       if(opt._langBound) return;
       opt._langBound = true;
-      function pickLang(e){
-        if(e.pointerType === 'mouse' && e.button != null && e.button !== 0) return;
+      opt.addEventListener('click', function(e){
         e.preventDefault();
         e.stopPropagation();
         applyLang(opt.getAttribute('data-value'));
         closeAllLang();
-        langIgnoreUntil = Date.now() + 400;
-      }
-      opt.addEventListener('pointerup', pickLang);
-      opt.addEventListener('click', function(e){
-        if(Date.now() < langIgnoreUntil) return;
-        pickLang(e);
       });
     });
-  }
-
-  function onLangToggle(e, dd){
-    if(e.pointerType === 'mouse' && e.button != null && e.button !== 0) return;
-    e.preventDefault();
-    e.stopPropagation();
-    toggleLang(dd);
-    langIgnoreUntil = Date.now() + 400;
   }
 
   document.querySelectorAll('[data-lang-dd]').forEach(function(dd){
     var btn = dd.querySelector('.lang-dd-btn');
     var menu = dd.querySelector('.lang-dd-menu');
     if(menu) bindMenuOptions(menu);
-    if(btn){
-      btn.addEventListener('pointerup', function(e){
-        langFromPointer = true;
-        onLangToggle(e, dd);
-        setTimeout(function(){ langFromPointer = false; }, 400);
-      });
-      btn.addEventListener('click', function(e){
-        if(langFromPointer){
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
-        onLangToggle(e, dd);
-      });
-    }
+    if(btn) btn.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      toggleLang(dd);
+    });
   });
 
-  document.addEventListener('pointerdown', function(e){
-    if(Date.now() < langIgnoreUntil) return;
-    if(e.target.closest && (e.target.closest('.lang-dd-menu') || e.target.closest('[data-lang-dd]'))) return;
-    if(langOpen) closeAllLang();
-  }, true);
   document.addEventListener('click', function(e){
-    if(Date.now() < langIgnoreUntil) return;
     if(e.target.closest && (e.target.closest('.lang-dd-menu') || e.target.closest('[data-lang-dd]'))) return;
-    if(langOpen) closeAllLang();
+    closeAllLang();
   });
   addEventListener('resize', closeAllLang);
   addEventListener('scroll', function(){

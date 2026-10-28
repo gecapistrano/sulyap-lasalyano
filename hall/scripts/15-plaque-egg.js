@@ -44,8 +44,6 @@
   function curatorHref() {
     try {
       if (location.protocol === 'file:') return 'curator.html';
-      /* Same-origin desk. Production rewrite:
-         https://sulyap-lasalyano.vercel.app/curator → brown Next Curator Desk. */
       return '/curator';
     } catch (err) {
       return '/curator';

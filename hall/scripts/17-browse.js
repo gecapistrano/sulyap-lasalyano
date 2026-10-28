@@ -3,6 +3,7 @@
  * Falls back to the static HTML portraits when the catalog is unreachable.
  */
 import { slugifyPresident, shortPresidentLabel } from './catalog-graph.mjs?v=3'
+import { loadCatalog } from './catalog-data.mjs?v=1'
 
 const PHOTO_V = '3'
 /** Hall portraits on disk. Catalog rows without a photo stay off the marquee. */
@@ -17,21 +18,6 @@ const HALL_PORTRAITS = new Set([
   'br-sockie',
   'dr-quebengco',
 ])
-
-function catalogPrefix() {
-  const cfg = window.SL_SCAN_CONFIG || window.SL_KG_CONFIG || {}
-  const base = String(cfg.apiBaseUrl || '').trim().replace(/\/+$/, '')
-  if (!base || base.includes('api.example.com')) return ''
-  try {
-    const u = new URL(base)
-    if (u.protocol !== 'https:' && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') {
-      return ''
-    }
-    return base
-  } catch {
-    return ''
-  }
-}
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -48,13 +34,13 @@ function termStart(service) {
 
 function portraitSrc(row, slug) {
   const url = String(row && row.photo_url ? row.photo_url : '').trim()
-  if (/^https?:\/\//i.test(url)) return url
+  if (url.startsWith('/')) return url
   return `assets/presidents/${slug}.jpg?v=${PHOTO_V}`
 }
 
 function hasPortrait(row) {
   const url = String(row && row.photo_url ? row.photo_url : '').trim()
-  if (/^https?:\/\//i.test(url)) return true
+  if (url.startsWith('/') || /^https?:\/\//i.test(url)) return true
   return HALL_PORTRAITS.has(slugifyPresident(row && row.name))
 }
 
@@ -78,13 +64,8 @@ function fillSet(el, rows, hidden) {
 }
 
 async function loadPresidents() {
-  const res = await fetch(`${catalogPrefix()}/catalog/presidents`, {
-    credentials: 'omit',
-    mode: 'cors',
-    cache: 'no-store',
-  })
-  if (!res.ok) throw new Error('catalog http')
-  const rows = await res.json()
+  const doc = await loadCatalog()
+  const rows = doc.presidents
   if (!Array.isArray(rows) || !rows.length) throw new Error('empty')
   const withPhotos = rows.filter(hasPortrait)
   if (!withPhotos.length) throw new Error('no portraits')

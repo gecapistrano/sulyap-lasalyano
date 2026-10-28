@@ -1,12 +1,12 @@
 /* President profile — catalog-backed by ?id= / /presidents/:slug / #hash */
 import { createModelStage } from './scan/model-stage.js?v=19';
 import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=7';
+import { loadCatalog as loadCatalogFile } from './catalog-data.mjs?v=1';
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2';
 
 (function () {
   var FALLBACK = '/';
   var PHOTO_V = '3';
-  var CATALOG_LIMIT = 2000;
   var MAX_LIVE_STAGES = 6;
   var TRANSLATE_LANG = {
     en: 'en',
@@ -115,21 +115,6 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
     return String(value == null ? '' : value).trim();
   }
 
-  function catalogPrefix() {
-    var cfg = window.SL_SCAN_CONFIG || window.SL_KG_CONFIG || {};
-    var base = text(cfg.apiBaseUrl).replace(/\/+$/, '');
-    if (!base || base.indexOf('api.example.com') !== -1) return '';
-    try {
-      var u = new URL(base);
-      if (u.protocol !== 'https:' && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') {
-        return '';
-      }
-      return base;
-    } catch (err) {
-      return '';
-    }
-  }
-
   function normalizeName(value) {
     return text(value)
       .toLowerCase()
@@ -177,11 +162,6 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
 
   function photoUrl(file) {
     return '/assets/presidents/' + file + '?v=' + PHOTO_V;
-  }
-
-  function remoteUrl(value) {
-    var url = text(value);
-    return /^https?:\/\//i.test(url) ? url : '';
   }
 
   function currentLang() {
@@ -254,37 +234,8 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
 
   function translateCatalogText(value) {
     var source = text(value);
-    if (!source) return Promise.resolve('');
-    var target = TRANSLATE_LANG[currentLang()] || 'en';
-    if (target === 'en') return Promise.resolve(source);
-    var cached = cachedCatalogTranslation(source);
-    if (cached) return Promise.resolve(cached);
-    var chunk = source.slice(0, 900);
-    var url =
-      'https://api.mymemory.translated.net/get?q=' +
-      encodeURIComponent(chunk) +
-      '&langpair=en|' +
-      encodeURIComponent(target);
-    return enqueueTranslate(function () {
-      return fetch(url, { credentials: 'omit' })
-        .then(function (res) {
-          if (!res.ok) return source;
-          return res.json();
-        })
-        .then(function (data) {
-          if (typeof data === 'string') return data;
-          var translated = data && data.responseData && data.responseData.translatedText;
-          if (!isUsableTranslation(source, translated)) return source;
-          var out = source.length > 900 ? translated + '…' : translated;
-          try {
-            sessionStorage.setItem(translateCacheKey(target, source), out);
-          } catch (err) {}
-          return out;
-        })
-        .catch(function () {
-          return source;
-        });
-    });
+    if (source && currentLang() !== 'en') document.dispatchEvent(new CustomEvent('catalogarchived'));
+    return Promise.resolve(source);
   }
 
   function localizePresidentName(name) {
@@ -1416,7 +1367,7 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
       nickname: fallback.nickname || '',
       file: fallback.file,
       years: text(row.service) || fallback.years,
-      photo: remoteUrl(row.photo_url) || photoUrl(fallback.file),
+      photo: (text(row.photo_url).charAt(0) === '/' ? text(row.photo_url) : '') || photoUrl(fallback.file),
       realName: text(row.name) || fallback.fullName || '',
       biography: text(row.biography),
       catalogId: row.id
@@ -1428,13 +1379,6 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
     return (rows || []).filter(function (row) {
       if (pres.catalogId != null && row.president_id === pres.catalogId) return true;
       return owner && normalizeName(row.owner_name) === owner;
-    });
-  }
-
-  function getJson(url) {
-    return fetch(url, { credentials: 'omit', mode: 'cors', cache: 'no-store' }).then(function (res) {
-      if (!res.ok) throw new Error('http ' + res.status);
-      return res.json();
     });
   }
 
@@ -1451,13 +1395,9 @@ import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-p
     if (catalogPromise) {
       return catalogPromise.then(function () { return catalogPayload(id); });
     }
-    var prefix = catalogPrefix();
-    catalogPromise = Promise.all([
-      getJson(prefix + '/catalog/presidents'),
-      getJson(prefix + '/catalog/artifacts?limit=' + CATALOG_LIMIT + '&sort=id')
-    ]).then(function (pair) {
-      var presidents = Array.isArray(pair[0]) ? pair[0] : [];
-      var artifacts = Array.isArray(pair[1]) ? pair[1] : [];
+    catalogPromise = loadCatalogFile().then(function (doc) {
+      var presidents = Array.isArray(doc.presidents) ? doc.presidents : [];
+      var artifacts = Array.isArray(doc.artifacts) ? doc.artifacts : [];
       catalogCache = { presidents: presidents, artifacts: artifacts };
       buildOrderedIds(presidents);
       return catalogCache;

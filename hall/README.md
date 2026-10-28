@@ -87,16 +87,17 @@ EN / FIL via `window.T` and `data-i` / `data-i-label`. Bracketed `[placeholders]
 
 - **Local:** from this folder run `node serve.mjs` (default `http://127.0.0.1:8765`), then open `/scan`. Do **not** use Python `http.server` — it serves `.mjs` as `text/plain`, which blocks ORT’s WASM loader and shows “Could not load the recognition model.”
 - **Assets:** `models/` + `vendor/onnxruntime-web/` must be present in this folder (and committed for Vercel). Sync from the Next app with `node scripts/sync-scan-assets.mjs`; deploy checks via `node scripts/check-scan-assets.mjs`.
-- **Catalog details:** leave `apiBaseUrl` empty so `/catalog` and `/media` go through `serve.mjs` to local FastAPI (`SULYAP_API_PROXY`, default `http://127.0.0.1:8000`). Local API serves photos/GLBs from `backend/uploads/` instead of Supabase. Production `vercel.json` rewrites `/catalog` to Render, so Scan/KG work without `?api=`.
-- **Deploy:** `vercel.json` allows `camera=(self)` and WASM eval only on `/scan` / `/scan.html`; the rest of the site keeps `camera=()`. Set Vercel Root Directory to `hall`.
+- **Catalog details:** Scan, the Knowledge Graph, and president pages read `public/data/catalog.json`. Photos are under `assets/catalog/`. 3D files are `models/catalog/{CODE}.glb`.
+- **Offline:** `sw.js` precaches the shell (pages, scripts, styles, fonts, catalog JSON and images, Live Scan ONNX and WASM). Each catalog GLB is cached the first time it is opened. Home and president pages have **Download all 3D models**.
+- **Deploy:** `vercel.json` allows `camera=(self)` and WASM eval only on `/scan` / `/scan.html`; the rest of the site keeps `camera=()`. `connect-src` is `'self'`. Set Vercel Root Directory to `hall`. The build runs `node scripts/build-sw.mjs`.
 
 ## Curator desk (staff, direct URL only)
 
-`/curator` is **not** linked from the public home. Long-press (~3s) the hanging plaque’s Sulyap logo to open it. Locally `curator.html` auto-bridges to `http://127.0.0.1:3000/curator`. Production `vercel.json` proxies `/curator` to the staff Next.js desk on the same hall origin (Render CORS already allows it). Local/dev login: `admin` / `admin123`.
+`/curator` is **not** linked from the public home. Long-press (~3s) the hanging plaque’s Sulyap logo to open it. The desk edits `public/data/catalog.json` and images under `assets/catalog/`. Saves are accepted only from the local `serve.mjs` process (loopback plus the `X-Curator-Local` header). Commit and push those files to publish. The hosted site has no write API.
 
 ## Deploying
 
-Vercel static — set **Root Directory** to `hall`. `404.html` at that root is used for unmatched routes. `/scan` rewrites to `scan.html`. `/catalog` rewrites to the Render API.
+Vercel static — set **Root Directory** to `hall`. `404.html` at that root is used for unmatched routes. `/scan` rewrites to `scan.html`. The public site does not call Render, Supabase, or Postgres.
 
 ## Accessibility
 

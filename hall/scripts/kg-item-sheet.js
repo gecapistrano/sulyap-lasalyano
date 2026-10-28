@@ -134,10 +134,9 @@ export function createItemSheet(opts) {
     photoEl.src = url;
   }
 
-  function catalogPhotoSrc(code, image) {
-    var c = String(code || '').trim();
-    if (c) return prefixOf() + '/catalog/artifacts/id/' + encodeURIComponent(c) + '/photo';
-    return String(image || '').trim();
+  function localMedia(value) {
+    var url = String(value || '').trim();
+    return url.charAt(0) === '/' ? url : '';
   }
 
   function findArtifact(code) {
@@ -276,13 +275,6 @@ export function createItemSheet(opts) {
     }, reduced ? 0 : 320);
   }
 
-  function getJson(url) {
-    return fetch(url, { credentials: 'omit', mode: 'cors', cache: 'no-store' }).then(function (res) {
-      if (!res.ok) throw new Error('http ' + res.status);
-      return res.json();
-    });
-  }
-
   function openArtifact(node) {
     if (!node) return;
     var code = String(node.rdCode || '').trim();
@@ -293,7 +285,7 @@ export function createItemSheet(opts) {
       name: node.label || node.name || code,
       president: node.owner || (pres && (pres.displayName || pres.label)) || '',
       year: node.year || '',
-      description: node.description || t('scan.loadingCatalogDetails', 'Loading catalog details…'),
+      description: node.description || '',
       history: '',
       tags: node.tags || [],
       type: node.category || node.type || '',
@@ -302,36 +294,11 @@ export function createItemSheet(opts) {
     };
     if (!open) showOverlay();
     paint(fields);
+    setPhoto(localMedia(node.image), fields.name);
     showModel(catalogModelSrc(node.modelFile || '', code));
-    if (!code) return;
-    var gen = (loadGen += 1);
-    getJson(prefixOf() + '/catalog/artifacts/id/' + encodeURIComponent(code))
-      .then(function (row) {
-        if (gen !== loadGen || !open) return;
-        var owner = (row && row.owner_name) || fields.president;
-        paint({
-          kind: 'artifact',
-          code: (row && row.id_code) || code,
-          name: (row && row.title) || fields.name,
-          president: owner,
-          year: (row && (row.year_acquired || row.year)) || fields.year,
-          description: (row && row.description) || '',
-          history: '',
-          tags: (row && row.tags) || fields.tags,
-          type: (row && row.artifact_type) || fields.type,
-          country: (row && row.country_of_origin) || fields.country,
-          subtitle: (row && row.subtitle) || fields.subtitle,
-        });
-        showModel(catalogModelSrc((row && row.model_url) || node.modelFile || '', (row && row.id_code) || code));
-      })
-      .catch(function () {
-        if (gen !== loadGen || !open) return;
-        if (!node.description) {
-          paint(Object.assign({}, fields, {
-            description: t('scan.noCatalogFor', 'No published catalog record found for {code}.').replace('{code}', code),
-          }));
-        }
-      });
+    if (typeof window.pmLang === 'function' && window.pmLang() !== 'en') {
+      document.dispatchEvent(new CustomEvent('catalogarchived'));
+    }
   }
 
   function openPresident(node) {
@@ -342,35 +309,17 @@ export function createItemSheet(opts) {
       name: node.displayName || node.label || '',
       president: node.shortLabel || '',
       year: [node.termStart, node.termEnd].filter(Boolean).join(' – '),
-      description: node.biography || t('scan.loadingCatalogDetails', 'Loading catalog details…'),
+      description: node.biography || '',
       history: '',
-      photo: node.photo || '',
+      photo: localMedia(node.photo),
       titleBit: node.shortLabel || node.label || '',
     };
     if (!open) showOverlay();
     paint(fields);
     showModel('');
-    var gen = (loadGen += 1);
-    getJson(prefixOf() + '/catalog/presidents')
-      .then(function (rows) {
-        if (gen !== loadGen || !open || !Array.isArray(rows)) return;
-        var hit = rows.find(function (row) {
-          return String(row.name || '') === String(node.displayName || node.label || '');
-        });
-        if (!hit) return;
-        paint({
-          kind: 'president',
-          code: '',
-          name: hit.name || fields.name,
-          president: node.shortLabel || '',
-          year: hit.service || fields.year,
-          description: hit.biography || '',
-          history: '',
-          photo: node.photo || hit.photo_url || '',
-          titleBit: node.shortLabel || hit.name || '',
-        });
-      })
-      .catch(function () {});
+    if (typeof window.pmLang === 'function' && window.pmLang() !== 'en' && fields.description) {
+      document.dispatchEvent(new CustomEvent('catalogarchived'));
+    }
   }
 
   function close() {

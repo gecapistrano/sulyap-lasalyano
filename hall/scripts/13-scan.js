@@ -13,8 +13,8 @@ import {
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage } from './scan/model-stage.js?v=19'
 import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=7'
+import { findArtifact, loadCatalog } from './catalog-data.mjs?v=1'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=2'
-import { sanitizeTranslation } from './catalog-translate.mjs?v=1'
 
 const MIN_CANDIDATE_CONFIDENCE = 0.32
 const MIN_LOCK_CONFIDENCE = 0.55
@@ -113,30 +113,8 @@ function cachedCatalogTranslation(text) {
 
 async function translateCatalogText(text) {
   const source = String(text ?? '').trim()
-  if (!source) return ''
-  const target = TRANSLATE_LANG[currentLang()] || 'en'
-  if (target === 'en') return source
-  const cached = cachedCatalogTranslation(source)
-  if (cached) return cached
-  const chunk = source.slice(0, 900)
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|${encodeURIComponent(target)}`
-  try {
-    const res = await fetch(url, { credentials: 'omit' })
-    if (!res.ok) return source
-    const data = await res.json()
-    const translated = data?.responseData?.translatedText
-    const clean = sanitizeTranslation(source, translated)
-    if (!clean) return source
-    const out = source.length > 900 ? `${clean}…` : clean
-    try {
-      sessionStorage.setItem(translateCacheKey(target, source), out)
-    } catch {
-      /* quota */
-    }
-    return out
-  } catch {
-    return source
-  }
+  if (source && currentLang() !== 'en') document.dispatchEvent(new CustomEvent('catalogarchived'))
+  return source
 }
 
 async function translateCatalogFields(fields) {
@@ -419,28 +397,9 @@ function lockedForOverlay(tracks) {
   return (tracks || []).filter((tr) => tr.locked && !(tr.miss > 0) && isBoxOnModelScreen(tr.display || tr.box))
 }
 
-/** Empty prefix = same-origin `/catalog` (serve.mjs proxy or production rewrite). */
-function apiPrefix() {
-  const cfg = window.SL_SCAN_CONFIG || {}
-  const base = String(cfg.apiBaseUrl || '').trim().replace(/\/+$/, '')
-  if (!base || base.includes('api.example.com')) return ''
-  try {
-    const u = new URL(base)
-    if (u.protocol !== 'https:' && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') {
-      return ''
-    }
-    return base
-  } catch {
-    return ''
-  }
-}
-
-function catalogPhotoSrc(idCode, imageUrl) {
+function catalogPhotoSrc(_idCode, imageUrl) {
   const value = typeof imageUrl === 'string' ? imageUrl.trim() : ''
-  if (/^https?:\/\//i.test(value)) return value
-  const code = String(idCode || '').trim()
-  if (!code) return value
-  return `${apiPrefix()}/catalog/artifacts/id/${encodeURIComponent(code)}/photo`
+  return value.startsWith('/') ? value : ''
 }
 
 function mapCatalogRow(row) {
@@ -473,35 +432,32 @@ function catalogRecordFor(map, code) {
 
 async function fetchCatalogByCode(rdCode) {
   if (!rdCode) return null
+  let doc
+  try {
+    doc = await loadCatalog()
+  } catch {
+    return null
+  }
   const tried = new Set()
   for (const code of [String(rdCode).trim().toUpperCase(), ...accessionCodesFromLabel(rdCode)]) {
     if (!code || tried.has(code)) continue
     tried.add(code)
-    const url = `${apiPrefix()}/catalog/artifacts/id/${encodeURIComponent(code)}`
-    const res = await fetch(url, { credentials: 'omit', mode: 'cors' })
-    if (!res.ok) continue
-    return mapCatalogRow(await res.json())
+    const row = findArtifact(doc, code)
+    if (row) return mapCatalogRow(row)
   }
   return null
 }
 
 async function warmCatalogMap(map) {
   try {
-    const res = await fetch(`${apiPrefix()}/catalog/artifacts?limit=2000&sort=id`, {
-      credentials: 'omit',
-      mode: 'cors',
-      cache: 'no-store',
-    })
-    if (!res.ok) return
-    const rows = await res.json()
-    if (!Array.isArray(rows)) return
-    for (const row of rows) {
+    const doc = await loadCatalog()
+    for (const row of doc.artifacts) {
       const mapped = mapCatalogRow(row)
       const code = String(mapped?.rdCode || '').trim().toUpperCase()
       if (code && mapped) map.set(code, mapped)
     }
   } catch {
-    /* Tap path still tries by id. */
+    /* Detection still uses the codes warmed before this failed. */
   }
 }
 
@@ -1023,8 +979,6 @@ function initScanPage() {
     const rawDesc = loading ? '' : (info.description || '')
     const rawHist = loading ? '' : (info.historical_context || '')
     const lang = currentLang()
-    const canTranslate = lang !== 'en' && !loading
-    const wait = t('scan.translating', 'Translating…')
 
     const paint = (title, president, desc, hist) => {
       if (gen !== copyGen) return
@@ -1054,34 +1008,8 @@ function initScanPage() {
       paintRelated(artifact)
     }
 
-    if (!canTranslate) {
-      paint(rawTitle, rawPres, rawDesc, rawHist)
-      return
-    }
-
-    const fields = [rawTitle, rawPres, rawDesc, rawHist]
-    const cached = fields.map((s) => {
-      if (!s || isUiCopy(s, code)) return s
-      return cachedCatalogTranslation(s)
-    })
-    const missing = fields.some((s, i) => s && !isUiCopy(s, code) && !cached[i])
-    paint(
-      missing && !isUiCopy(rawTitle, code) && !cached[0] ? wait : (cached[0] || rawTitle),
-      missing && rawPres && !cached[1] ? wait : (cached[1] || rawPres),
-      missing && rawDesc && !cached[2] ? wait : (cached[2] || rawDesc),
-      missing && rawHist && !cached[3] ? wait : (cached[3] || rawHist),
-    )
-    if (!missing) return
-
-    const toFetch = fields.map((s) => (s && !isUiCopy(s, code) ? s : ''))
-    const translated = await translateCatalogFields(toFetch)
-    if (gen !== copyGen) return
-    paint(
-      translated[0] || rawTitle,
-      translated[1] || rawPres,
-      translated[2] || rawDesc,
-      translated[3] || rawHist,
-    )
+    paint(rawTitle, rawPres, rawDesc, rawHist)
+    if (lang !== 'en' && !loading) document.dispatchEvent(new CustomEvent('catalogarchived'))
   }
 
   function itemCode() {

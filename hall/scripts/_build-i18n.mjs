@@ -604,7 +604,7 @@ const fil = locale({
   'pres.history': 'Kasaysayan / bibliograpiya',
   'pres.historyBody':
     'May maikling talambuhay at bibliograpiya dito. [Placeholder habang inihahanda ang pananaliksik ng curator.]',
-  'pres.bioSoon': 'Darating na ang talambuhay.',
+  'pres.bioSoon': 'Malapit nang ilabas ang talambuhay.',
   'pres.memories': 'Mga memorabilia',
   'pres.memoriesEmpty': 'Wala pang nakarehistrong memorabilia para sa pangulong ito.',
   'pres.memoriesLoading': 'Nilo-load ang memorabilia…',

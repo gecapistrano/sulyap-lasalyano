@@ -435,6 +435,7 @@ async function downloadModels(progress, button, fact) {
         console.warn('GLB light preview failed', codeFromUrl(url))
       }
     }
+    progress.textContent = t('pwa.download.scan', 'Saving scan model…')
     const scanCache = await caches.open(SCAN_CACHE)
     for (const url of SCAN_URLS) {
       try {

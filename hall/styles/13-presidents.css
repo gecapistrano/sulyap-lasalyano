@@ -110,11 +110,18 @@
   text-wrap:balance;
 }
 .pres-chrome-brand{
+  margin:0;padding:0;border:0;background:none;cursor:pointer;
   color:var(--brown, #C4A484);
+  font:inherit;
   text-transform:none;
   letter-spacing:.06em;
   white-space:normal;
   overflow-wrap:anywhere;
+}
+.pres-chrome-brand:hover{color:#fff}
+.pres-chrome-brand:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
 }
 
 .pres-lang{
@@ -750,24 +757,24 @@
   opacity:0;
   transform:translate3d(0,18px,0);
 }
-.pres-profile.is-in .pres-enter{
+.pres-profile.is-in:not(.is-swapping) .pres-enter{
   animation:pres-enter .58s var(--mo-ease, cubic-bezier(.32,.72,0,1)) both;
 }
-.pres-profile.is-in .pres-portrait-wrap{ animation-delay:.04s; }
-.pres-profile.is-in .pres-identity{ animation-delay:.12s; }
-.pres-profile.is-in .pres-section:not(.pres-memories){ animation-delay:.2s; }
-.pres-profile.is-in .pres-memories{ animation-delay:.28s; }
-.pres-profile.is-in .pres-masonry-item{
+.pres-profile.is-in:not(.is-swapping) .pres-portrait-wrap{ animation-delay:.04s; }
+.pres-profile.is-in:not(.is-swapping) .pres-identity{ animation-delay:.12s; }
+.pres-profile.is-in:not(.is-swapping) .pres-section:not(.pres-memories){ animation-delay:.2s; }
+.pres-profile.is-in:not(.is-swapping) .pres-memories{ animation-delay:.28s; }
+.pres-profile.is-in:not(.is-swapping) .pres-masonry-item{
   animation:pres-enter .5s var(--mo-ease, cubic-bezier(.32,.72,0,1)) both;
 }
-.pres-profile.is-in .pres-masonry-item:nth-child(1){ animation-delay:.32s; }
-.pres-profile.is-in .pres-masonry-item:nth-child(2){ animation-delay:.38s; }
-.pres-profile.is-in .pres-masonry-item:nth-child(3){ animation-delay:.44s; }
-.pres-profile.is-in .pres-masonry-item:nth-child(4){ animation-delay:.5s; }
-.pres-profile.is-in .pres-masonry-item:nth-child(5){ animation-delay:.56s; }
-.pres-profile.is-in .pres-masonry-item:nth-child(6){ animation-delay:.62s; }
-.pres-profile.is-in .pres-masonry-item:nth-child(7){ animation-delay:.68s; }
-.pres-profile.is-in .pres-masonry-item:nth-child(n+8){ animation-delay:.72s; }
+.pres-profile.is-in:not(.is-swapping) .pres-masonry-item:nth-child(1){ animation-delay:.32s; }
+.pres-profile.is-in:not(.is-swapping) .pres-masonry-item:nth-child(2){ animation-delay:.38s; }
+.pres-profile.is-in:not(.is-swapping) .pres-masonry-item:nth-child(3){ animation-delay:.44s; }
+.pres-profile.is-in:not(.is-swapping) .pres-masonry-item:nth-child(4){ animation-delay:.5s; }
+.pres-profile.is-in:not(.is-swapping) .pres-masonry-item:nth-child(5){ animation-delay:.56s; }
+.pres-profile.is-in:not(.is-swapping) .pres-masonry-item:nth-child(6){ animation-delay:.62s; }
+.pres-profile.is-in:not(.is-swapping) .pres-masonry-item:nth-child(7){ animation-delay:.68s; }
+.pres-profile.is-in:not(.is-swapping) .pres-masonry-item:nth-child(n+8){ animation-delay:.72s; }
 html.pres-leaving .pres-profile{
   animation:pres-leave .32s ease-in both;
 }
@@ -779,19 +786,19 @@ html.pres-leaving .pres-profile{
   from{opacity:1;transform:none}
   to{opacity:0;transform:translate3d(0,14px,0)}
 }
-.pres-profile.is-slide-next{
-  animation:pres-slide-next .4s var(--mo-ease, cubic-bezier(.32,.72,0,1)) both;
+.pres-profile.is-swapping.is-fade-out{
+  animation:pres-fade-out .15s ease-out both;
 }
-.pres-profile.is-slide-prev{
-  animation:pres-slide-prev .4s var(--mo-ease, cubic-bezier(.32,.72,0,1)) both;
+.pres-profile.is-swapping.is-fade-in{
+  animation:pres-fade-in .2s ease-out both;
 }
-@keyframes pres-slide-next{
-  from{opacity:.2;transform:translate3d(36px,0,0)}
-  to{opacity:1;transform:none}
+@keyframes pres-fade-out{
+  from{opacity:1}
+  to{opacity:0}
 }
-@keyframes pres-slide-prev{
-  from{opacity:.2;transform:translate3d(-36px,0,0)}
-  to{opacity:1;transform:none}
+@keyframes pres-fade-in{
+  from{opacity:0}
+  to{opacity:1}
 }
 @media (max-width:720px){
   .pres-masonry{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
@@ -837,8 +844,8 @@ html.pres-leaving .pres-profile{
   .pres-profile.is-in .pres-masonry-item,
   html.pres-leaving .pres-profile,
   .pres-search,
-  .pres-profile.is-slide-prev,
-  .pres-profile.is-slide-next{animation:none!important}
+  .pres-profile.is-fade-out,
+  .pres-profile.is-fade-in{animation:none!important}
   .pres-profile.is-pending .pres-enter,
   .pres-profile.is-pending .pres-masonry-item{
     opacity:1;

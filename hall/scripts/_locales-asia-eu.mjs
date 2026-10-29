@@ -343,7 +343,7 @@ export function buildRest(locale) {
       '不想用相机？选择一位 DLSU-D 校长，查看其纪念品，打开任意藏品即可看到可旋转、可缩放的 3D 模型与详情。',
     'nx.edu.also.lang.label': '多语言支持：',
     'nx.edu.also.lang':
-      '可用 English、Filipino、Spanish、French、Chinese、Korean 或 Japanese 阅读内容。',
+      '可用 English、Filipino、Spanish 或 Chinese 阅读内容。',
     'nx.edu.credit':
       'Sulyap Lasalyano 是 Lagajino、Ricafrente 与 Capistrano 的毕业论文项目，Bachelor of Science in Computer Science, Specializing in Intelligent Systems，指导老师为 Tita R. Herradura。',
     'nx.edu.inspire': '前端灵感来自',
@@ -508,6 +508,7 @@ export function buildRest(locale) {
     'pres.history': '历史 / 书目',
     'pres.historyBody':
       '此处将呈现简短传记与书目。[策展研究完成前的占位说明。]',
+    'pres.bioSoon': '传记即将推出。',
     'pres.memories': '纪念品',
     'pres.memoriesEmpty': '这位校长尚无登记的纪念品。',
     'pres.memoriesLoading': '正在载入纪念品…',

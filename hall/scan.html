@@ -46,7 +46,17 @@
 <script defer src="/scripts/02-i18n.js?v=119"></script>
 <script defer src="/scripts/09-a11y.js?v=3"></script>
 <!-- Absolute /vendor + /scripts so /scan and /scan.html resolve the same (not relative to path). -->
-<script src="/vendor/onnxruntime-web/ort.wasm.min.js?v=48"></script>
+<script>
+(function(){
+  var ua = String(navigator.userAgent || '');
+  var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints || 0) > 1);
+  var safari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Android|Edg|OPR|Firefox|FxiOS/i.test(ua);
+  var src = (ios || safari)
+    ? '/vendor/onnxruntime-web-ios/ort.wasm.min.js?v=1180'
+    : '/vendor/onnxruntime-web/ort.wasm.min.js?v=49';
+  document.write('<script src="' + src + '"><\/script>');
+})();
+</script>
 <script type="importmap">
 {
   "imports": {
@@ -54,8 +64,8 @@
   }
 }
 </script>
-<script type="module" src="/scripts/13-scan.js?v=83"></script>
-<script type="module" src="/scripts/18-pwa.js?v=5"></script>
+<script type="module" src="/scripts/13-scan.js?v=84"></script>
+<script type="module" src="/scripts/18-pwa.js?v=6"></script>
 <script defer src="/scripts/16-page-tx.js?v=22"></script>
 <script>
 /* Back: same-origin history when possible, else home.

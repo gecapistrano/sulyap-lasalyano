@@ -14,6 +14,9 @@ const required = [
   'vendor/onnxruntime-web/ort.wasm.min.js',
   'vendor/onnxruntime-web/ort-wasm-simd-threaded.mjs',
   'vendor/onnxruntime-web/ort-wasm-simd-threaded.wasm',
+  'vendor/onnxruntime-web-ios/ort.wasm.min.js',
+  'vendor/onnxruntime-web-ios/ort-wasm-simd.wasm',
+  'vendor/onnxruntime-web-ios/ort-wasm.wasm',
 ]
 
 const missing = required.filter((rel) => !fs.existsSync(path.join(root, rel)))

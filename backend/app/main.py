@@ -83,7 +83,13 @@ restore_bundled_photos()
 
 # redirect_slashes=False avoids 307 /artifacts -> /artifacts/ which breaks
 # credentialed cross-origin fetch (cookies dropped on the redirected request).
-app = FastAPI(title=settings.app_name, redirect_slashes=False)
+app = FastAPI(
+    title=settings.app_name,
+    redirect_slashes=False,
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None if settings.is_production else "/redoc",
+    openapi_url=None if settings.is_production else "/openapi.json",
+)
 app.state.limiter = limiter
 app.add_middleware(SlowAPIMiddleware)
 

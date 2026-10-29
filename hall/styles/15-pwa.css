@@ -147,10 +147,22 @@ html[data-theme="light"] .pres-chrome-end .settings-btn{
 .settings-panel.is-open{
   opacity:1;visibility:visible;pointer-events:auto;transform:none;
 }
+.settings-head{
+  display:flex;align-items:center;justify-content:space-between;gap:.35rem;
+  position:sticky;top:0;z-index:1;margin:0 0 .85rem;
+  background:var(--panel);
+}
 .settings-panel h2{
-  margin:0 0 .85rem;font-family:var(--serif,"Cormorant Garamond",Georgia,serif);
+  margin:0;font-family:var(--serif,"Cormorant Garamond",Georgia,serif);
   font-size:1.35rem;font-weight:600;line-height:1.2;color:var(--ink);
 }
+.settings-close{
+  flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;min-width:44px;min-height:44px;margin:0 -8px 0 0;padding:0;cursor:pointer;
+  background:transparent;border:0;border-radius:0;color:var(--ink);
+}
+.settings-close:hover,.settings-close:focus-visible{color:var(--accent)}
+.settings-close:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .settings-row{
   margin:0 0 .85rem;padding:0;border:0;
 }
@@ -176,6 +188,14 @@ html[data-theme="light"] .pres-chrome-end .settings-btn{
   border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;
 }
 .settings-readaloud{min-height:0}
+.settings-readaloud-speed{
+  overflow:hidden;max-height:0;opacity:0;margin-bottom:0;
+  pointer-events:none;
+  transition:opacity .2s ease,max-height .2s ease,margin .2s ease;
+}
+.settings-readaloud-speed.is-on{
+  max-height:6rem;opacity:1;margin-bottom:.85rem;pointer-events:auto;
+}
 .sl-speak-stop{
   position:fixed;z-index:165;
   right:max(.75rem,env(safe-area-inset-right));
@@ -222,5 +242,5 @@ html[data-theme="light"] .sl-speak-stop{
 .settings-pwa .pwa-fact-kicker,.settings-pwa .pwa-fact-body{color:var(--ink)}
 .settings-pwa .pwa-actions .pwa-remove::before{color:var(--meta)}
 @media (prefers-reduced-motion:reduce){
-  .settings-btn,.settings-panel,.settings-backdrop{transition:none}
+  .settings-btn,.settings-panel,.settings-backdrop,.settings-readaloud-speed{transition:none}
 }

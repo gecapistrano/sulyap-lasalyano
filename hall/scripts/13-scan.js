@@ -9,7 +9,7 @@ import {
   mapModelBoxToOverlayPercent,
   MODEL_INPUT_SIZE,
   preloadRdScanner,
-} from './scan/rd-classifier.js?v=4'
+} from './scan/rd-classifier.js?v=5'
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
 import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=9'
@@ -722,18 +722,27 @@ function initScanPage() {
   }
 
   const bootShownAt = performance.now()
-  let bootHiding = false
+  let bootHideGen = 0
+  function showScanBoot() {
+    bootHideGen += 1
+    document.body.classList.add('is-booting')
+    if (!bootEl) return
+    bootEl.hidden = false
+    bootEl.classList.remove('is-done')
+    if (bootLabel) setText(bootLabel, t('scan.loadingScanner', 'Loading live scanner'))
+  }
   function hideScanBoot() {
-    if (bootHiding) return
-    bootHiding = true
+    const gen = (bootHideGen += 1)
     const wait = Math.max(0, 1200 - (performance.now() - bootShownAt))
     window.setTimeout(() => {
+      if (gen !== bootHideGen) return
       if (typeof window.slFinishLoadbar === 'function') window.slFinishLoadbar(bootEl)
       document.body.classList.remove('is-booting')
       if (state.cameraState === 'granted' && state.mode === 'SCANNING') startInferenceLoop()
       if (!bootEl || bootEl.classList.contains('is-done')) return
       bootEl.classList.add('is-done')
       window.setTimeout(() => {
+        if (gen !== bootHideGen) return
         bootEl.hidden = true
       }, reduceMotion() ? 0 : 560)
     }, reduceMotion() ? 0 : wait)
@@ -1724,44 +1733,71 @@ function initScanPage() {
   })
 
   if (frameHint) setText(frameHint, t('scan.point', 'Point at memorabilia — tap an outline for details'))
-  if (bootLabel) setText(bootLabel, t('scan.loadingScanner', 'Loading live scanner'))
   paintTip(state.tipIndex)
 
-  void (async () => {
+  function onModelProgress(frac) {
+    if (!bootLabel) return
+    const pct = Math.round(Math.max(0, Math.min(1, Number(frac) || 0)) * 100)
+    const base = t('scan.loadingScanner', 'Loading live scanner')
+    setText(bootLabel, pct > 0 ? `${base} ${pct}%` : base)
+  }
+
+  function clearModelFailUi() {
+    const fail = qs('#scanModelFail', root)
+    if (fail) fail.remove()
+    if (modelStatus) {
+      modelStatus.hidden = true
+      modelStatus.removeAttribute('title')
+      modelStatus.replaceChildren()
+      setText(modelStatus, '')
+    }
+  }
+
+  function showModelLoadError(detail) {
+    if (!modelStatus) return
+    modelStatus.hidden = false
+    modelStatus.removeAttribute('title')
+    setText(modelStatus, t('scan.modelFailed', 'Could not load the recognition model.'))
+    const fail = document.createElement('div')
+    fail.id = 'scanModelFail'
+    fail.className = 'scan-model-fail'
+    const retry = document.createElement('button')
+    retry.type = 'button'
+    retry.className = 'scan-model-retry'
+    retry.textContent = t('scan.tryAgain', 'Try again')
+    retry.addEventListener('click', () => {
+      void loadScanner()
+    })
+    const details = document.createElement('details')
+    const summary = document.createElement('summary')
+    summary.textContent = t('scan.details', 'Details')
+    const errEl = document.createElement('span')
+    errEl.textContent = detail
+    details.append(summary, errEl)
+    fail.append(retry, details)
+    modelStatus.after(fail)
+  }
+
+  async function loadScanner() {
+    state.modelReady = false
+    clearModelFailUi()
+    showScanBoot()
     try {
-      await preloadRdScanner()
+      await preloadRdScanner(onModelProgress)
       const labels = await getRdModelClasses()
       state.knownClasses = new Set(labels)
       state.modelReady = true
-      if (modelStatus) {
-        modelStatus.hidden = true
-        setText(modelStatus, '')
-      }
+      clearModelFailUi()
       hideScanBoot()
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err || 'unknown error')
       console.error('[Live Scan] model load failed', err)
       hideScanBoot()
-      if (modelStatus) {
-        modelStatus.hidden = false
-        const base = t(
-          'scan.modelFailed',
-          'Could not load the recognition model. Check your connection and reload.',
-        )
-        // Keep UI short; full reason stays in the console for diagnosis.
-        const hint =
-          /MIME|text\/plain|serve\.mjs|http\.server/i.test(detail)
-            ? ' Wrong server MIME for ORT (.mjs) — run node serve.mjs, not Python http.server.'
-            : /HTTP 404|too small|sync-scan-assets/i.test(detail)
-              ? ' Model or WASM assets missing — sync with node scripts/sync-scan-assets.mjs.'
-              : /global missing|ort\.wasm/i.test(detail)
-                ? ' ONNX Runtime script failed to load.'
-                : ''
-        setText(modelStatus, `${base}${hint}`)
-        modelStatus.title = detail
-      }
+      showModelLoadError(detail)
     }
-  })()
+  }
+
+  void loadScanner()
 
   renderPermission()
   void warmCatalogMap(state.catalogByRd).then(() => {

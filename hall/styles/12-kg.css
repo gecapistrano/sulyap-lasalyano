@@ -1176,7 +1176,9 @@ html[data-theme="light"] .kg-boot{
   background:#e9e7e3;
   color:#3a3a3a;
 }
-html[data-theme="light"] .kg-boot-brand,
+html[data-theme="light"] .kg-boot-brand{
+  color:#3b2a20;
+}
 html[data-theme="light"] .kg-boot-label{
   color:#3a3a3a;
 }

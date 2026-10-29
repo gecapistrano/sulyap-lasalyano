@@ -289,6 +289,7 @@ export function createItemSheet(opts) {
     if (hist && hist === desc) hist = '';
     setText(histEl, hist);
     if (histSection) histSection.hidden = !hist;
+    if (open && typeof window.slSpeakArtifact === 'function') window.slSpeakArtifact(name, sameCopy ? desc : (descEl && descEl.textContent) || desc);
     if (titleCode) {
       titleCode.textContent = code ? '- ' + code : (fields.titleBit ? '- ' + fields.titleBit : '');
       titleCode.setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -340,6 +341,7 @@ export function createItemSheet(opts) {
   }
 
   function hideOverlay() {
+    if (typeof window.slSpeakStop === 'function') window.slSpeakStop();
     if (!open) return;
     open = false;
     leaving = true;
@@ -379,6 +381,7 @@ export function createItemSheet(opts) {
   }
 
   function hideOverlayKeepPaused() {
+    if (typeof window.slSpeakStop === 'function') window.slSpeakStop();
     if (!open) return;
     open = false;
     leaving = false;

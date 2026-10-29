@@ -211,6 +211,7 @@ import {
   }
 
   function finishLightboxClose(dlg) {
+    if (typeof window.slSpeakStop === 'function') window.slSpeakStop();
     lightboxClosing = false;
     if (dlg) dlg.classList.remove('is-closing');
     if (dlg && dlg.open) {
@@ -343,6 +344,7 @@ import {
     lightboxLastFocus = document.activeElement;
     lightboxItem = item;
     paintLightboxCaption(item);
+    if (typeof window.slSpeakArtifact === 'function') window.slSpeakArtifact(item.title, item.description);
     if (!dlg.open) {
       if (typeof dlg.showModal === 'function') dlg.showModal();
       else dlg.setAttribute('open', '');

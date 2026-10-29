@@ -686,9 +686,16 @@ export function renderRelatedSection(host, opts) {
     var group = groups[i]
     var block = document.createElement('div')
     block.className = 'sheet-related__group'
-    var label = document.createElement('p')
+    var label = document.createElement('button')
+    label.type = 'button'
     label.className = 'sheet-related__label'
     label.textContent = group.heading
+    label.addEventListener('click', function (ev) {
+      ev.preventDefault()
+      ev.stopPropagation()
+      var chip = (group.tag && (group.tag.label || group.tag.slug)) || group.heading
+      if (typeof window.slSpeak === 'function') window.slSpeak(chip)
+    })
     block.appendChild(label)
     var list = document.createElement('div')
     list.className = 'sheet-related__list'

@@ -61,20 +61,10 @@
 /* Back: same-origin history when possible, else home.
    sl_home_ready skips splash; home still plays in-anim on return / bfcache. */
 (function(){
-  var FALLBACK = 'index.html';
+  var FALLBACK = '/';
   function goBack(){
     try{ sessionStorage.setItem('sl_home_ready', '1'); }catch(e){}
-    try{
-      if(window.history.length > 1 && document.referrer){
-        var sameOrigin = false;
-        try{ sameOrigin = new URL(document.referrer).origin === location.origin; }catch(e){}
-        if(sameOrigin){
-          history.back();
-          return;
-        }
-      }
-    }catch(e){}
-    location.href = FALLBACK;
+    location.assign(FALLBACK);
   }
   document.addEventListener('DOMContentLoaded', function(){
     var btn = document.getElementById('scanBackHome');

@@ -3,7 +3,7 @@
   var root = document.documentElement;
 
   function defaults(){
-    return { theme:'system', text:'normal' };
+    return { theme:'system', text:'normal', voice:'off', voiceRate:'1' };
   }
 
   function load(){
@@ -13,7 +13,9 @@
       var o = JSON.parse(raw);
       var theme = o.theme === 'light' || o.theme === 'dark' ? o.theme : 'system';
       var text = o.text === 'large' ? 'large' : 'normal';
-      return { theme:theme, text:text };
+      var voice = o.voice === 'on' ? 'on' : 'off';
+      var voiceRate = o.voiceRate === '0.8' || o.voiceRate === '1.2' ? o.voiceRate : '1';
+      return { theme:theme, text:text, voice:voice, voiceRate:voiceRate };
     }catch(e){
       return defaults();
     }
@@ -44,6 +46,133 @@
   }
 
   apply(load());
+
+  var utterance = null;
+  var stopBtn = null;
+
+  function speechOk(){
+    return 'speechSynthesis' in window;
+  }
+  function getSynth(){
+    try{ return speechOk() ? window.speechSynthesis : null; }catch(e){ return null; }
+  }
+
+  function voiceRateNum(){
+    var n = Number(load().voiceRate);
+    return n === 0.8 || n === 1.2 ? n : 1;
+  }
+
+  function langKeys(){
+    var html = String(document.documentElement.lang || 'en').toLowerCase().replace('_', '-');
+    var pm = String(typeof window.pmLang === 'function' ? window.pmLang() : '').toLowerCase();
+    var keys = [html, html.split('-')[0]];
+    if(pm){ keys.push(pm, pm.split('-')[0]); }
+    if(html.indexOf('fil') === 0 || pm === 'fil') keys.push('tl', 'tgl', 'fil-ph');
+    if(html.indexOf('zh') === 0 || pm === 'zh') keys.push('zh-cn', 'zh-hans', 'cmn');
+    return keys;
+  }
+
+  function pickVoice(){
+    var synth = getSynth();
+    if(!synth || typeof synth.getVoices !== 'function') return null;
+    var voices = synth.getVoices() || [];
+    if(!voices.length) return null;
+    var keys = langKeys();
+    function matchLang(v){
+      var vl = String(v.lang || '').toLowerCase().replace('_', '-');
+      var i;
+      for(i = 0; i < keys.length; i++){
+        if(!keys[i]) continue;
+        if(vl === keys[i] || vl.indexOf(keys[i] + '-') === 0) return true;
+      }
+      return false;
+    }
+    function best(list, localOnly){
+      var i, v, hit = null;
+      for(i = 0; i < list.length; i++){
+        v = list[i];
+        if(localOnly && !v.localService) continue;
+        if(!hit || (v.localService && !hit.localService)) hit = v;
+      }
+      return hit;
+    }
+    var matched = voices.filter(matchLang);
+    return best(matched, true) || best(matched, false)
+      || best(voices.filter(function(v){ return String(v.lang || '').toLowerCase().indexOf('en') === 0; }), true)
+      || best(voices.filter(function(v){ return String(v.lang || '').toLowerCase().indexOf('en') === 0; }), false)
+      || best(voices, true)
+      || voices[0];
+  }
+
+  function ensureStopBtn(){
+    if(stopBtn || !document.body) return stopBtn;
+    stopBtn = el('button', {
+      type:'button',
+      id:'slSpeakStop',
+      className:'sl-speak-stop',
+      hidden:true,
+      'aria-label':'Stop'
+    }, '⏹ Stop');
+    stopBtn.addEventListener('click', function(e){
+      e.preventDefault();
+      stopSpeak();
+    });
+    document.body.appendChild(stopBtn);
+    return stopBtn;
+  }
+
+  function stopSpeak(){
+    utterance = null;
+    try{ var s = getSynth(); if(s) s.cancel(); }catch(e){}
+    if(stopBtn) stopBtn.hidden = true;
+  }
+
+  function speak(text){
+    var synth = getSynth();
+    if(!synth || load().voice !== 'on') return;
+    text = String(text || '').replace(/\s+/g, ' ').trim();
+    if(!text) return;
+    stopSpeak();
+    var u = new SpeechSynthesisUtterance(text);
+    var voice = pickVoice();
+    u.rate = voiceRateNum();
+    if(voice){
+      u.voice = voice;
+      u.lang = voice.lang || document.documentElement.lang || 'en';
+    }else{
+      u.lang = document.documentElement.lang || 'en';
+    }
+    u.onend = function(){ if(utterance === u){ utterance = null; if(stopBtn) stopBtn.hidden = true; } };
+    u.onerror = function(){ if(utterance === u){ utterance = null; if(stopBtn) stopBtn.hidden = true; } };
+    utterance = u;
+    ensureStopBtn();
+    if(stopBtn) stopBtn.hidden = false;
+    try{ synth.speak(u); }catch(e){ if(stopBtn) stopBtn.hidden = true; }
+  }
+
+  function speakArtifact(title, desc){
+    var a = String(title || '').trim();
+    var b = String(desc || '').trim();
+    if(b && a && b.indexOf(a) === 0) speak(b);
+    else speak([a, b].filter(Boolean).join('. '));
+  }
+
+  window.slSpeak = speak;
+  window.slSpeakArtifact = speakArtifact;
+  window.slSpeakStop = stopSpeak;
+  window.addEventListener('pagehide', stopSpeak);
+  window.addEventListener('beforeunload', stopSpeak);
+  function bindVoices(){
+    var synth = getSynth();
+    if(!synth) return;
+    var onVoices = function(){ pickVoice(); };
+    try{
+      if(typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', onVoices);
+      else synth.onvoiceschanged = onVoices;
+      if(typeof synth.getVoices === 'function') synth.getVoices();
+    }catch(e){}
+  }
+  bindVoices();
 
   try{
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
@@ -181,7 +310,33 @@
       panel.appendChild(langRow);
     }
 
-    panel.appendChild(el('div', { id:'settingsReadAloud', className:'settings-readaloud' }));
+    var readSlot = el('div', { id:'settingsReadAloud', className:'settings-readaloud' });
+    if(speechOk()){
+      bindVoices();
+      readSlot.appendChild(radios('sl-voice', 'Read aloud', [
+        { value:'off', label:'Off' },
+        { value:'on', label:'On' }
+      ], state.voice, function(value){
+        var next = load();
+        next.voice = value;
+        save(next);
+        apply(next);
+        if(value !== 'on') stopSpeak();
+      }));
+      readSlot.appendChild(radios('sl-voice-rate', 'Speed', [
+        { value:'0.8', label:'0.8' },
+        { value:'1', label:'1' },
+        { value:'1.2', label:'1.2' }
+      ], state.voiceRate, function(value){
+        var next = load();
+        next.voiceRate = value;
+        save(next);
+        apply(next);
+      }));
+    }else{
+      readSlot.hidden = true;
+    }
+    panel.appendChild(readSlot);
     panel.appendChild(el('div', { id:'settingsPwa', className:'settings-pwa' }));
 
     var reset = el('button', { type:'button', className:'settings-reset' }, 'Reset settings');
@@ -195,9 +350,17 @@
       panel.querySelectorAll('input[name="sl-text"]').forEach(function(input){
         input.checked = input.value === next.text;
       });
+      panel.querySelectorAll('input[name="sl-voice"]').forEach(function(input){
+        input.checked = input.value === next.voice;
+      });
+      panel.querySelectorAll('input[name="sl-voice-rate"]').forEach(function(input){
+        input.checked = input.value === next.voiceRate;
+      });
+      stopSpeak();
     });
     panel.appendChild(reset);
     document.body.append(backdrop, panel);
+    ensureStopBtn();
     document.dispatchEvent(new CustomEvent('sl-settings-ready'));
 
     function setOpen(open){

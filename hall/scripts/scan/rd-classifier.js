@@ -18,8 +18,8 @@ const SIGNAL_INPUT_SIZE = 224
 const DETECTION_SCORE_FLOOR = 0.04
 /** Candidate floor for YOLO boxes (tracking may still require a stronger lock before UI). */
 const LIVE_BOX_SCORE_FLOOR = 0.18
-export const LIVE_NMS_IOU = 0.45
-export const LIVE_MAX_DETECTIONS = 5
+const LIVE_NMS_IOU = 0.45
+const LIVE_MAX_DETECTIONS = 5
 const DEFAULT_CLASS_NAMES = ['RD244', 'RD246']
 
 export const PREVIEW_ZOOM_MIN = 1
@@ -41,15 +41,13 @@ export function getLetterboxLayout(srcW, srcH, destW, destH) {
   return { scale, drawW, drawH, padX, padY }
 }
 
-function drawVideoToCanvas(ctx, videoEl, destW, destH, zoom = 1, cropFrac = 1) {
+function drawVideoToCanvas(ctx, videoEl, destW, destH, zoom = 1) {
   const vw = videoEl.videoWidth
   const vh = videoEl.videoHeight
   if (!vw || !vh) return false
   const z = clampPreviewZoom(zoom)
-  const frac = Number(cropFrac)
-  const crop = Number.isFinite(frac) && frac > 0 && frac <= 1 ? frac : 1
-  const sw = (vw / z) * crop
-  const sh = (vh / z) * crop
+  const sw = vw / z
+  const sh = vh / z
   const sx = (vw - sw) / 2
   const sy = (vh - sh) / 2
   const { drawW, drawH, padX, padY } = getLetterboxLayout(sw, sh, destW, destH)
@@ -454,11 +452,11 @@ function softmax(values) {
   return out
 }
 
-function toInputTensorFromVideo(videoEl, zoom = 1, cropFrac = 1) {
+function toInputTensorFromVideo(videoEl, zoom = 1) {
   const canvas = ensureCanvas('model')
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
-  if (!drawVideoToCanvas(ctx, videoEl, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE, zoom, cropFrac)) return null
+  if (!drawVideoToCanvas(ctx, videoEl, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE, zoom)) return null
   const { data } = ctx.getImageData(0, 0, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE)
   const hw = MODEL_INPUT_SIZE * MODEL_INPUT_SIZE
   const chw = new Float32Array(3 * hw)
@@ -491,7 +489,7 @@ function boxIoU(a, b) {
   return union > 0 ? inter / union : 0
 }
 
-export function nmsDetections(items, iouThreshold = LIVE_NMS_IOU, maxKeep = LIVE_MAX_DETECTIONS) {
+function nmsDetections(items, iouThreshold, maxKeep) {
   // Class-agnostic NMS — overlapping boxes of different classes still collapse to one.
   const sorted = [...items].sort((a, b) => b.confidence - a.confidence)
   const kept = []
@@ -519,7 +517,7 @@ function classChannelToProb(raw, useSigmoid) {
  * YOLOv8 detection ONNX: [1, 4+nc, anchors].
  * Returns NMS'd boxes for tracking, plus a single-best summary.
  */
-function parseDetectionOutput(outputTensor, classNames, options = {}) {
+function parseDetectionOutput(outputTensor, classNames) {
   const values = outputTensor?.data
   const dims = outputTensor?.dims
   if (!values || !dims || dims.length !== 3) return null
@@ -575,9 +573,8 @@ function parseDetectionOutput(outputTensor, classNames, options = {}) {
     const w = Number(values[2 * anchors + anchor]) * boxScale
     const h = Number(values[3 * anchors + anchor]) * boxScale
     if (!(w > 4 && h > 4)) continue
-    if (options.rejectFullFrame !== false) {
-      if (w > MODEL_INPUT_SIZE * 0.98 || h > MODEL_INPUT_SIZE * 0.98) continue
-    }
+    // Reject degenerate full-frame / tiny noise boxes.
+    if (w > MODEL_INPUT_SIZE * 0.98 || h > MODEL_INPUT_SIZE * 0.98) continue
     if (w * h < 20 * 20) continue
 
     const margin = Math.max(0, localBestConf - localSecond)
@@ -817,9 +814,7 @@ export function analyzeFrameSignals(videoEl, zoom = 1) {
 export async function classifyRdItemsFrame(videoEl, options = {}) {
   if (!videoEl || videoEl.readyState < 2) return null
   const zoom = options.zoom ?? 1
-  const frac = Number(options.cropFrac)
-  const cropFrac = Number.isFinite(frac) && frac > 0 && frac <= 1 ? frac : 1
-  const chw = toInputTensorFromVideo(videoEl, zoom, cropFrac)
+  const chw = toInputTensorFromVideo(videoEl, zoom)
   if (!chw) return null
 
   const [ort, classNames, session] = await Promise.all([getOrt(), getClassNames(), getSession()])
@@ -831,15 +826,14 @@ export async function classifyRdItemsFrame(videoEl, options = {}) {
   const outputTensor = results[outputName]
   if (!outputTensor?.data?.length) return null
 
-  const parsedDetection = parseDetectionOutput(outputTensor, classNames, {
-    rejectFullFrame: options.rejectFullFrame,
-  })
+  const parsedDetection = parseDetectionOutput(outputTensor, classNames)
   if (parsedDetection) {
+    // Drop boxes whose centers sit in letterbox padding (black bars) — not real content.
     const vw = videoEl.videoWidth
     const vh = videoEl.videoHeight
     const z = clampPreviewZoom(zoom)
-    const sw = (vw / z) * cropFrac
-    const sh = (vh / z) * cropFrac
+    const sw = vw / z
+    const sh = vh / z
     const layout = getLetterboxLayout(sw, sh, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE)
     const pad = 2
     const detections = (parsedDetection.detections || []).filter((d) => {

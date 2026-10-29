@@ -1,0 +1,32 @@
+{
+  "pwa.fact.kicker": {
+    "en": "Did you know?",
+    "missing": ["tl", "es", "zh-CN"],
+    "source": "hall/scripts/02-i18n.js (en only); hall/scripts/18-pwa.js"
+  },
+  "pwa.fact.body": {
+    "en": "Catalog artifact lines (code · title, year)",
+    "missing": ["tl", "es", "zh-CN"],
+    "source": "hall/scripts/18-pwa.js catalogFacts() from catalog.json"
+  },
+  "settings.title": {
+    "en": "Settings",
+    "missing": ["tl", "es", "zh-CN"],
+    "source": "hall/scripts/06-theme.js hardcoded"
+  },
+  "settings.readAloud": {
+    "en": "Read aloud",
+    "missing": ["tl", "es", "zh-CN"],
+    "source": "hall/scripts/06-theme.js hardcoded"
+  },
+  "scan.tryAgain": {
+    "en": "Try again",
+    "missing": ["tl", "es", "zh-CN"],
+    "source": "hall/scripts/13-scan.js fallback; no T key"
+  },
+  "scan.details": {
+    "en": "Details",
+    "missing": ["tl", "es", "zh-CN"],
+    "source": "hall/scripts/13-scan.js fallback; no T key"
+  }
+}

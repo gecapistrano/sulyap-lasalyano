@@ -20,6 +20,22 @@
       "nav.menu":"Menu",
       "nav.close":"Close menu",
       "lang":"Language",
+      "settings.title":"Settings",
+      "settings.close":"Close settings",
+      "settings.theme":"Theme",
+      "settings.light":"Light",
+      "settings.dark":"Dark",
+      "settings.system":"System",
+      "settings.textSize":"Text size",
+      "settings.normal":"Normal",
+      "settings.large":"Large",
+      "settings.language":"Language",
+      "settings.readAloud":"Read aloud",
+      "settings.off":"Off",
+      "settings.on":"On",
+      "settings.speed":"Speed",
+      "settings.reset":"Reset settings",
+      "settings.stopReading":"Stop reading",
       "hero.title":"Presidents’ Memorabilia",
       "hero.title.line1":"Presidents’",
       "hero.title.line2":"Memorabilia",
@@ -106,7 +122,8 @@
       "toast.offline.detail":"Saved pages, catalog text, and images still open.",
       "pwa.offline":"You are offline",
       "pwa.offline.detail":"Saved pages, catalog text, and images still open. 3D models you already viewed open too.",
-      "pwa.download":"Download all 3D models",
+      "pwa.download":"Download all assets",
+      "pwa.continue":"Continue download ({n}/{total})",
       "pwa.download.continue":"Continue download ({done}/{total})",
       "pwa.download.saved":"✓ 3D models saved for offline ({done}/{total})",
       "pwa.download.busy":"Saving models on this device…",
@@ -120,7 +137,8 @@
       "pwa.remove.confirm":"Remove all saved 3D models from this browser? This frees space, but they will need a connection to open again.",
       "pwa.remove.done":"Saved models were removed from this browser.",
       "pwa.remove.empty":"No saved models in this browser.",
-      "pwa.saved":"{total} models are in this site’s browser storage.",
+      "pwa.saved":"3D models saved for offline ({n}/{total})",
+      "pwa.savedNote":"Saved in this browser — reloading is safe. Clearing browser data removes them.",
       "pwa.download.partial":"Saved {done} of {total}. This browser stopped because storage is full. Models already saved still open offline. On iPhone, add the site to the Home Screen, free some space, and try again.",
       "pwa.download.stopped":"Saved {done} of {total}. The rest need a connection.",
       "pwa.download.estimate":"Full set is about {size}. About {free} is free for this site.",
@@ -172,7 +190,7 @@
       "scan.tapOutline":"Tap to view",
       "scan.detectedLabel":"{code} DETECTED!",
       "scan.itemsFound":"items found",
-      "scan.loadingModel":"Loading model…",
+      "scan.loadingModel":"Loading scanner… {pct}%",
       "scan.loadingScanner":"Loading live scanner",
       "scan.loadingCatalog":"Loading from catalog…",
       "scan.scanning":"scanning…",
@@ -216,6 +234,9 @@
       "scan.exit":"Back to live scan",
       "scan.expandDetails":"Show details",
       "scan.collapseDetails":"Hide details",
+      "scan.tryAgain":"Try again",
+      "scan.details":"Details",
+      "scan.notInCollection":"Recognized {label}! But it's not in the 3D collection. Try another item :)",
       "scan.viewer":"Artifact 3D view. Drag to rotate, pinch to zoom.",
       "scan.lightMode":"Switch to light mode",
       "scan.darkModeOn":"Switch to dark mode",
@@ -288,6 +309,22 @@
       "nav.menu":"Menu",
       "nav.close":"Isara ang menu",
       "lang":"Wika",
+      "settings.title":"Mga Setting",
+      "settings.close":"Isara ang mga setting",
+      "settings.theme":"Tema",
+      "settings.light":"Maliwanag",
+      "settings.dark":"Madilim",
+      "settings.system":"Sistema",
+      "settings.textSize":"Laki ng teksto",
+      "settings.normal":"Karaniwan",
+      "settings.large":"Malaki",
+      "settings.language":"Wika",
+      "settings.readAloud":"Basahin nang malakas",
+      "settings.off":"Naka-off",
+      "settings.on":"Naka-on",
+      "settings.speed":"Bilis",
+      "settings.reset":"I-reset ang mga setting",
+      "settings.stopReading":"Itigil ang pagbasa",
       "hero.title":"Mga Alaala ng mga Pangulo",
       "hero.title.line1":"Mga Alaala ng",
       "hero.title.line2":"mga Pangulo",
@@ -374,19 +411,22 @@
       "toast.offline.detail":"Bumubukas pa rin ang naka-save na pahina, teksto, at larawan.",
       "pwa.offline":"Walang koneksyon",
       "pwa.offline.detail":"Bumubukas pa rin ang naka-save na pahina, teksto, at larawan. Bumubukas din ang 3D model na nabuksan mo na.",
-      "pwa.download":"I-download ang lahat ng 3D model",
+      "pwa.download":"I-download lahat ng asset",
+      "pwa.continue":"Ituloy ang pag-download ({n}/{total})",
+      "pwa.fact.kicker":"Alam mo ba?",
       "pwa.download.continue":"Ituloy ang download ({done}/{total})",
       "pwa.download.saved":"✓ Naka-save ang 3D model para sa offline ({done}/{total})",
       "pwa.download.busy":"Sine-save ang mga model sa device na ito…",
       "pwa.download.progress":"{done}/{total} · {size}",
       "pwa.download.done":"Naka-save sa browser na ito ang {total} model, hindi sa Downloads.",
       "pwa.download.where":"Naka-save sa browser na ito — ligtas mag-reload. Mawawala kung lilinisin ang data ng browser.",
-      "pwa.remove":"Alisin ang naka-save na model",
+      "pwa.remove":"Burahin ang mga naka-save na model",
       "pwa.remove.busy":"Inaalis ang naka-save na model…",
       "pwa.remove.confirm":"Alisin ang lahat ng naka-save na 3D model sa browser na ito? Magbabakante ito ng espasyo, pero kailangan ulit ng koneksyon para mabuksan.",
       "pwa.remove.done":"Inalis na sa browser na ito ang naka-save na model.",
       "pwa.remove.empty":"Walang naka-save na model sa browser na ito.",
-      "pwa.saved":"{total} model ang nasa browser storage ng site na ito.",
+      "pwa.saved":"Naka-save ang mga 3D model para offline ({n}/{total})",
+      "pwa.savedNote":"Naka-save sa browser na ito — ligtas mag-reload. Mabubura ang mga ito kapag nilinis ang browser data.",
       "pwa.download.partial":"Naka-save ang {done} sa {total}. Huminto ang browser dahil puno ang storage. Bumubukas pa rin offline ang naka-save. Sa iPhone, idagdag ang site sa Home Screen, magbakante ng espasyo, at subukan ulit.",
       "pwa.download.stopped":"Naka-save ang {done} sa {total}. Kailangan ng koneksyon para sa iba.",
       "pwa.download.estimate":"Ang buong set ay mga {size}. May mga {free} pang libre para sa site na ito.",
@@ -438,7 +478,7 @@
       "scan.tapOutline":"I-tap para makita",
       "scan.detectedLabel":"{code} DETECTED!",
       "scan.itemsFound":"item na nahanap",
-      "scan.loadingModel":"Naglo-load ang modelo…",
+      "scan.loadingModel":"Nilo-load ang scanner… {pct}%",
       "scan.loadingScanner":"Nilo-load ang live scanner",
       "scan.loadingCatalog":"Kinukuha mula sa katalogo…",
       "scan.scanning":"nagsa-scan…",
@@ -482,6 +522,9 @@
       "scan.exit":"Bumalik sa live scan",
       "scan.expandDetails":"Ipakita ang detalye",
       "scan.collapseDetails":"Itago ang detalye",
+      "scan.tryAgain":"Subukan muli",
+      "scan.details":"Detalye",
+      "scan.notInCollection":"Nakilala ang {label}! Pero wala pa ito sa 3D collection. Subukan ang ibang item :)",
       "scan.viewer":"3D view ng artifact. I-drag para umikot, i-pinch para mag-zoom.",
       "scan.lightMode":"Lumipat sa light mode",
       "scan.darkModeOn":"Lumipat sa dark mode",
@@ -554,6 +597,22 @@
       "nav.menu":"Menú",
       "nav.close":"Cerrar menú",
       "lang":"Idioma",
+      "settings.title":"Ajustes",
+      "settings.close":"Cerrar ajustes",
+      "settings.theme":"Tema",
+      "settings.light":"Claro",
+      "settings.dark":"Oscuro",
+      "settings.system":"Sistema",
+      "settings.textSize":"Tamaño del texto",
+      "settings.normal":"Normal",
+      "settings.large":"Grande",
+      "settings.language":"Idioma",
+      "settings.readAloud":"Leer en voz alta",
+      "settings.off":"Desactivado",
+      "settings.on":"Activado",
+      "settings.speed":"Velocidad",
+      "settings.reset":"Restablecer ajustes",
+      "settings.stopReading":"Detener lectura",
       "hero.title":"Memorabilia de los presidentes",
       "hero.title.line1":"Memorabilia de",
       "hero.title.line2":"los presidentes",
@@ -640,19 +699,22 @@
       "toast.offline.detail":"Las páginas, el texto y las imágenes guardados siguen abriéndose.",
       "pwa.offline":"Sin conexión",
       "pwa.offline.detail":"Las páginas, el texto y las imágenes guardados siguen abriéndose. También los modelos 3D que ya abriste.",
-      "pwa.download":"Descargar todos los modelos 3D",
+      "pwa.download":"Descargar todos los recursos",
+      "pwa.continue":"Continuar descarga ({n}/{total})",
+      "pwa.fact.kicker":"¿Sabías que?",
       "pwa.download.continue":"Continuar descarga ({done}/{total})",
       "pwa.download.saved":"✓ Modelos 3D guardados sin conexión ({done}/{total})",
       "pwa.download.busy":"Guardando modelos en este dispositivo…",
       "pwa.download.progress":"{done}/{total} · {size}",
       "pwa.download.done":"Los {total} modelos están guardados en este navegador, no en Descargas.",
       "pwa.download.where":"Guardados en este navegador — recargar es seguro. Borrar los datos del navegador los elimina.",
-      "pwa.remove":"Quitar modelos guardados",
+      "pwa.remove":"Eliminar modelos guardados",
       "pwa.remove.busy":"Quitando modelos guardados…",
       "pwa.remove.confirm":"¿Quitar todos los modelos 3D guardados de este navegador? Libera espacio, pero hará falta conexión para abrirlos otra vez.",
       "pwa.remove.done":"Se quitaron los modelos guardados de este navegador.",
       "pwa.remove.empty":"No hay modelos guardados en este navegador.",
-      "pwa.saved":"Hay {total} modelos en el almacenamiento del sitio en este navegador.",
+      "pwa.saved":"Modelos 3D guardados sin conexión ({n}/{total})",
+      "pwa.savedNote":"Guardado en este navegador: puedes recargar sin problema. Si borras los datos del navegador, se eliminarán.",
       "pwa.download.partial":"Se guardaron {done} de {total}. El navegador se detuvo porque el almacenamiento está lleno. Los modelos guardados siguen abriendo sin conexión. En iPhone, añade el sitio a la pantalla de inicio, libera espacio y vuelve a intentarlo.",
       "pwa.download.stopped":"Se guardaron {done} de {total}. El resto necesita conexión.",
       "pwa.download.estimate":"El conjunto completo ocupa unos {size}. Quedan unos {free} para este sitio.",
@@ -704,7 +766,7 @@
       "scan.tapOutline":"Tocar para ver",
       "scan.detectedLabel":"{code} DETECTED!",
       "scan.itemsFound":"elementos encontrados",
-      "scan.loadingModel":"Cargando modelo…",
+      "scan.loadingModel":"Cargando escáner… {pct}%",
       "scan.loadingScanner":"Cargando el live scanner",
       "scan.loadingCatalog":"Cargando del catálogo…",
       "scan.scanning":"escaneando…",
@@ -748,6 +810,9 @@
       "scan.exit":"Volver al escaneo en vivo",
       "scan.expandDetails":"Mostrar detalles",
       "scan.collapseDetails":"Ocultar detalles",
+      "scan.tryAgain":"Intentar de nuevo",
+      "scan.details":"Detalles",
+      "scan.notInCollection":"¡Se reconoció {label}! Pero no está en la colección 3D. Prueba con otro objeto :)",
       "scan.viewer":"Vista 3D del artefacto. Arrastra para girar, pellizca para zoom.",
       "scan.lightMode":"Cambiar a modo claro",
       "scan.darkModeOn":"Cambiar a modo oscuro",
@@ -1086,6 +1151,22 @@
       "nav.menu":"菜单",
       "nav.close":"关闭菜单",
       "lang":"语言",
+      "settings.title":"设置",
+      "settings.close":"关闭设置",
+      "settings.theme":"主题",
+      "settings.light":"浅色",
+      "settings.dark":"深色",
+      "settings.system":"跟随系统",
+      "settings.textSize":"文字大小",
+      "settings.normal":"标准",
+      "settings.large":"大",
+      "settings.language":"语言",
+      "settings.readAloud":"朗读",
+      "settings.off":"关",
+      "settings.on":"开",
+      "settings.speed":"语速",
+      "settings.reset":"重置设置",
+      "settings.stopReading":"停止朗读",
       "hero.title":"校长纪念藏品",
       "hero.title.line1":"校长",
       "hero.title.line2":"纪念藏品",
@@ -1172,19 +1253,22 @@
       "toast.offline.detail":"已保存的页面、文字和图片仍可打开。",
       "pwa.offline":"您已离线",
       "pwa.offline.detail":"已保存的页面、文字和图片仍可打开。已经看过的三维模型也可以打开。",
-      "pwa.download":"下载全部三维模型",
+      "pwa.download":"下载全部资源",
+      "pwa.continue":"继续下载（{n}/{total}）",
+      "pwa.fact.kicker":"你知道吗？",
       "pwa.download.continue":"继续下载（{done}/{total}）",
       "pwa.download.saved":"✓ 三维模型已离线保存（{done}/{total}）",
       "pwa.download.busy":"正在把模型保存到这台设备…",
       "pwa.download.progress":"{done}/{total} · {size}",
       "pwa.download.done":"全部 {total} 个模型已保存在此浏览器中，不在“下载”文件夹。",
       "pwa.download.where":"已保存在此浏览器中 — 刷新页面是安全的。清除浏览器数据会删除它们。",
-      "pwa.remove":"移除已保存的模型",
+      "pwa.remove":"删除已保存的模型",
       "pwa.remove.busy":"正在移除已保存的模型…",
       "pwa.remove.confirm":"从此浏览器移除全部已保存的三维模型？这会腾出空间，但再次打开需要联网。",
       "pwa.remove.done":"已从此浏览器移除保存的模型。",
       "pwa.remove.empty":"此浏览器没有已保存的模型。",
-      "pwa.saved":"此站点的浏览器存储中有 {total} 个模型。",
+      "pwa.saved":"3D 模型已保存，可离线使用（{n}/{total}）",
+      "pwa.savedNote":"已保存在此浏览器中，刷新页面不受影响。清除浏览器数据会将其删除。",
       "pwa.download.partial":"已保存 {done} / {total}。浏览器因存储空间已满而停止。已保存的模型仍可离线打开。在 iPhone 上，请把本站加到主屏幕，腾出空间后再试。",
       "pwa.download.stopped":"已保存 {done} / {total}。其余部分需要网络。",
       "pwa.download.estimate":"全部大约 {size}。本站大约还可使用 {free}。",
@@ -1236,7 +1320,7 @@
       "scan.tapOutline":"点按查看",
       "scan.detectedLabel":"{code} DETECTED!",
       "scan.itemsFound":"items found",
-      "scan.loadingModel":"正在加载模型…",
+      "scan.loadingModel":"正在加载扫描器… {pct}%",
       "scan.loadingScanner":"正在加载实时扫描器",
       "scan.loadingCatalog":"正在从目录加载…",
       "scan.scanning":"扫描中…",
@@ -1280,6 +1364,9 @@
       "scan.exit":"返回实时扫描",
       "scan.expandDetails":"显示详情",
       "scan.collapseDetails":"隐藏详情",
+      "scan.tryAgain":"重试",
+      "scan.details":"详情",
+      "scan.notInCollection":"已识别 {label}！但它不在 3D 藏品中。试试其他物品吧 :)",
       "scan.viewer":"藏品 3D 视图。拖动旋转，捏合缩放。",
       "scan.lightMode":"切换到浅色模式",
       "scan.darkModeOn":"切换到深色模式",
@@ -1874,7 +1961,7 @@
     }
   };
 
-  var I18N_ENABLED = false;
+  var I18N_ENABLED = true;
   window.I18N_ENABLED = I18N_ENABLED;
   var LANGS = ["en","fil","es","zh"];
   var LANG_META = {
@@ -1929,12 +2016,22 @@
         });
       }
     });
+    document.querySelectorAll('input[name="sl-lang"]').forEach(function(input){
+      input.checked = input.value === lang;
+    });
   }
 
   function applyLang(l, quiet){
     if(!I18N_ENABLED) l = "en";
     lang = LANGS.indexOf(l) >= 0 ? l : "en";
     store.set("pm-lang", lang);
+    try{
+      var raw = localStorage.getItem("sl-settings");
+      var o = raw ? JSON.parse(raw) : {};
+      if(!o || typeof o !== "object") o = {};
+      o.lang = lang;
+      localStorage.setItem("sl-settings", JSON.stringify(o));
+    }catch(e){}
     document.documentElement.lang = (LANG_META[lang] && LANG_META[lang].html) || lang;
     document.documentElement.setAttribute("data-lang", lang);
     document.querySelectorAll('[data-i]').forEach(function(el){
@@ -2094,5 +2191,13 @@
     if(e.key === 'Escape') closeAllLang();
   });
 
-  applyLang(I18N_ENABLED ? (store.get("pm-lang") || "en") : "en", true);
+  function storedLang(){
+    try{
+      var o = JSON.parse(localStorage.getItem("sl-settings") || "{}");
+      if(o && LANGS.indexOf(o.lang) >= 0) return o.lang;
+    }catch(e){}
+    var pm = store.get("pm-lang");
+    return LANGS.indexOf(pm) >= 0 ? pm : "en";
+  }
+  applyLang(I18N_ENABLED ? storedLang() : "en", true);
 })();

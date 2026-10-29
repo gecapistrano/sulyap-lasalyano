@@ -1,23 +1,10 @@
 /* Knowledge Graph — back navigation + empty green/space atmosphere canvas. */
 (function(){
-  var FALLBACK = 'index.html#hero';
+  var FALLBACK = '/';
 
   function goBack(){
-    /* Skip splash curtain; home plays in-anim on return / bfcache. */
     try{ sessionStorage.setItem('sl_home_ready', '1'); }catch(e){}
-    try{
-      if(window.history.length > 1 && document.referrer){
-        var sameOrigin = false;
-        try{
-          sameOrigin = new URL(document.referrer).origin === location.origin;
-        }catch(e){}
-        if(sameOrigin){
-          history.back();
-          return;
-        }
-      }
-    }catch(e){}
-    location.href = FALLBACK;
+    location.assign(FALLBACK);
   }
 
   function kgItemViewOpen(){

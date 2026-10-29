@@ -67,12 +67,21 @@
 }
 .sheet-related__group{ margin:0 0 .85rem; }
 .sheet-related__label{
+  display:block;
   margin:0 0 .38rem;
+  padding:0;
+  width:auto;
+  max-width:100%;
+  border:0;
+  background:none;
+  font:inherit;
   font-size:.92rem;
   font-weight:600;
   line-height:1.25;
   color:var(--cream);
+  text-align:left;
   text-wrap:pretty;
+  cursor:pointer;
 }
 .sheet-related__list{
   display:grid;

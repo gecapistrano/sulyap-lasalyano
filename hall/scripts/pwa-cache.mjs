@@ -15,6 +15,7 @@ const SKIP_BASE = new Set([
 export function shouldPrecache(relPath) {
   const rel = String(relPath || '').replace(/\\/g, '/').replace(/^\/+/, '')
   if (!rel || rel.endsWith('/')) return false
+  if (rel === 'curator.html' || /(^|\/)curator(\.html)?$/.test(rel)) return false
   if (rel.startsWith('models/catalog/') && rel.endsWith('.glb')) return false
   if (/\.onnx$/i.test(rel)) return false
   if (/onnxruntime-web\/.*\.wasm$/i.test(rel)) return false

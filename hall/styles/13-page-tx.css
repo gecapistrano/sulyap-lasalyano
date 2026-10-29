@@ -128,9 +128,15 @@ html[data-theme="light"] .sl-navload{
   background:#e9e7e3;
   color:#3a3a3a;
 }
-html[data-theme="light"] .sl-navload-brand,
+html[data-theme="light"] .sl-navload-brand{
+  color:#3b2a20;
+}
 html[data-theme="light"] .sl-navload-label{
   color:#3a3a3a;
+}
+html[data-theme="light"] .sl-navload-icon{
+  position:relative;
+  filter:drop-shadow(0 0 1.4rem rgba(40,40,40,.35));
 }
 html[data-theme="light"] .sl-loadbar{
   background:rgba(58,58,58,.2);

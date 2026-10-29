@@ -278,16 +278,8 @@
   }
 
   function goHome(){
-    var fallback = hasOwnBoot(pageKind()) ? 'index.html#hero' : 'index.html';
-    var useBack = false;
-    try{
-      if(pageKind() !== 'president' && window.history.length > 1 && document.referrer){
-        useBack = new URL(document.referrer).origin === location.origin;
-      }
-    }catch(e){}
     leaveThen(function(){
-      if(useBack) history.back();
-      else location.assign(pageKind() === 'president' ? '/' : fallback);
+      location.assign('/');
     }, 'home');
   }
 

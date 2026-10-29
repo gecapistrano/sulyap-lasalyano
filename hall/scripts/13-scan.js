@@ -952,6 +952,9 @@ function initScanPage() {
       const histSection = qs('#scanHistorySection', root)
       if (histSection) histSection.hidden = !uniqueHist
       paintRelated(artifact)
+      if (!loading && typeof window.slSpeakArtifact === 'function') {
+        window.slSpeakArtifact(title, sameCopy ? desc : (infoDesc && infoDesc.textContent) || desc)
+      }
     }
 
     const shownTitle = lang === 'en' || loading || !catalogTitle
@@ -1175,6 +1178,7 @@ function initScanPage() {
   }
 
   function closeResult() {
+    if (typeof window.slSpeakStop === 'function') window.slSpeakStop()
     if (state.mode === 'SCANNING' || leavingResult) return
     leavingResult = true
     state.openRequestId += 1

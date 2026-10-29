@@ -399,7 +399,7 @@ html.home-enter .hero-cta{
   border-radius:0;overflow:visible;
   background:transparent;box-shadow:none;
   transition:scale .18s ease-out;
-  /* none: keep long-press for curator egg; callout/selection already off */
+  /* none: callout/selection already off */
   touch-action:none;
   -webkit-user-select:none;user-select:none;
   -webkit-touch-callout:none;

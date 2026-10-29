@@ -74,8 +74,8 @@ async function assertAssetReachable(url, { minBytes = 0, expectJsMime = false } 
   let res
   try {
     res = await fetch(url, { method: 'HEAD', cache: 'no-cache' })
-  } catch (err) {
-    throw formatLoadError(`fetch failed for ${url}`, err)
+  } catch {
+    res = { status: 405, ok: false, headers: new Headers() }
   }
   // Some hosts reject HEAD — fall back to a 1-byte ranged GET (do not cancel; avoid abort races).
   if (res.status === 405 || res.status === 501) {
@@ -124,7 +124,130 @@ async function assertAssetReachable(url, { minBytes = 0, expectJsMime = false } 
 async function probeScanAssets() {
   await assertAssetReachable(ORT_WASM_JS, { expectJsMime: true })
   await assertAssetReachable(LABELS_URL)
-  await assertAssetReachable(MODEL_URL, { minBytes: MIN_MODEL_BYTES })
+}
+
+const MODEL_FETCH_RETRY_MS = [2000, 5000, 10000]
+const SCAN_CACHE_NAME = 'sl-scan'
+let modelProgressHandler = null
+
+function reportModelProgress(frac) {
+  if (typeof modelProgressHandler !== 'function') return
+  const n = Number(frac)
+  if (!Number.isFinite(n)) return
+  try {
+    modelProgressHandler(Math.max(0, Math.min(1, n)))
+  } catch {
+    /* UI progress must not fail the load. */
+  }
+}
+
+function isIosOrSafari() {
+  if (typeof navigator === 'undefined') return false
+  const ua = String(navigator.userAgent || '')
+  const iOS =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints || 0) > 1)
+  if (iOS) return true
+  return /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Android|Edg|OPR|Firefox|FxiOS/i.test(ua)
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+async function matchScanCache(url) {
+  if (!globalThis.caches?.open) return null
+  try {
+    const cache = await caches.open(SCAN_CACHE_NAME)
+    return (await cache.match(url)) || (await cache.match(url, { ignoreSearch: true }))
+  } catch {
+    return null
+  }
+}
+
+async function arrayBufferFromResponse(res) {
+  if (!res?.ok && res?.status !== 206) {
+    throw formatLoadError(`HTTP ${res?.status || 0} for ${MODEL_URL}`, res?.statusText || 'not ok')
+  }
+  const total = Number(res.headers.get('content-length') || 0)
+  if (!res.body?.getReader) {
+    const buf = await res.arrayBuffer()
+    reportModelProgress(1)
+    return buf
+  }
+  const reader = res.body.getReader()
+  const known = Number.isFinite(total) && total > 0
+  const chunks = known ? null : []
+  const out = known ? new Uint8Array(total) : null
+  let received = 0
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    if (!value?.byteLength) continue
+    if (out) {
+      const next = received + value.byteLength
+      if (next > out.byteLength) {
+        throw formatLoadError(`fetch overflow for ${MODEL_URL}`, `${next} > ${out.byteLength}`)
+      }
+      out.set(value, received)
+    } else {
+      chunks.push(value)
+    }
+    received += value.byteLength
+    if (known) reportModelProgress(received / total)
+    else reportModelProgress(Math.min(0.99, received / (45 * 1024 * 1024)))
+  }
+  reportModelProgress(1)
+  if (out) {
+    return received === out.byteLength ? out.buffer : out.buffer.slice(0, received)
+  }
+  const packed = new Uint8Array(received)
+  let offset = 0
+  for (const chunk of chunks) {
+    packed.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return packed.buffer
+}
+
+async function fetchModelArrayBuffer() {
+  const res = await fetch(MODEL_URL)
+  const buf = await arrayBufferFromResponse(res)
+  if (buf.byteLength < MIN_MODEL_BYTES) {
+    throw formatLoadError(
+      `asset too small: ${MODEL_URL} (${buf.byteLength} bytes)`,
+      `expected ≥ ${MIN_MODEL_BYTES}`,
+    )
+  }
+  return buf
+}
+
+async function loadModelArrayBuffer() {
+  const cached = await matchScanCache(MODEL_URL)
+  if (cached) {
+    try {
+      const buf = await cached.arrayBuffer()
+      if (buf.byteLength >= MIN_MODEL_BYTES) {
+        reportModelProgress(1)
+        return buf
+      }
+    } catch {
+      /* Fall through to network. */
+    }
+  }
+  let lastErr
+  for (let attempt = 0; attempt <= MODEL_FETCH_RETRY_MS.length; attempt += 1) {
+    if (attempt > 0) {
+      reportModelProgress(0)
+      await sleep(MODEL_FETCH_RETRY_MS[attempt - 1])
+    }
+    try {
+      return await fetchModelArrayBuffer()
+    } catch (err) {
+      lastErr = err
+    }
+  }
+  throw formatLoadError(`fetch failed for ${MODEL_URL}`, lastErr)
 }
 
 async function getOrt() {
@@ -139,8 +262,9 @@ async function getOrt() {
       }
       if (ort.env?.wasm) {
         ort.env.wasm.wasmPaths = WASM_PATHS.endsWith('/') ? WASM_PATHS : `${WASM_PATHS}/`
-        // Avoid SharedArrayBuffer / COOP requirements on static hosts.
+        // iOS/Safari has no SharedArrayBuffer (no COOP/COEP); threaded WASM will fail.
         ort.env.wasm.numThreads = 1
+        if (isIosOrSafari()) ort.env.wasm.proxy = false
       }
       return ort
     })().catch((err) => {
@@ -166,17 +290,20 @@ function ensureCanvas(kind = 'model') {
   return modelCanvas
 }
 
-async function createInferenceSession(ort) {
-  // Prefer wasm-only first: avoids a wasted webgpu attempt (and duplicate model fetch)
-  // on hosts without the webgpu EP registered in the classic ort.wasm.min.js build.
+async function createInferenceSession(ort, modelBuffer) {
+  const safariLike = isIosOrSafari()
+  const wasmOpts = {
+    executionProviders: ['wasm'],
+    graphOptimizationLevel: safariLike ? 'basic' : 'all',
+  }
   try {
-    return await ort.InferenceSession.create(MODEL_URL, {
-      executionProviders: ['wasm'],
-      graphOptimizationLevel: 'all',
-    })
+    return await ort.InferenceSession.create(modelBuffer, wasmOpts)
   } catch (wasmErr) {
+    if (safariLike) {
+      throw formatLoadError(`InferenceSession.create failed for ${MODEL_URL}`, wasmErr)
+    }
     try {
-      return await ort.InferenceSession.create(MODEL_URL, {
+      return await ort.InferenceSession.create(modelBuffer, {
         executionProviders: ['webgpu', 'wasm'],
         graphOptimizationLevel: 'all',
       })
@@ -195,8 +322,8 @@ async function getSession() {
   if (sessionPromise) return sessionPromise
   sessionPromise = (async () => {
     await probeScanAssets()
-    const ort = await getOrt()
-    return createInferenceSession(ort)
+    const [ort, modelBuffer] = await Promise.all([getOrt(), loadModelArrayBuffer()])
+    return createInferenceSession(ort, modelBuffer)
   })().catch((err) => {
     sessionPromise = null
     throw err
@@ -219,7 +346,8 @@ async function warmupSession(session) {
  * Start loading labels + ONNX session + one dummy inference ASAP (call from App splash phase).
  * Idempotent — safe to call from multiple components.
  */
-export function preloadRdScanner() {
+export function preloadRdScanner(onProgress) {
+  if (typeof onProgress === 'function') modelProgressHandler = onProgress
   if (!preloadPromise) {
     preloadPromise = (async () => {
       const [session] = await Promise.all([getSession(), getClassNames()])

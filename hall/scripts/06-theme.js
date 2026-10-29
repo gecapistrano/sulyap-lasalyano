@@ -199,12 +199,19 @@
     set.appendChild(el('legend', null, legendText));
     var wrap = el('div', { className:'settings-choices' });
     options.forEach(function(opt){
-      var id = name + '-' + opt.value;
-      var label = el('label', { className:'settings-choice', for:id });
-      var input = el('input', { type:'radio', name:name, id:id, value:opt.value });
-      input.checked = opt.value === value;
-      input.addEventListener('change', function(){
-        if(input.checked) onChange(opt.value);
+      var id = name + '-' + String(opt.value).replace('.', '-');
+      var label = el('label', { className:'settings-choice' });
+      var input = el('input', { type:'radio', name:name, id:id, value:String(opt.value) });
+      input.checked = String(opt.value) === String(value);
+      function select(){
+        wrap.querySelectorAll('input').forEach(function(other){
+          other.checked = other === input;
+        });
+        onChange(opt.value);
+      }
+      label.addEventListener('click', function(e){
+        e.preventDefault();
+        select();
       });
       label.append(input, document.createTextNode(opt.label));
       wrap.appendChild(label);
@@ -265,7 +272,13 @@
       'aria-labelledby':'settingsTitle',
       'aria-hidden':'true'
     });
-    panel.appendChild(el('h2', { id:'settingsTitle' }, 'Settings'));
+    var head = el('div', { className:'settings-head' });
+    head.appendChild(el('h2', { id:'settingsTitle' }, 'Settings'));
+    var closeBtn = el('button', { type:'button', className:'settings-close' });
+    closeBtn.setAttribute('aria-label', 'Close settings');
+    closeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5Z"/></svg>';
+    head.appendChild(closeBtn);
+    panel.appendChild(head);
     panel.appendChild(radios('sl-theme', 'Theme', [
       { value:'light', label:'Light' },
       { value:'dark', label:'Dark' },
@@ -321,9 +334,10 @@
         next.voice = value;
         save(next);
         apply(next);
+        showSpeed(value === 'on');
         if(value !== 'on') stopSpeak();
       }));
-      readSlot.appendChild(radios('sl-voice-rate', 'Speed', [
+      var speedRow = radios('sl-voice-rate', 'Speed', [
         { value:'0.8', label:'0.8' },
         { value:'1', label:'1' },
         { value:'1.2', label:'1.2' }
@@ -332,7 +346,14 @@
         next.voiceRate = value;
         save(next);
         apply(next);
-      }));
+      });
+      speedRow.classList.add('settings-readaloud-speed');
+      function showSpeed(on){
+        speedRow.classList.toggle('is-on', on);
+        speedRow.setAttribute('aria-hidden', on ? 'false' : 'true');
+      }
+      showSpeed(state.voice === 'on');
+      readSlot.appendChild(speedRow);
     }else{
       readSlot.hidden = true;
     }
@@ -356,6 +377,11 @@
       panel.querySelectorAll('input[name="sl-voice-rate"]').forEach(function(input){
         input.checked = input.value === next.voiceRate;
       });
+      var speed = panel.querySelector('.settings-readaloud-speed');
+      if(speed){
+        speed.classList.toggle('is-on', next.voice === 'on');
+        speed.setAttribute('aria-hidden', next.voice === 'on' ? 'false' : 'true');
+      }
       stopSpeak();
     });
     panel.appendChild(reset);
@@ -383,6 +409,7 @@
       e.stopPropagation();
       setOpen(!panel.classList.contains('is-open'));
     });
+    closeBtn.addEventListener('click', function(){ setOpen(false); });
     backdrop.addEventListener('click', function(){ setOpen(false); });
     document.addEventListener('keydown', function(e){
       if(e.key === 'Escape' && panel.classList.contains('is-open')) setOpen(false);

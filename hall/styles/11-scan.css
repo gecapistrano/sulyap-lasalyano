@@ -838,6 +838,26 @@
   text-wrap:pretty;
 }
 .scan-model-status[hidden]{ display:none !important; }
+.scan-model-fail{
+  display:flex;flex-direction:column;align-items:center;gap:.2rem;
+  margin:.35rem 0 0;pointer-events:auto;
+}
+.scan-model-retry{
+  min-height:44px;padding:.35rem .9rem;cursor:pointer;
+  border:1px solid rgba(46,155,95,.55);background:transparent;
+  font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:#86efac;
+}
+.scan-model-retry:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.scan-model-fail details{
+  max-width:100%;text-align:left;
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.04em;
+  color:rgba(201,184,164,.7);
+}
+.scan-model-fail summary{
+  display:inline-flex;align-items:center;min-height:44px;cursor:pointer;
+  color:rgba(232,212,176,.75);
+}
 
 @keyframes scan-tip-in{
   from{ opacity:0; }

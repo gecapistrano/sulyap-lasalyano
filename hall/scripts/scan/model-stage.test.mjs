@@ -33,6 +33,8 @@ assert.ok(
 
 assert.match(stage, /shownGlb/)
 assert.match(stage, /glb === shownGlb/)
+assert.match(stage, /matchModelCache/)
+assert.match(stage, /\/models\/catalog\/light\//)
 assert.match(stage, /MeshStandardMaterial|MeshLambertMaterial/)
 assert.doesNotMatch(stage, /MeshBasicMaterial/)
 assert.doesNotMatch(stage, /lights:\s*false/)

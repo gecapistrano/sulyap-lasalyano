@@ -33,21 +33,33 @@ export function shellVersion(urls = precacheList()) {
 
 export function modelPack() {
   const dir = path.join(root, 'models', 'catalog')
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, 'public', 'data', 'catalog.json'), 'utf8'))
+  const codes = new Set(
+    (Array.isArray(catalog.artifacts) ? catalog.artifacts : []).map((row) => (
+      String(row.id_code || '').trim().toUpperCase()
+    )).filter(Boolean),
+  )
+  codes.delete('RDI005')
   const names = fs.readdirSync(dir).filter((name) => name.endsWith('.glb')).sort()
   let bytes = 0
   const urls = []
   for (const name of names) {
+    const code = name.slice(0, -4).toUpperCase()
+    if (!codes.has(code)) continue
     bytes += fs.statSync(path.join(dir, name)).size
     urls.push(`/models/catalog/${name.slice(0, -4)}.glb?v=meshopt1`)
   }
+  const light = []
   const lightDir = path.join(dir, 'light')
   if (fs.existsSync(lightDir)) {
     for (const name of fs.readdirSync(lightDir).filter((item) => item.endsWith('.glb')).sort()) {
+      const code = name.slice(0, -4).toUpperCase()
+      if (!codes.has(code)) continue
       bytes += fs.statSync(path.join(lightDir, name)).size
-      urls.push(`/models/catalog/light/${name.slice(0, -4)}.glb?v=light1`)
+      light.push(`/models/catalog/light/${name.slice(0, -4)}.glb?v=light1`)
     }
   }
-  return { bytes, count: urls.length, urls }
+  return { bytes, count: urls.length, urls, light }
 }
 
 function render(version, urls) {
@@ -56,6 +68,8 @@ import {
   classifyRequest,
   isQuotaError,
   MODEL_CACHE,
+  SCAN_CACHE,
+  SCAN_URLS,
   navigationFallback,
   SHELL_CACHE_PREFIX,
   shellPath,
@@ -77,7 +91,11 @@ self.addEventListener('fetch', (event) => {
   const kind = classifyRequest(event.request)
   if (kind === 'bypass') return
   if (kind === 'model') {
-    event.respondWith(modelResponse(event.request))
+    event.respondWith(cacheFirst(MODEL_CACHE, event.request))
+    return
+  }
+  if (kind === 'scan') {
+    event.respondWith(cacheFirst(SCAN_CACHE, event.request))
     return
   }
   if (kind === 'navigate') {
@@ -89,15 +107,13 @@ self.addEventListener('fetch', (event) => {
 
 async function installShell() {
   const cache = await caches.open(SHELL)
-  const images = PRECACHE.filter((url) => /\\.(png|jpe?g|webp|gif|svg)$/i.test(url))
-  const critical = PRECACHE.filter((url) => images.indexOf(url) === -1)
+  const heavy = PRECACHE.filter((url) => /\\.(png|jpe?g|webp|gif|svg|onnx|wasm)$/i.test(url))
+  const critical = PRECACHE.filter((url) => heavy.indexOf(url) === -1)
   await cache.addAll(critical)
-  for (const url of images) {
+  for (const url of heavy) {
     try {
       await cache.add(url)
-    } catch (err) {
-      if (!isQuotaError(err)) throw err
-      break
+    } catch {
     }
   }
   await self.skipWaiting()
@@ -107,10 +123,11 @@ async function activateShell() {
   const keys = await caches.keys()
   await Promise.all(
     keys
-      .filter((key) => key.indexOf(SHELL_CACHE_PREFIX) === 0 && key !== SHELL)
+      .filter((key) => key !== MODEL_CACHE && key !== SCAN_CACHE && key.indexOf(SHELL_CACHE_PREFIX) === 0 && key !== SHELL)
       .map((key) => caches.delete(key)),
   )
   await self.clients.claim()
+  await warmScan()
 }
 
 function headOf(response) {
@@ -156,19 +173,34 @@ async function navigate(request) {
   return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
 }
 
-async function modelResponse(request) {
-  const cache = await caches.open(MODEL_CACHE)
-  const hit = await cache.match(request)
+async function cacheFirst(cacheName, request) {
+  const cache = await caches.open(cacheName)
+  const hit = (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true }))
   if (hit) return request.method === 'HEAD' ? headOf(hit) : hit
   const res = await fetch(request)
-  if (res.ok && request.method === 'GET') {
+  if (!res.ok || request.method !== 'GET') return res
+  const buf = await res.arrayBuffer()
+  const copy = () => new Response(buf.slice(0), { status: res.status, statusText: res.statusText, headers: res.headers })
+  try {
+    await cache.put(request, copy())
+  } catch {
+  }
+  return copy()
+}
+
+async function warmScan() {
+  const cache = await caches.open(SCAN_CACHE)
+  for (const url of SCAN_URLS) {
     try {
-      await cache.put(request, res.clone())
-    } catch (err) {
-      if (!isQuotaError(err)) throw err
+      const hit = (await cache.match(url)) || (await cache.match(url, { ignoreSearch: true }))
+      if (hit) continue
+      const res = await fetch(url)
+      if (!res.ok) continue
+      const buf = await res.arrayBuffer()
+      await cache.put(url, new Response(buf, { status: res.status, statusText: res.statusText, headers: res.headers }))
+    } catch {
     }
   }
-  return res
 }
 `
 }
@@ -179,5 +211,5 @@ fs.writeFileSync(packPath, `${JSON.stringify(modelPack())}\n`)
 const urls = precacheList()
 const version = shellVersion(urls)
 fs.writeFileSync(path.join(root, 'sw.js'), render(version, urls))
-const bytes = urls.reduce((sum, url) => sum + fs.statSync(path.join(root, url.slice(1))).size, 0)
-console.log(`[build-sw] ${version} precache ${urls.length} files ${(bytes / (1024 * 1024)).toFixed(1)}MB`)
+const swBytes = fs.statSync(path.join(root, 'sw.js')).size
+console.log(`[build-sw] ${version} precache ${urls.length} urls sw.js ${(swBytes / 1024).toFixed(1)}KB`)

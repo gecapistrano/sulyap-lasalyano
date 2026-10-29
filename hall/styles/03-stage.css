@@ -98,7 +98,7 @@
 }
 
 /* AEAIRC — building art + museum info
-   ASSET: assets/aeairc.svg (viewBox ~1536×1024). Cover-crop via .aea-bg object-fit. */
+   ASSET: assets/aeairc.webp (2048×1365). Cover-crop via .aea-bg object-fit. */
 .about-aeairc,
 section.about-aeairc[data-view="cool"]{
   position:relative;

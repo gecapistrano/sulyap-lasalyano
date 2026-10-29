@@ -1,0 +1,7 @@
+{
+  "plugins": {
+    "troy-ll-unfurnished/unfurnished": {
+      "enabled": true
+    }
+  }
+}

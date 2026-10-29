@@ -1,0 +1,7 @@
+# Not auto-indexed or searched, but you can still @-mention these on purpose.
+# Leftover/legacy parts you're migrating away from:
+frontend/
+backend/
+supabase/
+# Big data file: @-mention it only when you actually need the schema
+hall/public/data/catalog.json

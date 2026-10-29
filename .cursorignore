@@ -1,0 +1,54 @@
+# Blocked from AI entirely (huge, binary, or generated). Saves the most tokens.
+
+# Dependencies / build output
+node_modules/
+.next/
+out/
+dist/
+build/
+.vercel/
+coverage/
+__pycache__/
+.venv/
+venv/
+*.pyc
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# ML: weights, datasets, training runs
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+ml/runs/
+ml/datasets/
+ml/data/
+runs/
+datasets/
+wandb/
+*.cache
+
+# Media and 3D assets
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.mp4
+*.mov
+*.glb
+*.gltf
+*.bin
+*.ttf
+*.woff
+*.woff2
+
+# Minified / maps / logs / env
+*.min.js
+*.min.css
+*.map
+*.log
+.env
+.env.*

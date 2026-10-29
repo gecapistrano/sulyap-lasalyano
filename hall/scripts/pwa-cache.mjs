@@ -16,6 +16,8 @@ export function shouldPrecache(relPath) {
   const rel = String(relPath || '').replace(/\\/g, '/').replace(/^\/+/, '')
   if (!rel || rel.endsWith('/')) return false
   if (rel.startsWith('models/catalog/') && rel.endsWith('.glb')) return false
+  if (/\.onnx$/i.test(rel)) return false
+  if (/onnxruntime-web\/.*\.wasm$/i.test(rel)) return false
   if (/\.(mp4|webm|map)$/i.test(rel)) return false
   if (/\.test\.mjs$/i.test(rel)) return false
   if (/(^|\/)scripts\/_/.test(rel)) return false
@@ -52,6 +54,7 @@ export function classifyRequest(requestLike) {
   if (method !== 'GET' && method !== 'HEAD') return 'bypass'
   const pathname = shellPath(requestLike.url || '/')
   if (isCatalogModelPath(pathname)) return 'model'
+  if (isScanAssetPath(pathname)) return 'scan'
   if (requestLike.mode === 'navigate') return 'navigate'
   return 'shell'
 }
@@ -64,6 +67,43 @@ export function isQuotaError(err) {
 
 export const SHELL_CACHE_PREFIX = 'sl-shell-'
 export const MODEL_CACHE = 'sl-models'
+export const SCAN_CACHE = 'sl-scan'
+export const SCAN_URLS = Object.freeze([
+  '/models/model.onnx',
+  '/vendor/onnxruntime-web/ort-wasm-simd-threaded.wasm',
+])
+
+export function isScanAssetPath(pathname) {
+  return SCAN_URLS.includes(pathname || '')
+}
+
+export function modelPathname(url) {
+  const raw = String(url || '')
+  try {
+    return new URL(raw, 'https://hall.local').pathname
+  } catch {
+    return raw.split('?')[0]
+  }
+}
+
+export async function matchModelCache(url, cacheApi = globalThis.caches) {
+  if (!url || !cacheApi || typeof cacheApi.open !== 'function') return null
+  try {
+    const cache = await cacheApi.open(MODEL_CACHE)
+    const direct = await cache.match(url)
+    if (direct) return direct
+    const loose = await cache.match(url, { ignoreSearch: true })
+    if (loose) return loose
+    const want = modelPathname(url)
+    const keys = await cache.keys()
+    for (const req of keys) {
+      if (modelPathname(req.url) === want) return cache.match(req)
+    }
+    return null
+  } catch {
+    return null
+  }
+}
 
 export async function countModelCache(cacheApi = globalThis.caches) {
   if (!cacheApi || typeof cacheApi.open !== 'function') return 0
@@ -71,6 +111,24 @@ export async function countModelCache(cacheApi = globalThis.caches) {
     const cache = await cacheApi.open(MODEL_CACHE)
     const keys = await cache.keys()
     return keys.length
+  } catch {
+    return 0
+  }
+}
+
+export async function countPackCached(urls, cacheApi = globalThis.caches) {
+  if (!cacheApi || typeof cacheApi.open !== 'function') return 0
+  const list = Array.isArray(urls) ? urls : []
+  if (!list.length) return 0
+  try {
+    const cache = await cacheApi.open(MODEL_CACHE)
+    const keys = await cache.keys()
+    const have = new Set(keys.map((req) => modelPathname(req.url)))
+    let n = 0
+    for (const url of list) {
+      if (have.has(modelPathname(url))) n += 1
+    }
+    return n
   } catch {
     return 0
   }

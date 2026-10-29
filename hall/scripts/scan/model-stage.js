@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from '/vendor/three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from '/vendor/three/addons/libs/meshopt_decoder.module.js'
 import { catalogDetailUpgrade, catalogLightUrl } from '../catalog-models.js'
+import { matchModelCache } from '../pwa-cache.mjs?v=2'
 
 const meshoptCores = typeof navigator !== 'undefined' && navigator.hardwareConcurrency
   ? navigator.hardwareConcurrency
@@ -243,8 +244,12 @@ function concatChunks(chunks, total) {
 }
 
 async function fetchModelBuffer(url, onProgress) {
-  const res = await fetch(url, { mode: 'cors', credentials: 'omit', cache: 'force-cache' })
-  if (!res.ok) throw new Error('model http')
+  const cached = await matchModelCache(url)
+  if (!cached && typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new Error('model http')
+  }
+  const res = cached || await fetch(url, { mode: 'cors', credentials: 'omit' })
+  if (!cached && !res.ok) throw new Error('model http')
   const total = Number(res.headers.get('content-length') || 0)
   if (!res.body || typeof res.body.getReader !== 'function') {
     const buf = await res.arrayBuffer()

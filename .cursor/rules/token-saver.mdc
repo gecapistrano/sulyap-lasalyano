@@ -1,0 +1,15 @@
+---
+description: Token-saving working style for every chat
+alwaysApply: true
+---
+# Token-saving rules
+- Be concise. No preamble, no recap of my request, no closing summary.
+- Read only the files the task needs. Search (grep/symbol search) before opening files, and read line ranges instead of whole files when possible.
+- Never scan the whole codebase unless I explicitly ask.
+- Make minimal, targeted edits. Do not rewrite whole files or reformat code you didn't change.
+- Do not create READMEs, docs, summaries, example files, or tests unless I ask.
+- Run builds/tests at most once at the end, and only if needed to verify. Don't loop on retries; if something fails twice, stop and tell me why.
+- If the request is ambiguous, ask ONE short question instead of guessing a large change.
+- For multi-file work, give a plan of 5 bullets or fewer first, then execute.
+- When done, stop. No extra suggestions or "next steps" unless asked.
+- Explanations: max 3 sentences unless I ask for more.

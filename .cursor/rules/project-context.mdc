@@ -1,0 +1,13 @@
+---
+description: Sulyap Lasalyano project map so the agent doesn't explore the repo
+alwaysApply: false
+---
+# Sulyap Lasalyano: project map (read this instead of exploring)
+- Thesis project. Goal: OFFLINE-FIRST museum app for low-internet areas. All assets local and fast; no network calls for navigation or page loads. Everything lives in the GitHub repo.
+- `hall/` = the real public app, static files: home, Live Scan, 3D Knowledge Graph, president browse.
+- Live Scan = on-device YOLOv8 exported to ONNX (~147 classes), runs in the browser.
+- `hall/curator.html` = curator desk, served by the local hall server on :8765; writes `hall/public/data/catalog.json`.
+- `ml/` = training/export with Ultralytics YOLOv8, PyTorch, ONNX. Don't open weights or datasets.
+- LEGACY, being removed: `frontend/` (old Next.js curator desk), `backend/` (FastAPI, unused by public site), `supabase/` (Postgres schema + seed). No cloud DB going forward; data comes from local JSON in the repo. Don't add code that depends on these.
+- Never add CDN links, remote fonts, or external APIs. Vendor dependencies locally.
+- Only touch files the task names. Ask before reading anything outside `hall/` unless the task is about `ml/`.

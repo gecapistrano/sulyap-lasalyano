@@ -1,12 +1,23 @@
 .pwa-offline{
   position:sticky;top:0;z-index:40;
-  display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline;
+  display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center;
   padding:.6rem var(--gut,20px);
   background:var(--brand-brown-deep,#3D2E22);color:var(--brand-ivory,#F7F4EF);
   font-family:var(--body,"Instrument Sans",sans-serif);font-size:.95rem;line-height:1.4;
 }
 .pwa-offline[hidden]{display:none}
 .pwa-offline b{font-weight:600}
+.pwa-offline-close{
+  margin-left:auto;flex:none;
+  width:2.75rem;height:2.75rem;padding:0;cursor:pointer;
+  background:none;border:0;border-radius:0;color:inherit;
+  font:inherit;font-size:1.35rem;line-height:1;
+}
+.pwa-offline-close:hover,.pwa-offline-close:focus-visible{color:#fff}
+.pwa-offline-close:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
+.scan-page .pwa-offline{
+  position:fixed;top:var(--scan-header-bar);left:0;right:0;z-index:15;
+}
 .pwa-tools{
   display:flex;flex-direction:column;gap:.2rem;align-items:center;
   margin-top:clamp(10px,1.6vh,16px);

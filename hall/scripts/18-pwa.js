@@ -29,14 +29,29 @@ function formatBytes(bytes) {
   return `${Math.max(1, Math.round(n / 1024))} KB`
 }
 
+const OFFLINE_DISMISS_KEY = 'sl_offline_banner'
+
+function offlineDismissed() {
+  try {
+    return sessionStorage.getItem(OFFLINE_DISMISS_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 function mount() {
   const offline = document.createElement('div')
   offline.className = 'pwa-offline'
-  offline.hidden = navigator.onLine
+  offline.hidden = navigator.onLine || offlineDismissed()
   offline.setAttribute('role', 'status')
   const title = document.createElement('b')
   const detail = document.createElement('span')
-  offline.append(title, detail)
+  const close = document.createElement('button')
+  close.type = 'button'
+  close.className = 'pwa-offline-close'
+  close.setAttribute('aria-label', 'Close')
+  close.textContent = '×'
+  offline.append(title, detail, close)
 
   const tools = document.createElement('div')
   tools.className = 'pwa-tools'
@@ -84,8 +99,15 @@ function mount() {
 
   document.body.prepend(offline)
   const setOffline = (on) => {
-    offline.hidden = !on
+    offline.hidden = offlineDismissed() || !on
   }
+  close.addEventListener('click', () => {
+    try {
+      sessionStorage.setItem(OFFLINE_DISMISS_KEY, '1')
+    } catch {
+    }
+    offline.hidden = true
+  })
   addEventListener('offline', () => setOffline(true))
   addEventListener('online', () => setOffline(false))
   document.addEventListener('langchange', paint)

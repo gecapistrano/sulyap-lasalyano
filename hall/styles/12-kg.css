@@ -225,6 +225,10 @@
 .kg-page.is-item-open .kg-title-code{ opacity:1; }
 .kg-page.is-item-open .kg-title{
   max-width:min(78vw, 26rem);
+  text-shadow:none;
+}
+.kg-page.is-item-open .kg-title-brand{
+  color:#4a2e1f;
 }
 
 /* Compact language + theme controls */

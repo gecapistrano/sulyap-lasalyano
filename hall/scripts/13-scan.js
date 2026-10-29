@@ -9,7 +9,7 @@ import {
   mapModelBoxToOverlayPercent,
   MODEL_INPUT_SIZE,
   preloadRdScanner,
-} from './scan/rd-classifier.js?v=7'
+} from './scan/rd-classifier.js?v=8'
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
 import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=9'

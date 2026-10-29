@@ -26,6 +26,9 @@ const assets = [
     minBytes: 1000,
     mimeIncludes: 'wasm',
   },
+  { path: '/vendor/onnxruntime-web-ios/ort.wasm.min.js', minBytes: 1000, mimeIncludes: 'javascript' },
+  { path: '/vendor/onnxruntime-web-ios/ort-wasm-simd.wasm', minBytes: 1000, mimeIncludes: 'wasm' },
+  { path: '/vendor/onnxruntime-web-ios/ort-wasm.wasm', minBytes: 1000, mimeIncludes: 'wasm' },
 ]
 
 function fetchHead(url) {

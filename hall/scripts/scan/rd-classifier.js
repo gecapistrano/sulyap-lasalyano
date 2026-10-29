@@ -1,6 +1,7 @@
 /**
  * On-device YOLOv8 ONNX classifier for Live Scan (ported from frontend/src/lib/rdClassifier.js).
- * Expects global `ort` from vendor/onnxruntime-web/ort.wasm.min.js.
+ * Expects global `ort` from vendor/onnxruntime-web/ort.wasm.min.js
+ * (iOS/Safari: vendor/onnxruntime-web-ios/ort.wasm.min.js, ORT 1.18.0).
  */
 /** Bump when replacing ONNX or training-order labels. */
 const MODEL_ASSET_VERSION = 'v147-yolov8s-20261022'
@@ -9,6 +10,7 @@ const MODEL_URL = `/models/model.onnx?v=${MODEL_ASSET_VERSION}`
 const MODEL_INT8_URL = '/models/model-int8.onnx?v=v147-yolov8s-int8-20261029'
 const LABELS_URL = `/models/labels.txt?v=${MODEL_ASSET_VERSION}`
 const WASM_PATHS = '/vendor/onnxruntime-web/'
+const WASM_PATHS_IOS = '/vendor/onnxruntime-web-ios/'
 const ORT_WASM_JS = `${WASM_PATHS.endsWith('/') ? WASM_PATHS : `${WASM_PATHS}/`}ort-wasm-simd-threaded.mjs`
 /** Reject truncated / missing ONNX copies (full YOLOv8 det export is ~12MB). */
 const MIN_MODEL_BYTES = 1_000_000
@@ -130,7 +132,13 @@ async function assertAssetReachable(url, { minBytes = 0, expectJsMime = false } 
 }
 
 async function probeScanAssets() {
-  await assertAssetReachable(ORT_WASM_JS, { expectJsMime: true })
+  if (isIosOrSafari()) {
+    const iosDir = WASM_PATHS_IOS.endsWith('/') ? WASM_PATHS_IOS : `${WASM_PATHS_IOS}/`
+    await assertAssetReachable(`${iosDir}ort.wasm.min.js`, { expectJsMime: true })
+    await assertAssetReachable(`${iosDir}ort-wasm-simd.wasm`)
+  } else {
+    await assertAssetReachable(ORT_WASM_JS, { expectJsMime: true })
+  }
   await assertAssetReachable(LABELS_URL)
 }
 
@@ -270,16 +278,23 @@ async function getOrt() {
     ortPromise = (async () => {
       const ort = globalThis.ort
       if (!ort?.InferenceSession) {
+        const missing = isIosOrSafari()
+          ? '/vendor/onnxruntime-web-ios/ort.wasm.min.js'
+          : '/vendor/onnxruntime-web/ort.wasm.min.js'
         throw formatLoadError(
           'onnxruntime-web global missing',
-          'ort.wasm.min.js did not load — check /vendor/onnxruntime-web/ort.wasm.min.js',
+          `ort.wasm.min.js did not load — check ${missing}`,
         )
       }
       if (ort.env?.wasm) {
-        ort.env.wasm.wasmPaths = WASM_PATHS.endsWith('/') ? WASM_PATHS : `${WASM_PATHS}/`
-        // iOS/Safari has no SharedArrayBuffer (no COOP/COEP); threaded WASM will fail.
+        const safariLike = isIosOrSafari()
+        const wasmDir = safariLike ? WASM_PATHS_IOS : WASM_PATHS
+        ort.env.wasm.wasmPaths = wasmDir.endsWith('/') ? wasmDir : `${wasmDir}/`
         ort.env.wasm.numThreads = 1
-        if (isIosOrSafari()) ort.env.wasm.proxy = false
+        if (safariLike) {
+          ort.env.wasm.proxy = false
+          ort.env.wasm.simd = true
+        }
       }
       return ort
     })().catch((err) => {
@@ -354,7 +369,7 @@ async function getSession() {
     await probeScanAssets()
     const ort = await getOrt()
     if (isIosOrSafari()) {
-      return createSessionFromUrl(ort, MODEL_INT8_URL, 'int8')
+      return createSessionFromUrl(ort, MODEL_URL, 'fp32')
     }
     try {
       return await createSessionFromUrl(ort, MODEL_URL, 'fp32')

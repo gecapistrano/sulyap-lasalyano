@@ -20,6 +20,7 @@ export function shouldPrecache(relPath) {
   if (rel.startsWith('models/catalog/') && rel.endsWith('.glb')) return false
   if (/\.onnx$/i.test(rel)) return false
   if (/onnxruntime-web\/.*\.wasm$/i.test(rel)) return false
+  if (/onnxruntime-web-ios\//i.test(rel)) return false
   if (/\.(mp4|webm|map)$/i.test(rel)) return false
   if (/\.test\.mjs$/i.test(rel)) return false
   if (/(^|\/)scripts\/_/.test(rel)) return false
@@ -76,6 +77,9 @@ export const SCAN_URLS = Object.freeze([
   '/models/labels.txt',
   '/vendor/onnxruntime-web/ort-wasm-simd-threaded.wasm',
   '/vendor/onnxruntime-web/ort-wasm-simd-threaded.mjs',
+  '/vendor/onnxruntime-web-ios/ort.wasm.min.js',
+  '/vendor/onnxruntime-web-ios/ort-wasm-simd.wasm',
+  '/vendor/onnxruntime-web-ios/ort-wasm.wasm',
 ])
 
 export function isScanAssetPath(pathname) {

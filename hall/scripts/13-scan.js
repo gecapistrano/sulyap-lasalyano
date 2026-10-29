@@ -3,13 +3,13 @@
  * Ported from frontend ARCamera / DetectionOverlay / InfoSheet into vanilla JS for the static site.
  */
 import {
-  analyzeModelBoxSignals,
+  analyzeFrameSignals,
   classifyRdItemsFrame,
   getRdModelClasses,
   mapModelBoxToOverlayPercent,
   MODEL_INPUT_SIZE,
   preloadRdScanner,
-} from './scan/rd-classifier.js?v=6'
+} from './scan/rd-classifier.js?v=7'
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
 import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=9'
@@ -37,8 +37,8 @@ const SCENE_CHANGE = 12
 const HAND_REJECT_MAX_CONFIDENCE = 0.5
 const HANDLIKE_SKIN_RATIO = 0.42
 const HANDLIKE_EDGE_DENSITY = 0.08
-const TRACK_MISS_TOLERANCE = 3
-const LOCKED_MISS_TOLERANCE = 1
+const TRACK_MISS_TOLERANCE = 4
+const LOCKED_MISS_TOLERANCE = 2
 const LOCK_HOLD_CONFIDENCE = MIN_LOCK_CONFIDENCE * 0.8
 const LOCKED_MATCH_IOU = 0.2
 const CANDIDATE_MATCH_IOU = 0.26
@@ -151,7 +151,6 @@ function computeLocked(track) {
   const conf = Number(track.confidence ?? 0)
   const margin = Number(track.margin ?? 0)
   const hits = Number(track.hits ?? 0)
-  if ((track.miss || 0) > 0) return false
   if (track.locked) {
     return conf >= LOCK_HOLD_CONFIDENCE && hits >= LOCK_HITS - 1
   }
@@ -221,7 +220,7 @@ function smoothDetectionTracks(prevTracks, rawDetections, knownSet, now = perfor
       matchedPrev.add(bestIdx)
       const prev = prevTracks[bestIdx]
       const sameClass = prev.className === det.className
-      const follow = prev.locked ? 0.03 : 0.22
+      const follow = prev.locked ? 0.22 : 0.55
       const lead = 1 - follow
       const box = {
         cx: prev.box.cx * follow + det.box.cx * lead,
@@ -236,10 +235,8 @@ function smoothDetectionTracks(prevTracks, rawDetections, knownSet, now = perfor
       const blended = {
         ...det,
         box,
-        confidence: sameClass ? detConf * 0.78 + prevConf * 0.22 : detConf,
-        margin: sameClass
-          ? Number(det.margin ?? 0) * 0.7 + Number(prev.margin ?? 0) * 0.3
-          : Number(det.margin ?? 0),
+        confidence: Math.max(detConf, prevConf * 0.85),
+        margin: Math.max(Number(det.margin ?? 0), Number(prev.margin ?? 0) * 0.8),
         trackId: prev.trackId,
         trackNum: prev.trackNum,
         hits: sameClass ? prev.hits + 1 : 1,
@@ -548,7 +545,7 @@ function initScanPage() {
 
   /** Soft → softer getUserMedia attempts (rear camera preferred, never exact deviceId). */
   const CAMERA_CONSTRAINTS = [
-    { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+    { video: { facingMode: { ideal: 'environment' } }, audio: false },
     { video: { facingMode: { ideal: 'environment' } }, audio: false },
     { video: true, audio: false },
   ]
@@ -1458,28 +1455,6 @@ function initScanPage() {
     return IDLE_GAP_MS
   }
 
-  function boxLooksLikeHand(det) {
-    if (!det?.box || Number(det.confidence ?? 0) >= HAND_REJECT_MAX_CONFIDENCE) return false
-    const signals = analyzeModelBoxSignals(det.box)
-    return Boolean(
-      signals &&
-      signals.skinRatio >= HANDLIKE_SKIN_RATIO &&
-      signals.edgeDensity <= HANDLIKE_EDGE_DENSITY,
-    )
-  }
-
-  /** Close-up face or upper body. Busy backgrounds still count if the face window is skin. */
-  function boxLooksLikeViewer(det) {
-    const box = det?.box
-    if (!box) return false
-    const side = MODEL_INPUT_SIZE
-    const areaFrac = (box.w * box.h) / (side * side)
-    const large = areaFrac >= 0.22 || (box.w > side * 0.55 && box.h > side * 0.45)
-    if (!large) return false
-    const face = analyzeModelBoxSignals(box, 'upper-center')
-    return Boolean(face && face.skinRatio >= 0.36)
-  }
-
   function prefetchLockedCatalog() {
     for (const tr of state.tracks) {
       const seen = String(tr.className || '').trim().toUpperCase()
@@ -1565,7 +1540,18 @@ function initScanPage() {
           nextDelay = nextInferenceGap(video, state.liveDetections.length > 0)
           return
         }
-        const rawBoxes = (pred.detections || []).filter((det) => !boxLooksLikeHand(det) && !boxLooksLikeViewer(det))
+        const yoloDetScores = pred.scoreKind === 'yolo-det'
+        const topConf = Number(pred.confidence ?? 0)
+        const needsHandCheck = !yoloDetScores || topConf < HAND_REJECT_MAX_CONFIDENCE
+        const frameSignals = needsHandCheck
+          ? analyzeFrameSignals(video, previewZoomRef.current)
+          : null
+        const looksHandLike =
+          frameSignals &&
+          frameSignals.skinRatio >= HANDLIKE_SKIN_RATIO &&
+          frameSignals.edgeDensity <= HANDLIKE_EDGE_DENSITY
+        const handBlocks = Boolean(looksHandLike && topConf < HAND_REJECT_MAX_CONFIDENCE)
+        const rawBoxes = handBlocks ? [] : pred.detections || []
         state.tracks = smoothDetectionTracks(state.tracks, rawBoxes, state.knownClasses, capturedAt)
         applyFallbackOverlay(capturedAt)
         prefetchLockedCatalog()

@@ -490,13 +490,12 @@ function boxIoU(a, b) {
 }
 
 function nmsDetections(items, iouThreshold, maxKeep) {
-  // Same class overlaps collapse. A different class on the same spot is kept.
+  // Class-agnostic NMS — overlapping boxes of different classes still collapse to one.
   const sorted = [...items].sort((a, b) => b.confidence - a.confidence)
   const kept = []
   for (const cand of sorted) {
     let overlaps = false
     for (const prev of kept) {
-      if (prev.className !== cand.className) continue
       if (boxIoU(prev.box, cand.box) >= iouThreshold) {
         overlaps = true
         break

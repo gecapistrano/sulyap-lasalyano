@@ -1,1 +1,15 @@
 curator.html
+serve.mjs
+README.md
+**/*.test.mjs
+scripts/_build-i18n.mjs
+scripts/_check-i18n.mjs
+scripts/_locales-asia-eu.mjs
+scripts/bake-catalog-i18n.mjs
+scripts/build-light-models.mjs
+scripts/build-sw.mjs
+scripts/bench-model-load.mjs
+scripts/check-scan-assets.mjs
+scripts/sync-scan-assets.mjs
+scripts/verify-offline.mjs
+scripts/verify-scan-load.mjs

@@ -1381,17 +1381,21 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
     if (!rail) return;
     var list = nodes.filter(function (n) { return n.type === 'president'; })
       .sort(function (a, b) { return Number(a.termStart) - Number(b.termStart); });
-    var html = '';
-    var i, n, year, delay;
+    var i, n, year, delay, li;
     var last = Math.max(list.length - 1, 1);
+    var frag = document.createDocumentFragment();
     for (i = 0; i < list.length; i++) {
       n = list[i];
       year = startYear(n);
       if (!year) continue;
       delay = reduced ? 0 : (i / last) * 2.2;
-      html += '<li data-node-id="' + n.id + '" style="animation-delay:' + delay.toFixed(2) + 's">' + year + '</li>';
+      li = document.createElement('li');
+      li.dataset.nodeId = n.id;
+      li.style.animationDelay = delay.toFixed(2) + 's';
+      li.textContent = year;
+      frag.appendChild(li);
     }
-    rail.innerHTML = html;
+    rail.replaceChildren(frag);
     rail.hidden = false;
     rail.style.opacity = '';
     yearRailSide = 'right';

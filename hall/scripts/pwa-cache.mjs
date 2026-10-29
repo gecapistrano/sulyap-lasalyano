@@ -8,6 +8,7 @@ const SKIP_BASE = new Set([
   'build-light-models.mjs',
   'bench-model-load.mjs',
   'verify-offline.mjs',
+  'verify-scan-load.mjs',
   'sync-scan-assets.mjs',
   'check-scan-assets.mjs',
 ])

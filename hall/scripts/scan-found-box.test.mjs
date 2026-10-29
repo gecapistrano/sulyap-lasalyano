@@ -49,4 +49,8 @@ assert.match(
 )
 assert.doesNotMatch(css, /animation:scan-outline-in \.18s/)
 
+assert.match(js, /is-unlisted/)
+assert.match(js, /Recognized \$\{code\}! But it's not in the 3D collection/)
+assert.match(css, /\.scan-outline\.is-unlisted\{[^}]*pointer-events:\s*none/)
+
 console.log('ok')

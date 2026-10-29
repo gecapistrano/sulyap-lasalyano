@@ -1,4 +1,4 @@
-import { findArtifact } from './catalog-file.mjs?v=1'
+import { catalogCodeKeys, findArtifact } from './catalog-file.mjs?v=2'
 import { setCatalogTranslations } from './catalog-translate.mjs?v=3'
 
 const URL = '/public/data/catalog.json'
@@ -23,4 +23,4 @@ export function resetCatalogCache() {
   pending = null
 }
 
-export { findArtifact }
+export { catalogCodeKeys, findArtifact }

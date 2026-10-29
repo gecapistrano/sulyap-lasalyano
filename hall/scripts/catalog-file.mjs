@@ -118,10 +118,26 @@ function sanitizeTranslations(input) {
   return out
 }
 
-export function findArtifact(doc, code) {
+const CATALOG_CODE_ALIASES = Object.freeze({
+  AG185: 'AG186',
+  FDR0010: 'FDR010',
+})
+
+export function catalogCodeKeys(code) {
   const needle = String(code || '').trim().toUpperCase().replace(/\s+/g, '')
-  if (!needle || !doc) return null
-  return (doc.artifacts || []).find((row) => String(row.id_code || '').toUpperCase() === needle) || null
+  if (!needle) return []
+  const alias = CATALOG_CODE_ALIASES[needle]
+  return alias && alias !== needle ? [needle, alias] : [needle]
+}
+
+export function findArtifact(doc, code) {
+  if (!doc) return null
+  const rows = doc.artifacts || []
+  for (const needle of catalogCodeKeys(code)) {
+    const hit = rows.find((row) => String(row.id_code || '').toUpperCase() === needle)
+    if (hit) return hit
+  }
+  return null
 }
 
 export function mediaUrls(doc) {

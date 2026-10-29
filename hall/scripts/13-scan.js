@@ -13,7 +13,7 @@ import {
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
 import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=9'
-import { findArtifact, loadCatalog } from './catalog-data.mjs?v=2'
+import { catalogCodeKeys, findArtifact, loadCatalog } from './catalog-data.mjs?v=3'
 import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=13'
 import {
   cachedCatalogTranslation,
@@ -355,9 +355,13 @@ function mapCatalogRow(row) {
 function catalogRecordFor(map, code) {
   const raw = String(code || '').trim().toUpperCase()
   if (!raw || !map) return null
-  if (map.has(raw)) return map.get(raw) || null
-  for (const item of accessionCodesFromLabel(raw)) {
-    if (map.has(item)) return map.get(item) || null
+  const tried = new Set()
+  for (const item of [raw, ...accessionCodesFromLabel(raw)]) {
+    for (const key of catalogCodeKeys(item)) {
+      if (!key || tried.has(key)) continue
+      tried.add(key)
+      if (map.has(key)) return map.get(key) || null
+    }
   }
   return null
 }
@@ -371,11 +375,13 @@ async function fetchCatalogByCode(rdCode) {
     return null
   }
   const tried = new Set()
-  for (const code of [String(rdCode).trim().toUpperCase(), ...accessionCodesFromLabel(rdCode)]) {
-    if (!code || tried.has(code)) continue
-    tried.add(code)
-    const row = findArtifact(doc, code)
-    if (row) return mapCatalogRow(row)
+  for (const item of [String(rdCode).trim().toUpperCase(), ...accessionCodesFromLabel(rdCode)]) {
+    for (const code of catalogCodeKeys(item)) {
+      if (!code || tried.has(code)) continue
+      tried.add(code)
+      const row = findArtifact(doc, code)
+      if (row) return mapCatalogRow(row)
+    }
   }
   return null
 }
@@ -501,6 +507,7 @@ function initScanPage() {
     catalogByRd: new Map(),
     catalogMiss: new Set(),
     catalogPrefetch: new Set(),
+    catalogWarmed: false,
     tipIndex: 0,
     previewZoom: 1,
     inferenceBusy: false,
@@ -791,6 +798,7 @@ function initScanPage() {
         )
         btn.addEventListener('click', (ev) => {
           ev.stopPropagation()
+          if (btn.classList.contains('is-unlisted') || btn.disabled) return
           const track = btn.dataset.track
           const found = state.liveDetections.find((d) => String(d.trackId || d.id) === track)
           if (found) openArtifactFromDetection(found.className, found.confidence)
@@ -805,12 +813,20 @@ function initScanPage() {
       }
       paintOutlineBox(btn, mapped, hostW, hostH)
       const code = det.className || 'Item'
+      const unlisted = state.catalogWarmed && !catalogRecordFor(state.catalogByRd, code)
       const detectedLine = template.replaceAll('{code}', code)
-      btn.setAttribute('aria-label', `${detectedLine} ${hint}`)
+      const missLine = `Recognized ${code}! But it's not in the 3D collection. Try another item :)`
+      btn.classList.toggle('is-unlisted', unlisted)
+      btn.disabled = unlisted
+      btn.setAttribute('aria-label', unlisted ? missLine : `${detectedLine} ${hint}`)
       const codeEl = btn.querySelector('.scan-outline__code')
       const hintEl = btn.querySelector('.scan-outline__hint')
-      if (codeEl && codeEl.textContent !== detectedLine) codeEl.textContent = detectedLine
-      if (hintEl && hintEl.textContent !== hint) hintEl.textContent = hint
+      const bannerLine = unlisted ? missLine : detectedLine
+      if (codeEl && codeEl.textContent !== bannerLine) codeEl.textContent = bannerLine
+      if (hintEl) {
+        const nextHint = unlisted ? '' : hint
+        if (hintEl.textContent !== nextHint) hintEl.textContent = nextHint
+      }
     }
 
     for (const [id, btn] of outlineNodes) {
@@ -1302,6 +1318,8 @@ function initScanPage() {
       state.cameraMessageKey = ''
       renderPermission()
       void warmCatalogMap(state.catalogByRd).then(() => {
+        state.catalogWarmed = true
+        renderOverlay()
         if (state.artifact) paintRelated(state.artifact)
       })
       startInferenceLoop()
@@ -1416,8 +1434,9 @@ function initScanPage() {
   function prefetchLockedCatalog() {
     for (const tr of state.tracks) {
       const seen = String(tr.className || '').trim().toUpperCase()
+      const cached = catalogRecordFor(state.catalogByRd, seen)
       if (seen && (tr.locked || Number(tr.confidence) >= MIN_LOCK_CONFIDENCE)) {
-        const src = catalogModelSrc('', seen)
+        const src = (cached && cached.modelUrl) || catalogModelSrc('', seen)
         if (src) prefetchCatalogModel(src)
       }
       if (!tr.locked) continue
@@ -1742,6 +1761,8 @@ function initScanPage() {
 
   renderPermission()
   void warmCatalogMap(state.catalogByRd).then(() => {
+    state.catalogWarmed = true
+    renderOverlay()
     if (state.artifact) paintRelated(state.artifact)
   })
   void requestCamera()

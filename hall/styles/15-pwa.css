@@ -97,9 +97,6 @@
 .scan-chrome-end,.pres-chrome-end{
   grid-column:3;justify-self:end;display:flex;align-items:center;gap:.4rem;pointer-events:auto;
 }
-.scan-chrome-end .scan-lang,.pres-chrome-end .pres-lang{
-  grid-column:auto;justify-self:auto;
-}
 .kg-chrome-end .settings-btn,
 .scan-chrome-end .settings-btn,
 .pres-chrome-end .settings-btn{

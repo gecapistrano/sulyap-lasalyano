@@ -1217,7 +1217,7 @@ import {
     var swallowClick = false;
     var shell = document.querySelector('.pres-shell');
     function ignoreSwipe(target) {
-      return !!(target && target.closest && target.closest('input, textarea, select, .pres-search, .pres-lightbox, .pres-nav, .pres-lang, a, button'));
+      return !!(target && target.closest && target.closest('input, textarea, select, .pres-search, .pres-lightbox, .pres-nav, a, button'));
     }
     if (shell) {
       shell.addEventListener('pointerdown', function (e) {

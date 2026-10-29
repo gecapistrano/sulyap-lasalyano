@@ -281,20 +281,10 @@
     }
     var kgEnd = document.querySelector('.kg-chrome-end');
     if(kgEnd){ kgEnd.appendChild(btn); return; }
-    var scanLang = document.querySelector('.scan-lang');
-    if(scanLang){
-      var scanWrap = el('div', { className:'scan-chrome-end' });
-      scanLang.replaceWith(scanWrap);
-      scanWrap.append(scanLang, btn);
-      return;
-    }
-    var presLang = document.querySelector('.pres-lang');
-    if(presLang){
-      var presWrap = el('div', { className:'pres-chrome-end' });
-      presLang.replaceWith(presWrap);
-      presWrap.append(presLang, btn);
-      return;
-    }
+    var scanEnd = document.querySelector('.scan-chrome-end');
+    if(scanEnd){ scanEnd.appendChild(btn); return; }
+    var presEnd = document.querySelector('.pres-chrome-end');
+    if(presEnd){ presEnd.appendChild(btn); return; }
     var top = document.querySelector('.top');
     if(top){ top.appendChild(btn); return; }
     btn.classList.add('settings-btn--float');

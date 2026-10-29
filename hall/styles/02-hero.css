@@ -512,17 +512,3 @@ html.home-enter .hero-cta{
   .hero-cta-link{font-size:0.7813rem}
 }
 
-.lang-dd{position:relative;flex:none}
-/* Match .menu-btn type + hover fill */
-.lang-dd-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;white-space:nowrap;
-  font-family:var(--mono);font-size:0.6563rem;font-weight:400;letter-spacing:.12em;text-transform:uppercase;
-  border:1.5px solid var(--pill-line);border-radius:99px;padding:10px 16px;
-  background:transparent;color:var(--cream);min-height:44px;min-width:3.6em;
-  transition:border-color .18s ease-out,background .18s ease-out,color .18s ease-out;
-}
-.lang-dd-btn:hover,
-.lang-dd-btn[aria-expanded="true"]{
-  border-color:var(--accent);background:var(--accent);color:#fff;
-}
-.lang-dd-val{overflow:hidden;text-overflow:ellipsis}

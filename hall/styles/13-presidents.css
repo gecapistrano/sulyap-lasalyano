@@ -66,7 +66,7 @@
   margin:0;
   padding:0.35rem 0.15rem;
   font-family:var(--mono);
-  font-size:clamp(12.5px, 3.2vw, 14.5px);
+  font-size:clamp(0.7813rem, 3.2vw, 0.9063rem);
   font-weight:400;
   letter-spacing:.08em;
   line-height:1.3;
@@ -309,7 +309,7 @@
   font-weight:500;
   letter-spacing:.16em;
   text-transform:uppercase;
-  color:rgba(134,239,172,.72);
+  color:var(--accent);
 }
 .pres-display{
   margin:0 0 1.1rem;
@@ -335,7 +335,7 @@
   font-size:0.68rem;
   letter-spacing:.12em;
   text-transform:uppercase;
-  color:rgba(201,184,164,.62);
+  color:var(--meta);
 }
 .pres-meta-row dd{
   margin:0;
@@ -360,7 +360,7 @@
   font-weight:700;
   letter-spacing:.14em;
   text-transform:uppercase;
-  color:rgba(134,239,172,.88);
+  color:var(--accent);
 }
 .pres-prose{
   max-width:42rem;
@@ -444,7 +444,7 @@
   outline:none;
 }
 .pres-search-input::placeholder{
-  color:rgba(201,184,164,.62);
+  color:var(--meta);
 }
 .pres-search-input::-webkit-search-cancel-button{ display:none; }
 .pres-search-submit{
@@ -714,21 +714,21 @@
   gap:.12rem;
 }
 .pres-lightbox-caption .pres-item-code{
-  font-size:clamp(12px, 1.5vw, 14px);
+  font-size:clamp(0.75rem, 1.5vw, 0.875rem);
   letter-spacing:.1em;
   color:var(--cream);
 }
 .pres-lightbox-title{
   display:block;
   font-family:var(--body);
-  font-size:clamp(14px, 1.8vw, 17px);
+  font-size:clamp(0.875rem, 1.8vw, 1.0625rem);
   font-weight:600;
   color:var(--cream);
 }
 .pres-lightbox-desc{
   display:block;
   margin:.35rem 0 0;
-  font-size:clamp(12px, 1.5vw, 14px);
+  font-size:clamp(0.75rem, 1.5vw, 0.875rem);
   line-height:1.5;
 }
 .pres-lightbox-caption .sheet-related{
@@ -867,4 +867,95 @@ html.pres-embed body,
   position:relative;
   z-index:2;
   padding-top:.35rem;
+}
+
+html[data-theme="light"] .pres-page{
+  --pres-void:#e9e7e3;
+  --pres-room:#e9e7e3;
+  --pres-mid:#e4e2de;
+  --pres-line:rgba(201,184,164,.85);
+  --pres-glow:rgba(80,80,80,.12);
+  background:#e9e7e3;
+  color:var(--ink);
+}
+html[data-theme="light"] .pres-shell{
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(80,80,80,.08) 0%, transparent 55%),
+    linear-gradient(180deg, #e9e7e3 0%, var(--pres-room) 28%, #e4e2de 100%);
+  color:var(--ink);
+}
+html[data-theme="light"] .pres-chrome{
+  background:linear-gradient(180deg, rgba(247,244,239,.94) 0%, rgba(247,244,239,.72) 70%, rgba(247,244,239,.2) 100%);
+}
+html[data-theme="light"] .pres-back,
+html[data-theme="light"] .pres-chrome-brand{
+  color:var(--ink);
+}
+html[data-theme="light"] .pres-back:hover,
+html[data-theme="light"] .pres-back:focus-visible,
+html[data-theme="light"] .pres-chrome-brand:hover{
+  color:var(--brand-green,#00703C);
+}
+html[data-theme="light"] .pres-chrome-end .settings-btn,
+html[data-theme="light"] .pres-lang-btn{
+  background:rgba(244,239,230,.92);
+  border-color:rgba(59,42,32,.28);
+  color:#3b2a20;
+}
+html[data-theme="light"] .pres-nav{
+  color:#3b2a20;
+  background:rgba(244,239,230,.88);
+  border-radius:50%;
+  box-shadow:0 2px 10px rgba(59,42,32,.12);
+}
+html[data-theme="light"] .pres-nav:hover,
+html[data-theme="light"] .pres-nav:focus-visible{
+  color:#3b2a20;
+  background:rgba(244,239,230,.98);
+}
+html[data-theme="light"] .pres-lightbox{
+  background:rgba(244,239,230,.92);
+  color:#3b2a20;
+}
+html[data-theme="light"] .pres-lightbox-caption{
+  background:#f4efe6;
+  color:#3b2a20;
+  padding:.85rem 1rem 1rem;
+  border-radius:.85rem;
+  --cream:#3b2a20;
+  --cream-dim:#3b2a20;
+  --ink:#3b2a20;
+  --accent:#3b2a20;
+  --meta:#3b2a20;
+}
+html[data-theme="light"] .pres-lightbox-owner,
+html[data-theme="light"] .pres-lightbox-caption .pres-item-code,
+html[data-theme="light"] .pres-lightbox-title,
+html[data-theme="light"] .pres-lightbox-desc{
+  color:#3b2a20;
+}
+html[data-theme="light"] .pres-lightbox-caption .sheet-related{
+  border-color:rgba(59,42,32,.22);
+}
+html[data-theme="light"] .pres-lightbox-figure{
+  scrollbar-width:thin;
+  scrollbar-color:rgba(59,42,32,.28) #f4efe6;
+}
+html[data-theme="light"] .pres-lightbox-figure::-webkit-scrollbar{width:8px}
+html[data-theme="light"] .pres-lightbox-figure::-webkit-scrollbar-track{background:#f4efe6}
+html[data-theme="light"] .pres-lightbox-figure::-webkit-scrollbar-thumb{
+  background:rgba(59,42,32,.28);border-radius:4px;
+}
+html[data-theme="light"] .pres-lightbox-close{
+  background:rgba(244,239,230,.92);
+  color:#3b2a20;
+  border-color:rgba(59,42,32,.28);
+}
+html[data-theme="light"] .pres-lang-menu{
+  background:#f4efe6;
+  color:#3b2a20;
+  border-color:rgba(59,42,32,.22);
+}
+html[data-theme="light"] .pres-lang-menu [role="option"][aria-selected="true"]{
+  color:#3b2a20;
 }

@@ -131,6 +131,14 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
     return !isLight();
   }
 
+  function typePx(n) {
+    return Math.round(n * (document.documentElement.getAttribute('data-text') === 'large' ? 1.25 : 1));
+  }
+
+  function labelInk() {
+    return isDark() ? 'rgba(247,244,239,.94)' : '#3a3a3a';
+  }
+
   function capDevicePixelRatio(max) {
     try {
       var desc = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
@@ -176,8 +184,11 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
     var cat = String(node.category || '').trim();
     if (cat) {
       var hue = 90 + (hashHue(cat.toLowerCase()) % 80);
-      return 'hsl(' + hue + ', 42%, 62%)';
+      return isLight()
+        ? 'hsl(' + hue + ', 22%, 36%)'
+        : 'hsl(' + hue + ', 42%, 62%)';
     }
+    if (isLight()) return '#4a4a4a';
     return PREFIX_COLOR[rdPrefix(node)] || '#c4a484';
   }
 
@@ -264,10 +275,10 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
     if (img) {
       drawCover(ctx, img, cx, cy, r);
     } else {
-      ctx.fillStyle = isDark() ? '#163024' : '#dce8e0';
+      ctx.fillStyle = isDark() ? '#163024' : '#d8d8d8';
       ctx.fillRect(0, 0, size, size);
       ctx.fillStyle = gold;
-      ctx.font = '600 72px ' + FONT_MONO;
+      ctx.font = '600 ' + typePx(72) + 'px ' + FONT_MONO;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(shortName(node).replace(/^(Br\.|Dr\.)\s+/i, '').slice(0, 2).toUpperCase(), cx, cy);
@@ -289,8 +300,8 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.font = '600 28px ' + FONT_BODY;
-    ctx.fillStyle = isDark() ? 'rgba(247,244,239,.94)' : 'rgba(18,32,24,.9)';
+    ctx.font = '600 ' + typePx(28) + 'px ' + FONT_BODY;
+    ctx.fillStyle = labelInk();
     ctx.fillText(shortName(node), cx, size - 4);
     return c;
   }
@@ -320,19 +331,19 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
     if (text.length > 22) text = text.slice(0, 20) + '…';
     var c = document.createElement('canvas');
     var ctx = c.getContext('2d');
-    ctx.font = '600 28px ' + FONT_MONO;
+    ctx.font = '600 ' + typePx(28) + 'px ' + FONT_MONO;
     var w = Math.ceil(ctx.measureText(text).width) + 48;
     var h = 56;
     c.width = w;
     c.height = h;
-    ctx.font = '600 28px ' + FONT_MONO;
+    ctx.font = '600 ' + typePx(28) + 'px ' + FONT_MONO;
     roundRectPath(ctx, 1.5, 1.5, w - 3, h - 3, h / 2);
     ctx.fillStyle = isDark() ? spec.fillDark : spec.fillLight;
     ctx.fill();
     ctx.strokeStyle = spec.stroke;
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = isDark() ? 'rgba(247,244,239,.9)' : 'rgba(18,32,24,.88)';
+    ctx.fillStyle = labelInk();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, w / 2, h / 2);
@@ -711,7 +722,7 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
       var ctx = c.getContext('2d');
       ctx.beginPath();
       ctx.arc(64, 64, 44, 0, Math.PI * 2);
-      ctx.fillStyle = isDark() ? 'rgba(14,40,28,.4)' : 'rgba(0,112,60,.12)';
+      ctx.fillStyle = isDark() ? 'rgba(14,40,28,.4)' : 'rgba(80,80,80,.14)';
       ctx.fill();
       ctx.strokeStyle = isDark() ? 'rgba(196,164,132,.45)' : 'rgba(111,78,55,.5)';
       ctx.lineWidth = 3;
@@ -720,8 +731,8 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
       group.add(sprite);
       var label = textSprite(
         node.place || 'AEA-IRC',
-        'italic 500 28px ' + FONT_SERIF,
-        isDark() ? 'rgba(201,184,164,.7)' : 'rgba(61,46,34,.7)',
+        'italic 500 ' + typePx(28) + 'px ' + FONT_SERIF,
+        labelInk(),
         14
       );
       label.position.set(0, -12, 0);
@@ -745,8 +756,8 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
     if (text.length > 28) text = text.slice(0, 26) + '…';
     var label = textSprite(
       text,
-      '500 24px ' + FONT_BODY,
-      isDark() ? 'rgba(232,244,236,.9)' : 'rgba(18,32,24,.86)',
+      '500 ' + typePx(24) + 'px ' + FONT_BODY,
+      labelInk(),
       Math.min(22, 6 + text.length * 0.55)
     );
     label.position.set(0, -4.2, 0);
@@ -787,9 +798,9 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
   }
 
   function linkColor(link) {
-    if (isSuccession(link)) return isDark() ? 'rgba(196,164,132,.9)' : 'rgba(146,112,72,.85)';
-    if (isReceived(link)) return isDark() ? 'rgba(125,192,160,.42)' : 'rgba(0,112,60,.38)';
-    if (relationOf(link) === 'houses') return isDark() ? 'rgba(46,155,95,.18)' : 'rgba(0,112,60,.22)';
+    if (isSuccession(link)) return isDark() ? 'rgba(196,164,132,.9)' : 'rgba(90,64,48,.8)';
+    if (isReceived(link)) return isDark() ? 'rgba(125,192,160,.42)' : 'rgba(74,74,74,.5)';
+    if (relationOf(link) === 'houses') return isDark() ? 'rgba(46,155,95,.18)' : 'rgba(74,74,74,.5)';
     return 'rgba(0,0,0,0)';
   }
 
@@ -900,13 +911,15 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
     var succession = isSuccession(link);
     var received = isReceived(link);
     var mat = new THREE.LineBasicMaterial({
-      color: succession ? 0xc4a484 : 0x7dc0a0,
+      color: succession
+        ? (isLight() ? 0x5a4030 : 0xc4a484)
+        : (isLight() ? 0x4a4a4a : 0x7dc0a0),
       transparent: true,
       opacity: succession
-        ? (isDark() ? 0.9 : 0.82)
+        ? (isDark() ? 0.9 : 0.8)
         : received
-          ? (isDark() ? 0.38 : 0.42)
-          : (isDark() ? 0.22 : 0.28),
+          ? (isDark() ? 0.38 : 0.5)
+          : (isDark() ? 0.22 : 0.5),
       depthTest: true,
       depthWrite: false
     });
@@ -1643,11 +1656,8 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
     }
   }
 
-  function applyTheme(dark) {
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    try { localStorage.setItem(DARK_KEY, dark ? 'true' : 'false'); } catch (e) {}
-    var meta = document.getElementById('theme-color-meta');
-    if (meta) meta.setAttribute('content', dark ? '#0a140f' : '#e8f2ec');
+  function applyTheme() {
+    var dark = isDark();
     var btn = document.getElementById('kgTheme');
     if (btn) {
       btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
@@ -1665,12 +1675,7 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
 
   function bindChrome() {
     var themeBtn = document.getElementById('kgTheme');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', function () {
-        applyTheme(!isDark());
-      });
-      applyTheme(isDark());
-    }
+    if (themeBtn) themeBtn.hidden = true;
     var webBtn = document.getElementById('kgLayoutWeb');
     var timeBtn = document.getElementById('kgLayoutTimeline');
     if (webBtn) webBtn.addEventListener('click', function () { applyLayout('web'); });
@@ -1900,9 +1905,8 @@ import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26
     if (layout === 'timeline') applyLayout('timeline');
   });
   window.addEventListener('resize', function () { sizeGraph(); }, { passive: true });
-  document.addEventListener('langchange', function () {
-    applyTheme(isDark());
-  });
+  document.addEventListener('langchange', applyTheme);
+  document.addEventListener('sl-settings', applyTheme);
 
   function getJson(url) {
     return fetch(url, { credentials: 'omit', mode: 'cors', cache: 'no-store' }).then(function (res) {

@@ -177,19 +177,19 @@ html.js .sg-fab:not(.is-ready):not(.is-entering){
 .sg-titles{min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
 .sg-name{
   font-family:var(--body);
-  font-size:15px;font-weight:700;letter-spacing:.01em;
+  font-size:0.9375rem;font-weight:700;letter-spacing:.01em;
   color:var(--brand-ivory,#F7F4EF);
 }
 .sg-sub{
   font-family:var(--mono);
-  font-size:10.5px;letter-spacing:.04em;
+  font-size:0.6563rem;letter-spacing:.04em;
   color:rgba(247,244,239,.55);
 }
 .sg-close{
   width:36px;height:36px;flex:none;
   border:0;border-radius:10px;
   background:transparent;color:var(--brand-ivory,#F7F4EF);
-  font-size:22px;line-height:1;cursor:pointer;
+  font-size:1.375rem;line-height:1;cursor:pointer;
   display:grid;place-items:center;
   transition:background .15s ease-out;
 }
@@ -207,7 +207,7 @@ html.js .sg-fab:not(.is-ready):not(.is-entering){
   max-width:92%;
   padding:12px 14px;
   border-radius:16px;
-  font-size:14.5px;line-height:1.55;
+  font-size:0.9063rem;line-height:1.55;
   text-wrap:pretty;
 }
 .sg-bubble--bot{
@@ -243,7 +243,7 @@ html.js .sg-fab:not(.is-ready):not(.is-entering){
   flex:1 1 auto;
   max-width:100%;
   font-family:var(--mono);
-  font-size:11px;letter-spacing:.03em;line-height:1.35;
+  font-size:0.6875rem;letter-spacing:.03em;line-height:1.35;
   padding:8px 12px;
   border-radius:14px;
   border:1px solid #3A5244;
@@ -272,7 +272,7 @@ html.js .sg-fab:not(.is-ready):not(.is-entering){
   border:1.5px solid var(--brand-green,#00703C);
   background:#0E1814;
   color:var(--brand-ivory,#F7F4EF);
-  font-family:var(--body);font-size:14.5px;
+  font-family:var(--body);font-size:0.9063rem;
   outline:none;
   transition:border-color .15s ease-out,box-shadow .15s ease-out;
 }
@@ -305,6 +305,18 @@ html.js .sg-fab:not(.is-ready):not(.is-entering){
     border-radius:18px;
   }
 }
+
+html[data-theme="light"] .sg-panel{
+  background:#f4efe6;
+  color:#3b2a20;
+  border-color:rgba(59,42,32,.22);
+}
+html[data-theme="light"] .sg-head{border-bottom-color:rgba(59,42,32,.14)}
+html[data-theme="light"] .sg-name,
+html[data-theme="light"] .sg-close{color:#3b2a20}
+html[data-theme="light"] .sg-sub{color:rgba(59,42,32,.62)}
+html[data-theme="light"] .sg-close:hover{background:rgba(59,42,32,.08)}
+html[data-theme="light"] .sg-messages{scrollbar-color:rgba(59,42,32,.28) transparent}
 
 @media (prefers-reduced-motion:reduce){
   .sg-fab,.sg-chip,.sg-send,.sg-close,.sg-input{transition:none!important;animation:none!important}

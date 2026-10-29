@@ -6,26 +6,26 @@
   margin-bottom:clamp(24px,4vh,48px);
 }
 .sec-head .kick{
-  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.6875rem;letter-spacing:.16em;text-transform:uppercase;
   font-weight:500;color:var(--accent);margin-bottom:10px;
 }
 .sec-head h2{
   font-family:var(--disp);font-weight:400;text-transform:uppercase;
-  font-size:clamp(28px,4.5vw,56px);line-height:1;color:var(--ink);
+  font-size:clamp(1.75rem,4.5vw,3.5rem);line-height:1;color:var(--ink);
   text-wrap:balance;
 }
 .sec-head .meta{
   margin-top:12px;max-width:52ch;color:var(--meta);
-  font-size:clamp(15px,1.15vw,18px);line-height:1.55;
+  font-size:clamp(0.9375rem,1.15vw,1.125rem);line-height:1.55;
   text-wrap:pretty;
 }
 
 /* Sulyap Lasalyano — EDUCATION-style portfolio strip (#about-sulyap-lasalyano) */
 .nx.nx-edu{
-  --nx-edu-bg:#18120e;
-  --nx-edu-fg:#f2efe8;
-  --nx-edu-muted:#c9b8a4;
-  --nx-edu-line:rgba(237,228,216,.14);
+  --nx-edu-bg:var(--card);
+  --nx-edu-fg:var(--ink);
+  --nx-edu-muted:var(--meta);
+  --nx-edu-line:var(--line);
   --nx-edu-dash:var(--brand-green);
   position:relative;isolation:isolate;overflow:hidden;
   margin:0;padding-inline:0;
@@ -95,7 +95,7 @@
   margin:0;letter-spacing:0;
 }
 .nx.nx-edu .nx-edu-cats{
-  margin:0;font-family:var(--mono);font-size:clamp(10px,.75vw,12px);
+  margin:0;font-family:var(--mono);font-size:clamp(0.625rem,.75vw,0.75rem);
   font-weight:500;letter-spacing:.14em;text-transform:uppercase;
   color:var(--nx-edu-muted);white-space:nowrap;
 }
@@ -124,9 +124,9 @@
   margin:0 0 1em;
   max-width:none;
   font-family:var(--body);
-  font-size:clamp(15px,1.2vw,17.5px);
+  font-size:clamp(0.9375rem,1.2vw,1.0938rem);
   line-height:1.68;
-  color:rgba(242,239,232,.86);
+  color:var(--nx-edu-fg);
   text-align:left;
   text-wrap:pretty;
 }
@@ -182,7 +182,7 @@
   margin:0 0 clamp(14px,2vw,20px);
   font-family:var(--mono);
   font-weight:700;
-  font-size:clamp(11px,.85vw,13px);
+  font-size:clamp(0.6875rem,.85vw,0.8125rem);
   letter-spacing:.14em;
   text-transform:uppercase;
   color:var(--nx-edu-muted);
@@ -212,21 +212,21 @@
 .nx.nx-edu .nx-edu-card-id{min-width:0;flex:1}
 .nx.nx-edu .nx-edu-card-name{
   margin:0;font-family:var(--body);font-weight:700;
-  font-size:clamp(15px,1.15vw,17px);line-height:1.25;
+  font-size:clamp(0.9375rem,1.15vw,1.0625rem);line-height:1.25;
   color:var(--nx-edu-fg);text-wrap:balance;
 }
 .nx.nx-edu .nx-edu-card-meta{
-  margin:4px 0 0;max-width:none;font-size:12.5px;line-height:1.4;
+  margin:4px 0 0;max-width:none;font-size:0.7813rem;line-height:1.4;
   color:var(--nx-edu-muted);
 }
 .nx.nx-edu .nx-edu-card-role{
   margin:6px 0 0;font-family:var(--body);font-weight:700;
-  font-size:clamp(14.5px,1.1vw,16px);line-height:1.3;
+  font-size:clamp(0.9063rem,1.1vw,1rem);line-height:1.3;
   color:var(--nx-edu-fg);text-wrap:balance;
 }
 .nx.nx-edu .nx-edu-card-body{
-  margin:0;max-width:none;font-size:14.5px;line-height:1.55;
-  color:rgba(242,239,232,.78);text-wrap:pretty;
+  margin:0;max-width:none;font-size:0.9063rem;line-height:1.55;
+  color:var(--nx-edu-fg);text-wrap:pretty;
 }
 .nx.nx-edu .nx-edu-steps{
   list-style:none;margin:6px 0 0;padding:0;
@@ -235,20 +235,20 @@
 }
 .nx.nx-edu .nx-edu-steps li{
   position:relative;padding-left:1.55em;
-  font-size:13.5px;line-height:1.5;
-  color:rgba(242,239,232,.74);
+  font-size:0.8438rem;line-height:1.5;
+  color:var(--nx-edu-fg);
   text-wrap:pretty;
   counter-increment:nx-step;
 }
 .nx.nx-edu .nx-edu-steps li::before{
   content:counter(nx-step);
   position:absolute;left:0;top:.05em;
-  font-family:var(--mono);font-size:11px;font-weight:700;
+  font-family:var(--mono);font-size:0.6875rem;font-weight:700;
   letter-spacing:.04em;color:var(--nx-edu-dash);
 }
 .nx.nx-edu .nx-edu-card-tip{
   margin:8px 0 0;max-width:none;
-  font-size:13px;line-height:1.5;
+  font-size:0.8125rem;line-height:1.5;
   color:var(--nx-edu-muted);text-wrap:pretty;
   font-style:italic;
 }
@@ -263,7 +263,7 @@
   background:rgba(0,112,60,.18);
   color:var(--nx-edu-fg);
   font-family:var(--body);font-weight:400;
-  font-size:14px;line-height:1.2;
+  font-size:0.875rem;line-height:1.2;
   letter-spacing:.02em;
   text-transform:none;
   text-decoration:none;
@@ -314,7 +314,7 @@
   margin:0;display:inline;
   font-family:var(--mono);
   font-weight:700;
-  font-size:clamp(10px,.75vw,12px);
+  font-size:clamp(0.625rem,.75vw,0.75rem);
   letter-spacing:.14em;
   text-transform:uppercase;
   color:var(--nx-edu-muted);
@@ -343,9 +343,9 @@
   gap:clamp(16px,2.5vw,28px);
 }
 .nx.nx-edu .nx-edu-also-list li{
-  font-size:clamp(13px,1.05vw,14.5px);
+  font-size:clamp(0.8125rem,1.05vw,0.9063rem);
   line-height:1.55;
-  color:rgba(242,239,232,.68);
+  color:var(--nx-edu-muted);
   text-wrap:pretty;
   min-width:0;
 }
@@ -353,13 +353,13 @@
   display:block;
   margin-bottom:4px;
   font-weight:700;
-  color:rgba(242,239,232,.82);
+  color:var(--nx-edu-fg);
 }
 .nx.nx-edu .nx-edu-credit{
   margin:clamp(28px,4vw,40px) 0 0;
   max-width:none;
   width:100%;
-  font-size:clamp(12.5px,1vw,13.5px);
+  font-size:clamp(0.7813rem,1vw,0.8438rem);
   line-height:1.55;
   color:var(--nx-edu-muted);
   text-wrap:pretty;
@@ -368,7 +368,7 @@
   margin:clamp(16px,2.5vw,22px) 0 0;
   max-width:none;
   width:100%;
-  font-size:clamp(13px,1.05vw,14.5px);
+  font-size:clamp(0.8125rem,1.05vw,0.9063rem);
   line-height:1.55;
   /* Same muted gray as thesis credit */
   color:var(--nx-edu-muted);
@@ -381,7 +381,7 @@
 }
 .nx.nx-edu .nx-edu-also .nx-edu-inspire .nx-edu-cats-link:hover,
 .nx.nx-edu .nx-edu-also .nx-edu-inspire .nx-edu-cats-link:focus-visible{
-  color:rgba(242,239,232,.78);
+  color:var(--nx-edu-fg);
   border-bottom-color:rgba(154,149,140,.75);
 }
 
@@ -405,12 +405,18 @@
   .nx.nx-edu a.nx-edu-cta:focus-visible .nx-edu-cta-arrow{transform:none}
 }
 
+html[data-theme="light"] .nx.nx-edu{
+  --nx-edu-fg:#3b2a20;
+  --nx-edu-muted:#3b2a20;
+  color:#3b2a20;
+}
+
 .skipto{
   position:fixed;z-index:62;left:50%;bottom:clamp(46px,8vh,104px);
   display:flex;align-items:center;gap:11px;cursor:pointer;white-space:nowrap;
-  font-family:var(--mono);font-size:clamp(10.5px,.82vw,12.5px);font-weight:500;
+  font-family:var(--mono);font-size:clamp(0.6563rem,.82vw,0.7813rem);font-weight:500;
   letter-spacing:.13em;text-transform:uppercase;
-  background:var(--card);color:var(--cream);
+  background:var(--card);color:var(--ink);
   border:2px solid var(--pill-line);border-radius:99px;
   padding:12px 20px;min-height:44px;box-shadow:0 12px 30px rgba(0,30,15,.28);
   opacity:0;pointer-events:none;translate:-50% 14px;

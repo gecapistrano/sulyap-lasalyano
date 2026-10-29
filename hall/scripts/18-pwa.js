@@ -273,9 +273,15 @@ function mount() {
   addEventListener('online', () => setOffline(false))
   document.addEventListener('langchange', paint)
 
-  const footer = document.querySelector('.site-footer .f-tile')
-  if (!footer) return
-  footer.append(tools)
+  const attachTools = () => {
+    const slot = document.getElementById('settingsPwa')
+    if (!slot) return false
+    slot.append(tools)
+    return true
+  }
+  if (!attachTools()) {
+    document.addEventListener('sl-settings-ready', attachTools, { once: true })
+  }
   document.addEventListener('catalogarchived', () => {
     langNote.hidden = false
     paint()

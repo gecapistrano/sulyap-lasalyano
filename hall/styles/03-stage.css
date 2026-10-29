@@ -2,17 +2,17 @@
 
 .about-dlsu-presidents-memorabilia{
   /* Keep in sync with .hero --hero-fade for a seamless handoff */
-  --ag-bg:#122018;
+  --ag-bg:var(--sec-bg);
   position:relative;
   background:var(--ag-bg);
-  color:var(--cream);
+  color:var(--ink);
   padding:clamp(56px,10vh,120px) var(--gut) clamp(48px,8vh,96px);
 }
 .about-dlsu-presidents-memorabilia-inner{width:min(100%,820px);margin:0 auto}
 .ag-copy{
   font-size:clamp(1.05rem,2.2vw,1.35rem);
   line-height:1.75;
-  color:rgba(247,244,239,.88);
+  color:var(--ink);
   max-width:62ch;
   margin:0 0 clamp(40px,7vh,72px);
   text-align:justify;
@@ -26,7 +26,7 @@
   line-height:.78;
   float:left;
   margin:.08em .12em 0 0;
-  color:#EDE4D8;
+  color:var(--ink);
 }
 
 /* Endless president-portrait marquee (right → left), drag to scrub — full-bleed past section gut */
@@ -82,11 +82,11 @@
 .marquee-name{
   display:block;width:100%;
   font-family:var(--body);
-  font-size:clamp(11px,1.35vw,13px);
+  font-size:clamp(0.6875rem,1.35vw,0.8125rem);
   font-weight:500;line-height:1.25;
   letter-spacing:.01em;text-align:center;
   text-wrap:balance;
-  color:rgba(247,244,239,.88);
+  color:var(--ink);
 }
 @keyframes marquee-rtl{
   from{transform:translate3d(0,0,0)}

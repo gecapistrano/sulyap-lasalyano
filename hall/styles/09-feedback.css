@@ -43,10 +43,26 @@ html.js:not(.pre-gone) .hero{
   transition:scale .4s cubic-bezier(.32,.72,0,1);
 }
 .pre-meta{
-  font-family:var(--mono);font-size:clamp(14px,1.6vw,17px);letter-spacing:.1em;text-transform:uppercase;
+  font-family:var(--mono);font-size:clamp(0.875rem,1.6vw,1.0625rem);letter-spacing:.1em;text-transform:uppercase;
   color:rgba(247,244,239,.72);font-variant-numeric:tabular-nums;
 }
-html.loading .sheet *{animation-play-state:paused!important}}
+html.loading .sheet *{animation-play-state:paused!important}
+html[data-theme="light"].js .pre{
+  background:#e9e7e3;color:#3a3a3a;
+}
+html[data-theme="light"].js:not(.pre-gone),
+html[data-theme="light"].js:not(.pre-gone) body,
+html[data-theme="light"].js:not(.pre-gone) .sheet{
+  background:#e9e7e3 !important;
+  color:#3a3a3a;
+}
+html[data-theme="light"] .pre-logo,
+html[data-theme="light"] .pre-logo-img{
+  background:#e9e7e3;
+}
+html[data-theme="light"] .pre-rail{background:rgba(58,58,58,.2)}
+html[data-theme="light"] .pre-fill{background:#3a3a3a}
+html[data-theme="light"] .pre-meta{color:#3a3a3a}
 @media (prefers-reduced-motion:reduce){
   html.js .pre{transition:opacity .01s linear,visibility .01s linear}
   .pre-fill{transition:none}
@@ -63,7 +79,7 @@ html.loading .sheet *{animation-play-state:paused!important}}
   border:1.5px solid var(--pill-line);border-left:3px solid var(--accent);
   border-radius:14px;padding:13px 15px;
   box-shadow:0 14px 34px rgba(0,0,0,.38);
-  font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;line-height:1.55;
+  font-family:var(--mono);font-size:0.7188rem;letter-spacing:.05em;line-height:1.55;
   animation:toast-in .32s cubic-bezier(.16,1,.3,1);
 }
 .toast.ok{border-left-color:var(--green)}
@@ -86,7 +102,7 @@ html.loading .sheet *{animation-play-state:paused!important}}
 }
 .art.img-fail::after,.photo.img-fail::after{
   content:attr(data-fail);
-  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.625rem;letter-spacing:.14em;text-transform:uppercase;
   color:var(--meta);text-align:center;padding:12px;
 }
 
@@ -94,7 +110,7 @@ html.loading .sheet *{animation-play-state:paused!important}}
   position:relative;z-index:1;
   margin:0;padding:14px clamp(20px,4vw,64px);
   background:var(--accent);color:#fff;
-  font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;line-height:1.6;
+  font-family:var(--mono);font-size:0.7188rem;letter-spacing:.05em;line-height:1.6;
 }
 html.js .nojs{display:none}
 .nojs a{color:#fff;text-underline-offset:3px}

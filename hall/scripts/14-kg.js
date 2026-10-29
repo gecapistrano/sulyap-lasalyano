@@ -111,15 +111,16 @@
   }
 
   function drawRoom(px, py){
+    if(isLight()) return;
     var cx = w * (0.5 + (px - 0.5) * 0.04);
     var cy = h * (0.38 + (py - 0.42) * 0.03);
 
     /* Soft volumetric core — green room depth */
     var core = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.55);
     if(isLight()){
-      core.addColorStop(0, 'rgba(0,112,60,0.12)');
-      core.addColorStop(0.35, 'rgba(196,164,132,0.08)');
-      core.addColorStop(0.7, 'rgba(247,244,239,0.04)');
+      core.addColorStop(0, 'rgba(80,80,80,0.12)');
+      core.addColorStop(0.35, 'rgba(120,120,120,0.08)');
+      core.addColorStop(0.7, 'rgba(200,200,200,0.04)');
       core.addColorStop(1, 'rgba(0,0,0,0)');
     } else {
       core.addColorStop(0, 'rgba(30,90,58,0.22)');
@@ -178,8 +179,8 @@
       my = (p.y + (pointer.y - 0.42) * 0.02) * h;
       var g = ctx.createRadialGradient(mx, my, 0, mx, my, p.r * pulse);
       if(isLight()){
-        g.addColorStop(0, 'rgba(0,112,60,' + (p.a * 0.55 * pulse) + ')');
-        g.addColorStop(0.55, 'rgba(196,164,132,' + (p.a * 0.22 * pulse) + ')');
+        g.addColorStop(0, 'rgba(90,90,90,' + (p.a * 0.55 * pulse) + ')');
+        g.addColorStop(0.55, 'rgba(140,140,140,' + (p.a * 0.22 * pulse) + ')');
         g.addColorStop(1, 'rgba(0,0,0,0)');
       } else {
         g.addColorStop(0, 'rgba(46,155,95,' + (p.a * pulse) + ')');
@@ -207,7 +208,7 @@
       my = (p.y + (pointer.y - 0.42) * 0.015 * p.z) * h;
       ctx.beginPath();
       ctx.fillStyle = isLight()
-        ? 'rgba(0,112,60,' + (alpha * 0.55) + ')'
+        ? 'rgba(90,90,90,' + (alpha * 0.55) + ')'
         : 'rgba(232,244,236,' + alpha + ')';
       ctx.arc(mx, my, p.r, 0, Math.PI * 2);
       ctx.fill();

@@ -10,21 +10,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=11">
 <link rel="manifest" href="/site.webmanifest?v=2">
-<meta name="theme-color" content="#0a140f">
+<meta name="theme-color" content="#0a140f" id="theme-color-meta">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sulyap">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<script src="/scripts/06-theme.js?v=3"></script>
 <link rel="stylesheet" href="/styles/00-fonts.css">
-<link rel="stylesheet" href="/styles/15-pwa.css?v=5">
-<script>
-(function(){
-  try{ localStorage.removeItem('pm-theme'); }catch(e){}
-  document.documentElement.setAttribute('data-theme', 'dark');
-})();
-</script>
+<link rel="stylesheet" href="/styles/15-pwa.css?v=7">
 <style>
 html.pres-booting,html.pres-booting body{background:#000}
+html[data-theme="light"].pres-booting,html[data-theme="light"].pres-booting body{background:#e9e7e3}
 html.pres-booting #slNavLoad{display:flex!important;opacity:1!important;pointer-events:auto}
 </style>
 <script>
@@ -51,9 +47,9 @@ html.pres-booting #slNavLoad{display:flex!important;opacity:1!important;pointer-
   }, 2800);
 })();
 </script>
-<link rel="stylesheet" href="/styles/01-tokens.css?v=17">
+<link rel="stylesheet" href="/styles/01-tokens.css?v=18">
 <link rel="stylesheet" href="/styles/13-page-tx.css?v=8">
-<link rel="stylesheet" href="/styles/13-presidents.css?v=24">
+<link rel="stylesheet" href="/styles/13-presidents.css?v=25">
 <link rel="stylesheet" href="/styles/14-sheet-related.css?v=3">
 <script defer src="/scripts/02-i18n.js?v=119"></script>
 <script defer src="/scripts/09-a11y.js?v=2"></script>
@@ -65,7 +61,7 @@ html.pres-booting #slNavLoad{display:flex!important;opacity:1!important;pointer-
 }
 </script>
 <script type="module" src="/scripts/16-presidents.js?v=48"></script>
-<script type="module" src="/scripts/18-pwa.js?v=4"></script>
+<script type="module" src="/scripts/18-pwa.js?v=5"></script>
 <script defer src="/scripts/16-page-tx.js?v=22"></script>
 </head>
 <body class="pres-page is-booting">

@@ -1875,6 +1875,7 @@
   };
 
   var I18N_ENABLED = false;
+  window.I18N_ENABLED = I18N_ENABLED;
   var LANGS = ["en","fil","es","zh"];
   var LANG_META = {
     en:{abbr:"EN", label:"English", toast:"Switched to English", html:"en"},

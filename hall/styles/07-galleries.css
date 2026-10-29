@@ -82,7 +82,7 @@
   margin-top:clamp(24px,3.5vh,36px);display:inline-flex;align-items:center;gap:12px;min-height:50px;
   padding:0 24px;cursor:pointer;background:transparent;color:#fff;
   border:1.5px solid rgba(255,255,255,.5);border-radius:99px;
-  font-family:var(--serif);font-size:clamp(12px,1.35vw,14px);letter-spacing:.1em;text-transform:uppercase;
+  font-family:var(--serif);font-size:clamp(0.75rem,1.35vw,0.875rem);letter-spacing:.1em;text-transform:uppercase;
   transition:background .18s ease-out,color .18s ease-out;
 }
 .to-top:hover,.to-top:focus-visible{background:#fff;color:#00703C}
@@ -92,7 +92,7 @@
 .site-footer > .copy{
   position:relative;z-index:1;
   width:100%;margin-top:auto;padding-top:clamp(28px,5vh,48px);
-  font-family:var(--mono);font-size:clamp(10px,1.1vw,11px);
+  font-family:var(--mono);font-size:clamp(0.625rem,1.1vw,0.6875rem);
   letter-spacing:.1em;text-transform:uppercase;color:var(--cream-dim);
 }
 @media (max-width:640px){

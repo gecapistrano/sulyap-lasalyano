@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url'
 
 const hall = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pwa = readFileSync(join(hall, 'scripts/18-pwa.js'), 'utf8')
-assert.match(pwa, /\.site-footer \.f-tile/)
+assert.match(pwa, /settingsPwa/)
+assert.match(pwa, /sl-settings-ready/)
+assert.doesNotMatch(pwa, /\.site-footer \.f-tile/)
 assert.doesNotMatch(pwa, /kg-shell/)
 assert.doesNotMatch(pwa, /pres-shell/)
 assert.doesNotMatch(pwa, /scan-shell/)

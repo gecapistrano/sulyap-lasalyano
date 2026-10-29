@@ -36,7 +36,7 @@
   font-weight:700;
   letter-spacing:.14em;
   text-transform:uppercase;
-  color:rgba(196,164,132,.82);
+  color:var(--meta);
 }
 .sheet-owner__year-value{
   font-size:.95rem;
@@ -56,14 +56,14 @@
   font-weight:700;
   letter-spacing:.16em;
   text-transform:uppercase;
-  color:#86efac;
+  color:var(--accent);
   text-align:center;
 }
 .sheet-related__title::before,
 .sheet-related__title::after{
   content:" — ";
   letter-spacing:.06em;
-  color:rgba(196,164,132,.5);
+  color:var(--meta);
 }
 .sheet-related__group{ margin:0 0 .85rem; }
 .sheet-related__label{
@@ -149,5 +149,22 @@
   font-size:.72rem;
   font-weight:800;
   letter-spacing:.04em;
-  color:#86efac;
+  color:var(--accent);
+}
+html[data-theme="light"] .sheet-related__item{
+  background:rgba(59,42,32,.06);
+  color:#3b2a20;
+  border-color:rgba(59,42,32,.22);
+}
+html[data-theme="light"] .sheet-related__item:hover,
+html[data-theme="light"] .sheet-related__item:focus-visible{
+  background:rgba(59,42,32,.1);
+  border-color:rgba(59,42,32,.35);
+}
+html[data-theme="light"] .sheet-related__title,
+html[data-theme="light"] .sheet-related__label,
+html[data-theme="light"] .sheet-related__code,
+html[data-theme="light"] .sheet-owner__kicker,
+html[data-theme="light"] .sheet-owner__year-value{
+  color:#3b2a20;
 }

@@ -6,11 +6,14 @@
 const MODEL_ASSET_VERSION = 'v147-yolov8s-20261022'
 /** Site-root absolute paths (not import.meta) so /scan rewrite and local servers resolve the same. */
 const MODEL_URL = `/models/model.onnx?v=${MODEL_ASSET_VERSION}`
+const MODEL_INT8_URL = '/models/model-int8.onnx?v=v147-yolov8s-int8-20261029'
 const LABELS_URL = `/models/labels.txt?v=${MODEL_ASSET_VERSION}`
 const WASM_PATHS = '/vendor/onnxruntime-web/'
 const ORT_WASM_JS = `${WASM_PATHS.endsWith('/') ? WASM_PATHS : `${WASM_PATHS}/`}ort-wasm-simd-threaded.mjs`
 /** Reject truncated / missing ONNX copies (full YOLOv8 det export is ~12MB). */
 const MIN_MODEL_BYTES = 1_000_000
+const MODEL_FP32_PROGRESS_BYTES = 45 * 1024 * 1024
+const MODEL_INT8_PROGRESS_BYTES = 12 * 1024 * 1024
 
 export const MODEL_INPUT_SIZE = 640
 const SIGNAL_INPUT_SIZE = 224
@@ -58,12 +61,17 @@ function drawVideoToCanvas(ctx, videoEl, destW, destH, zoom = 1) {
 }
 
 let sessionPromise = null
+let loadedModelKind = null
 let modelCanvas = null
 let signalCanvas = null
 let classNamesPromise = null
 /** Single flight: ONNX WASM + weights download + labels + optional warmup overlap with splash. */
 let preloadPromise = null
 let ortPromise = null
+
+export function getLoadedModelKind() {
+  return loadedModelKind
+}
 
 function formatLoadError(stage, detail) {
   const msg = detail instanceof Error ? detail.message : String(detail || 'unknown error')
@@ -165,9 +173,13 @@ async function matchScanCache(url) {
   }
 }
 
-async function arrayBufferFromResponse(res) {
+function expectedProgressBytes(url) {
+  return url === MODEL_INT8_URL ? MODEL_INT8_PROGRESS_BYTES : MODEL_FP32_PROGRESS_BYTES
+}
+
+async function arrayBufferFromResponse(res, url) {
   if (!res?.ok && res?.status !== 206) {
-    throw formatLoadError(`HTTP ${res?.status || 0} for ${MODEL_URL}`, res?.statusText || 'not ok')
+    throw formatLoadError(`HTTP ${res?.status || 0} for ${url}`, res?.statusText || 'not ok')
   }
   const total = Number(res.headers.get('content-length') || 0)
   if (!res.body?.getReader) {
@@ -179,6 +191,7 @@ async function arrayBufferFromResponse(res) {
   const known = Number.isFinite(total) && total > 0
   const chunks = known ? null : []
   const out = known ? new Uint8Array(total) : null
+  const expectedBytes = expectedProgressBytes(url)
   let received = 0
   while (true) {
     const { done, value } = await reader.read()
@@ -187,7 +200,7 @@ async function arrayBufferFromResponse(res) {
     if (out) {
       const next = received + value.byteLength
       if (next > out.byteLength) {
-        throw formatLoadError(`fetch overflow for ${MODEL_URL}`, `${next} > ${out.byteLength}`)
+        throw formatLoadError(`fetch overflow for ${url}`, `${next} > ${out.byteLength}`)
       }
       out.set(value, received)
     } else {
@@ -195,7 +208,7 @@ async function arrayBufferFromResponse(res) {
     }
     received += value.byteLength
     if (known) reportModelProgress(received / total)
-    else reportModelProgress(Math.min(0.99, received / (45 * 1024 * 1024)))
+    else reportModelProgress(Math.min(0.99, received / expectedBytes))
   }
   reportModelProgress(1)
   if (out) {
@@ -210,23 +223,24 @@ async function arrayBufferFromResponse(res) {
   return packed.buffer
 }
 
-async function fetchModelArrayBuffer() {
-  const res = await fetch(MODEL_URL)
-  const buf = await arrayBufferFromResponse(res)
+async function fetchModelArrayBuffer(url) {
+  const res = await fetch(url)
+  const buf = await arrayBufferFromResponse(res, url)
   if (buf.byteLength < MIN_MODEL_BYTES) {
     throw formatLoadError(
-      `asset too small: ${MODEL_URL} (${buf.byteLength} bytes)`,
+      `asset too small: ${url} (${buf.byteLength} bytes)`,
       `expected ≥ ${MIN_MODEL_BYTES}`,
     )
   }
   return buf
 }
 
-async function loadModelArrayBuffer() {
-  const cached = await matchScanCache(MODEL_URL)
+async function loadModelArrayBuffer(url) {
+  const cached = await matchScanCache(url)
   if (cached) {
+    let buf = null
     try {
-      const buf = await cached.arrayBuffer()
+      buf = await cached.arrayBuffer()
       if (buf.byteLength >= MIN_MODEL_BYTES) {
         reportModelProgress(1)
         return buf
@@ -234,6 +248,7 @@ async function loadModelArrayBuffer() {
     } catch {
       /* Fall through to network. */
     }
+    buf = null
   }
   let lastErr
   for (let attempt = 0; attempt <= MODEL_FETCH_RETRY_MS.length; attempt += 1) {
@@ -242,12 +257,12 @@ async function loadModelArrayBuffer() {
       await sleep(MODEL_FETCH_RETRY_MS[attempt - 1])
     }
     try {
-      return await fetchModelArrayBuffer()
+      return await fetchModelArrayBuffer(url)
     } catch (err) {
       lastErr = err
     }
   }
-  throw formatLoadError(`fetch failed for ${MODEL_URL}`, lastErr)
+  throw formatLoadError(`fetch failed for ${url}`, lastErr)
 }
 
 async function getOrt() {
@@ -290,31 +305,46 @@ function ensureCanvas(kind = 'model') {
   return modelCanvas
 }
 
-async function createInferenceSession(ort, modelBuffer) {
+async function createInferenceSession(ort, modelBuffer, url) {
   const safariLike = isIosOrSafari()
   const wasmOpts = {
     executionProviders: ['wasm'],
     graphOptimizationLevel: safariLike ? 'basic' : 'all',
+    enableCpuMemArena: false,
+    enableMemPattern: false,
   }
   try {
     return await ort.InferenceSession.create(modelBuffer, wasmOpts)
   } catch (wasmErr) {
     if (safariLike) {
-      throw formatLoadError(`InferenceSession.create failed for ${MODEL_URL}`, wasmErr)
+      throw formatLoadError(`InferenceSession.create failed for ${url}`, wasmErr)
     }
     try {
       return await ort.InferenceSession.create(modelBuffer, {
         executionProviders: ['webgpu', 'wasm'],
         graphOptimizationLevel: 'all',
+        enableCpuMemArena: false,
+        enableMemPattern: false,
       })
     } catch (webgpuErr) {
       const primary = wasmErr instanceof Error ? wasmErr.message : String(wasmErr)
       const secondary = webgpuErr instanceof Error ? webgpuErr.message : String(webgpuErr)
       throw formatLoadError(
-        `InferenceSession.create failed for ${MODEL_URL}`,
+        `InferenceSession.create failed for ${url}`,
         `${primary} (webgpu fallback: ${secondary})`,
       )
     }
+  }
+}
+
+async function createSessionFromUrl(ort, url, kind) {
+  let modelBuffer = await loadModelArrayBuffer(url)
+  try {
+    const session = await createInferenceSession(ort, modelBuffer, url)
+    loadedModelKind = kind
+    return session
+  } finally {
+    modelBuffer = null
   }
 }
 
@@ -322,10 +352,21 @@ async function getSession() {
   if (sessionPromise) return sessionPromise
   sessionPromise = (async () => {
     await probeScanAssets()
-    const [ort, modelBuffer] = await Promise.all([getOrt(), loadModelArrayBuffer()])
-    return createInferenceSession(ort, modelBuffer)
+    const ort = await getOrt()
+    if (isIosOrSafari()) {
+      return createSessionFromUrl(ort, MODEL_INT8_URL, 'int8')
+    }
+    try {
+      return await createSessionFromUrl(ort, MODEL_URL, 'fp32')
+    } catch (err) {
+      if (typeof console !== 'undefined' && console.warn) {
+        console.warn('[rdClassifier] fp32 failed, falling back to int8', err)
+      }
+      return createSessionFromUrl(ort, MODEL_INT8_URL, 'int8')
+    }
   })().catch((err) => {
     sessionPromise = null
+    loadedModelKind = null
     throw err
   })
   return sessionPromise

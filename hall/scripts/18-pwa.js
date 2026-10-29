@@ -1,4 +1,4 @@
-import { clearModelCache, countModelCache, countPackCached, MODEL_CACHE, SCAN_CACHE, SCAN_URLS } from './pwa-cache.mjs?v=3'
+import { clearModelCache, countModelCache, countPackCached, MODEL_CACHE, SCAN_CACHE, SCAN_URLS } from './pwa-cache.mjs?v=4'
 
 function t(key, fallback) {
   if (typeof window.pmLookup === 'function') {

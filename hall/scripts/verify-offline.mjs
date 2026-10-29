@@ -199,6 +199,12 @@ try {
     `fetch('/models/model.onnx?v=v147-yolov8s-20261022').then(async (res) => ({ ok: res.ok, n: (await res.arrayBuffer()).byteLength }))`,
   )
   if (!onnx.ok || onnx.n < 1000000) throw new Error(`offline onnx failed ${JSON.stringify(onnx)}`)
+  const onnxInt8 = await evaluate(
+    page,
+    sessionId,
+    `fetch('/models/model-int8.onnx?v=v147-yolov8s-int8-20261029').then(async (res) => ({ ok: res.ok, n: (await res.arrayBuffer()).byteLength }))`,
+  )
+  if (!onnxInt8.ok || onnxInt8.n < 1000000) throw new Error(`offline onnx int8 failed ${JSON.stringify(onnxInt8)}`)
   await open('/knowledge-graph', 'Knowledge Graph')
   let kgReady = false
   let kgState = null

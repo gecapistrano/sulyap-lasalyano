@@ -17,7 +17,7 @@ const SIGNAL_INPUT_SIZE = 224
 /** Discard degenerate frames below this peak class probability on the best anchor. */
 const DETECTION_SCORE_FLOOR = 0.04
 /** Candidate floor for YOLO boxes (tracking may still require a stronger lock before UI). */
-const LIVE_BOX_SCORE_FLOOR = 0.25
+const LIVE_BOX_SCORE_FLOOR = 0.18
 const LIVE_NMS_IOU = 0.45
 const LIVE_MAX_DETECTIONS = 5
 const DEFAULT_CLASS_NAMES = ['RD244', 'RD246']

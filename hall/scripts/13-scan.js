@@ -9,7 +9,7 @@ import {
   mapModelBoxToOverlayPercent,
   MODEL_INPUT_SIZE,
   preloadRdScanner,
-} from './scan/rd-classifier.js?v=5'
+} from './scan/rd-classifier.js?v=6'
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
 import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=9'
@@ -21,7 +21,7 @@ import {
   translateCatalogFields,
 } from './catalog-translate.mjs?v=3'
 
-const MIN_CANDIDATE_CONFIDENCE = 0.32
+const MIN_CANDIDATE_CONFIDENCE = 0.25
 const MIN_LOCK_CONFIDENCE = 0.55
 const MIN_LOCK_MARGIN = 0.12
 const LOCK_HITS = 3

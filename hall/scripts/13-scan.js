@@ -8,8 +8,9 @@ import {
   getRdModelClasses,
   mapModelBoxToOverlayPercent,
   MODEL_INPUT_SIZE,
+  nmsDetections,
   preloadRdScanner,
-} from './scan/rd-classifier.js?v=7'
+} from './scan/rd-classifier.js?v=8'
 import { createScanZoom, nextZoomStep } from './scan/zoom-control.mjs?v=2'
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
 import { accessionCodesFromLabel, catalogModelSrc } from './catalog-models.js?v=9'
@@ -50,6 +51,7 @@ const TRACK_TAU_FREE_MS = 26
 const PREDICT_MAX_MS = 240
 const VEL_SMOOTH = 0.62
 const SCAN_TIP_KEYS = ['scan.tip1', 'scan.tip2', 'scan.tip3', 'scan.tip4']
+const CENTER_CROP_FRAC = 0.6
 
 /** English fallbacks for camera overlay copy (resolved via t() on every render / langchange). */
 const CAMERA_MSG_FALLBACKS = {
@@ -339,12 +341,14 @@ function fallbackOverlay(tracks, now) {
   for (const tr of tracks || []) {
     if ((tr.miss || 0) > 0 || !isBoxOnModelScreen(tr.display || tr.box)) continue
     if (now - Number(tr.firstSeenAt || now) < POSSIBLE_MATCH_WAIT_MS) continue
-    const score = Number(tr.bestScore ?? tr.confidence ?? 0)
-    if (!best || score > Number(best.bestScore ?? best.confidence ?? 0)) best = tr
+    const live = Number(tr.confidence ?? 0)
+    if (!best || live > Number(best.confidence ?? 0)) best = tr
   }
   if (!best) return { dets: [], zoomHint: false }
   const score = Number(best.bestScore ?? best.confidence ?? 0)
-  if (score >= POSSIBLE_MATCH_SCORE) return { dets: [{ ...best, possible: true }], zoomHint: false }
+  if (score >= POSSIBLE_MATCH_SCORE) {
+    return { dets: [{ ...best, possible: true, className: best.className }], zoomHint: false }
+  }
   return { dets: [], zoomHint: true }
 }
 
@@ -1486,6 +1490,7 @@ function initScanPage() {
     state.tracks = []
     state.liveDetections = []
     lastMotionSample = null
+    let cropPass = false
     if (state.cameraState !== 'granted' || state.mode !== 'SCANNING') return
 
     const scheduleNext = (delayMs = INFERENCE_GAP_MS) => {
@@ -1531,27 +1536,52 @@ function initScanPage() {
           return
         }
         const capturedAt = performance.now()
-        const pred = await classifyRdItemsFrame(video, {
-          zoom: previewZoomRef.current,
-        })
+        const zoom = previewZoomRef.current
+        const runCrop = cropPass
+        cropPass = !cropPass
+        const pred = await classifyRdItemsFrame(video, { zoom })
         if (!pred) {
           state.tracks = smoothDetectionTracks(state.tracks, [], state.knownClasses, capturedAt)
           applyFallbackOverlay(capturedAt)
           nextDelay = nextInferenceGap(video, state.liveDetections.length > 0)
           return
         }
+        let detections = pred.detections || []
+        if (runCrop && !state.loopCancelled) {
+          const cropPred = await classifyRdItemsFrame(video, {
+            zoom,
+            cropFrac: CENTER_CROP_FRAC,
+            rejectFullFrame: false,
+          })
+          const size = MODEL_INPUT_SIZE
+          const cropW = size * CENTER_CROP_FRAC
+          const cropH = size * CENTER_CROP_FRAC
+          const cropX = (size - cropW) / 2
+          const cropY = (size - cropH) / 2
+          const mapped = (cropPred?.detections || []).map((det) => ({
+            ...det,
+            box: {
+              cx: cropX + det.box.cx * cropW / size,
+              cy: cropY + det.box.cy * cropH / size,
+              w: det.box.w * cropW / size,
+              h: det.box.h * cropH / size,
+            },
+          }))
+          detections = nmsDetections([...detections, ...mapped])
+        }
+        const top = detections[0]
         const yoloDetScores = pred.scoreKind === 'yolo-det'
-        const topConf = Number(pred.confidence ?? 0)
+        const topConf = Number(top?.confidence ?? pred.confidence ?? 0)
         const needsHandCheck = !yoloDetScores || topConf < HAND_REJECT_MAX_CONFIDENCE
         const frameSignals = needsHandCheck
-          ? analyzeFrameSignals(video, previewZoomRef.current)
+          ? analyzeFrameSignals(video, zoom)
           : null
         const looksHandLike =
           frameSignals &&
           frameSignals.skinRatio >= HANDLIKE_SKIN_RATIO &&
           frameSignals.edgeDensity <= HANDLIKE_EDGE_DENSITY
         const handBlocks = Boolean(looksHandLike && topConf < HAND_REJECT_MAX_CONFIDENCE)
-        const rawBoxes = handBlocks ? [] : pred.detections || []
+        const rawBoxes = handBlocks ? [] : detections
         state.tracks = smoothDetectionTracks(state.tracks, rawBoxes, state.knownClasses, capturedAt)
         applyFallbackOverlay(capturedAt)
         prefetchLockedCatalog()

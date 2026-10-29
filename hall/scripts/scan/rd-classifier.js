@@ -489,14 +489,6 @@ function boxIoU(a, b) {
   return union > 0 ? inter / union : 0
 }
 
-/** Near-fullscreen boxes are the viewer, not a piece of memorabilia. */
-function boxCoversNearlyWholeFrame(w, h) {
-  const side = MODEL_INPUT_SIZE
-  const bothLarge = w > side * 0.7 && h > side * 0.7
-  const mostOfFrame = w * h > side * side * 0.5
-  return bothLarge || mostOfFrame
-}
-
 function nmsDetections(items, iouThreshold, maxKeep) {
   // Same class overlaps collapse. A different class on the same spot is kept.
   const sorted = [...items].sort((a, b) => b.confidence - a.confidence)
@@ -582,9 +574,8 @@ function parseDetectionOutput(outputTensor, classNames) {
     const w = Number(values[2 * anchors + anchor]) * boxScale
     const h = Number(values[3 * anchors + anchor]) * boxScale
     if (!(w > 4 && h > 4)) continue
-    // A viewer filling the camera is not an artifact. A large object can still pass
-    // if it does not cover nearly the whole frame.
-    if (boxCoversNearlyWholeFrame(w, h)) continue
+    // Reject degenerate full-frame / tiny noise boxes.
+    if (w > MODEL_INPUT_SIZE * 0.98 || h > MODEL_INPUT_SIZE * 0.98) continue
     if (w * h < 20 * 20) continue
 
     const margin = Math.max(0, localBestConf - localSecond)

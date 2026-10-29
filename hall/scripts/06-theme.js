@@ -2,8 +2,10 @@
   var KEY = 'sl-settings';
   var root = document.documentElement;
 
+  var LANGS = ['en','fil','es','zh'];
+
   function defaults(){
-    return { theme:'system', text:'normal', voice:'off', voiceRate:'1' };
+    return { theme:'system', text:'normal', voice:'off', voiceRate:'1', lang:'en' };
   }
 
   function load(){
@@ -15,7 +17,15 @@
       var text = o.text === 'large' ? 'large' : 'normal';
       var voice = o.voice === 'on' ? 'on' : 'off';
       var voiceRate = o.voiceRate === '0.8' || o.voiceRate === '1.2' ? o.voiceRate : '1';
-      return { theme:theme, text:text, voice:voice, voiceRate:voiceRate };
+      var lang = LANGS.indexOf(o.lang) >= 0 ? o.lang : '';
+      if(!lang){
+        try{
+          var pm = localStorage.getItem('pm-lang');
+          if(LANGS.indexOf(pm) >= 0) lang = pm;
+        }catch(e){}
+      }
+      if(!lang) lang = 'en';
+      return { theme:theme, text:text, voice:voice, voiceRate:voiceRate, lang:lang };
     }catch(e){
       return defaults();
     }
@@ -110,9 +120,10 @@
       type:'button',
       id:'slSpeakStop',
       className:'sl-speak-stop',
-      hidden:true,
-      'aria-label':'Stop'
-    }, '⏹ Stop');
+      hidden:true
+    });
+    slI(stopBtn, 'settings.stopReading', 'Stop reading', 'aria-label');
+    stopBtn.textContent = t('settings.stopReading', 'Stop reading');
     stopBtn.addEventListener('click', function(e){
       e.preventDefault();
       stopSpeak();
@@ -181,6 +192,37 @@
     });
   }catch(e){}
 
+  function t(key, fallback){
+    if(typeof window.pmLookup === 'function'){
+      var v = window.pmLookup(key);
+      if(v != null && String(v)) return String(v);
+    }
+    return fallback;
+  }
+
+  function slI(node, key, fallback, attr){
+    if(!node || !key) return;
+    node.setAttribute('data-sl-i', key);
+    if(attr){
+      node.setAttribute('data-sl-i-attr', attr);
+      node.setAttribute(attr, t(key, fallback));
+    }else{
+      node.textContent = t(key, fallback);
+    }
+  }
+
+  function paintSettings(){
+    document.querySelectorAll('[data-sl-i]').forEach(function(node){
+      var key = node.getAttribute('data-sl-i');
+      var attr = node.getAttribute('data-sl-i-attr');
+      var fallback = attr ? (node.getAttribute(attr) || '') : node.textContent;
+      var v = t(key, fallback);
+      if(attr) node.setAttribute(attr, v);
+      if(!attr) node.textContent = v;
+      else if(!node.querySelector('svg, img')) node.textContent = v;
+    });
+  }
+
   function el(tag, attrs, text){
     var node = document.createElement(tag);
     if(attrs){
@@ -194,9 +236,12 @@
     return node;
   }
 
-  function radios(name, legendText, options, value, onChange){
+  function radios(name, legend, options, value, onChange){
     var set = el('fieldset', { className:'settings-row' });
-    set.appendChild(el('legend', null, legendText));
+    var legendEl = el('legend');
+    if(legend && legend.key) slI(legendEl, legend.key, legend.fallback);
+    else legendEl.textContent = legend;
+    set.appendChild(legendEl);
     var wrap = el('div', { className:'settings-choices' });
     options.forEach(function(opt){
       var id = name + '-' + String(opt.value).replace('.', '-');
@@ -213,7 +258,13 @@
         e.preventDefault();
         select();
       });
-      label.append(input, document.createTextNode(opt.label));
+      if(opt.key){
+        var span = el('span');
+        slI(span, opt.key, opt.label);
+        label.append(input, span);
+      }else{
+        label.append(input, document.createTextNode(opt.label));
+      }
       wrap.appendChild(label);
     });
     set.appendChild(wrap);
@@ -260,7 +311,7 @@
       'aria-expanded':'false',
       'aria-controls':'settingsPanel'
     });
-    btn.setAttribute('aria-label', 'Settings');
+    slI(btn, 'settings.title', 'Settings', 'aria-label');
     btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10.2 2.5h3.6l.32 2.18c.64.2 1.24.5 1.78.88l2.1-.84 1.8 3.12-1.78 1.38c.1.56.16 1.14.16 1.74s-.06 1.18-.16 1.74l1.78 1.38-1.8 3.12-2.1-.84a7.5 7.5 0 0 1-1.78.88l-.32 2.18h-3.6l-.32-2.18a7.5 7.5 0 0 1-1.78-.88l-2.1.84-1.8-3.12 1.78-1.38A7.6 7.6 0 0 1 6.7 12c0-.6.06-1.18.16-1.74L5.08 8.88l1.8-3.12 2.1.84c.54-.38 1.14-.68 1.78-.88l.32-2.18ZM12 9.3A2.7 2.7 0 1 0 12 14.7 2.7 2.7 0 0 0 12 9.3Z"/></svg>';
     placeGear(btn);
 
@@ -273,25 +324,27 @@
       'aria-hidden':'true'
     });
     var head = el('div', { className:'settings-head' });
-    head.appendChild(el('h2', { id:'settingsTitle' }, 'Settings'));
+    var titleEl = el('h2', { id:'settingsTitle' });
+    slI(titleEl, 'settings.title', 'Settings');
+    head.appendChild(titleEl);
     var closeBtn = el('button', { type:'button', className:'settings-close' });
-    closeBtn.setAttribute('aria-label', 'Close settings');
+    slI(closeBtn, 'settings.close', 'Close settings', 'aria-label');
     closeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5Z"/></svg>';
     head.appendChild(closeBtn);
     panel.appendChild(head);
-    panel.appendChild(radios('sl-theme', 'Theme', [
-      { value:'light', label:'Light' },
-      { value:'dark', label:'Dark' },
-      { value:'system', label:'System' }
+    panel.appendChild(radios('sl-theme', { key:'settings.theme', fallback:'Theme' }, [
+      { value:'light', key:'settings.light', label:'Light' },
+      { value:'dark', key:'settings.dark', label:'Dark' },
+      { value:'system', key:'settings.system', label:'System' }
     ], state.theme, function(value){
       var next = load();
       next.theme = value;
       save(next);
       apply(next);
     }));
-    panel.appendChild(radios('sl-text', 'Text size', [
-      { value:'normal', label:'Normal' },
-      { value:'large', label:'Large' }
+    panel.appendChild(radios('sl-text', { key:'settings.textSize', fallback:'Text size' }, [
+      { value:'normal', key:'settings.normal', label:'Normal' },
+      { value:'large', key:'settings.large', label:'Large' }
     ], state.text, function(value){
       var next = load();
       next.text = value;
@@ -300,35 +353,26 @@
     }));
 
     if(window.I18N_ENABLED){
-      var langRow = el('fieldset', { className:'settings-row', id:'settingsLang' });
-      langRow.appendChild(el('legend', null, 'Language'));
-      var select = el('select', { id:'settingsLangSelect', className:'settings-select' });
-      var langs = [
-        { value:'en', label:'English' },
-        { value:'fil', label:'Filipino' },
-        { value:'es', label:'Spanish' },
-        { value:'fr', label:'French' },
-        { value:'zh', label:'Chinese' },
-        { value:'ko', label:'Korean' },
-        { value:'ja', label:'Japanese' }
-      ];
-      langs.forEach(function(opt){
-        select.appendChild(el('option', { value:opt.value }, opt.label));
-      });
-      select.value = typeof window.pmLang === 'function' ? window.pmLang() : 'en';
-      select.addEventListener('change', function(){
-        if(typeof window.applyLang === 'function') window.applyLang(select.value);
-      });
-      langRow.appendChild(select);
-      panel.appendChild(langRow);
+      panel.appendChild(radios('sl-lang', { key:'settings.language', fallback:'Language' }, [
+        { value:'en', label:'EN' },
+        { value:'fil', label:'FIL' },
+        { value:'es', label:'ES' },
+        { value:'zh', label:'中文' }
+      ], state.lang, function(value){
+        var next = load();
+        next.lang = value;
+        save(next);
+        apply(next);
+        if(typeof window.applyLang === 'function') window.applyLang(value);
+      }));
     }
 
     var readSlot = el('div', { id:'settingsReadAloud', className:'settings-readaloud' });
     if(speechOk()){
       bindVoices();
-      readSlot.appendChild(radios('sl-voice', 'Read aloud', [
-        { value:'off', label:'Off' },
-        { value:'on', label:'On' }
+      readSlot.appendChild(radios('sl-voice', { key:'settings.readAloud', fallback:'Read aloud' }, [
+        { value:'off', key:'settings.off', label:'Off' },
+        { value:'on', key:'settings.on', label:'On' }
       ], state.voice, function(value){
         var next = load();
         next.voice = value;
@@ -337,7 +381,7 @@
         showSpeed(value === 'on');
         if(value !== 'on') stopSpeak();
       }));
-      var speedRow = radios('sl-voice-rate', 'Speed', [
+      var speedRow = radios('sl-voice-rate', { key:'settings.speed', fallback:'Speed' }, [
         { value:'0.8', label:'0.8' },
         { value:'1', label:'1' },
         { value:'1.2', label:'1.2' }
@@ -360,7 +404,8 @@
     panel.appendChild(readSlot);
     panel.appendChild(el('div', { id:'settingsPwa', className:'settings-pwa' }));
 
-    var reset = el('button', { type:'button', className:'settings-reset' }, 'Reset settings');
+    var reset = el('button', { type:'button', className:'settings-reset' });
+    slI(reset, 'settings.reset', 'Reset settings');
     reset.addEventListener('click', function(){
       try{ localStorage.removeItem(KEY); }catch(e){}
       var next = defaults();
@@ -377,6 +422,10 @@
       panel.querySelectorAll('input[name="sl-voice-rate"]').forEach(function(input){
         input.checked = input.value === next.voiceRate;
       });
+      panel.querySelectorAll('input[name="sl-lang"]').forEach(function(input){
+        input.checked = input.value === next.lang;
+      });
+      if(typeof window.applyLang === 'function') window.applyLang(next.lang, true);
       var speed = panel.querySelector('.settings-readaloud-speed');
       if(speed){
         speed.classList.toggle('is-on', next.voice === 'on');
@@ -414,6 +463,7 @@
     document.addEventListener('keydown', function(e){
       if(e.key === 'Escape' && panel.classList.contains('is-open')) setOpen(false);
     });
+    document.addEventListener('langchange', paintSettings);
   }
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

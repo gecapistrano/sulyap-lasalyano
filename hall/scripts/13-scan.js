@@ -824,7 +824,10 @@ function initScanPage() {
       const code = det.className || 'Item'
       const unlisted = state.catalogWarmed && !catalogRecordFor(state.catalogByRd, code)
       const detectedLine = template.replaceAll('{code}', code)
-      const missLine = `Recognized ${code}! But it's not in the 3D collection. Try another item :)`
+      const missLine = t(
+        'scan.notInCollection',
+        "Recognized {label}! But it's not in the 3D collection. Try another item :)",
+      ).replaceAll('{label}', code)
       btn.classList.toggle('is-unlisted', unlisted)
       btn.disabled = unlisted
       btn.setAttribute('aria-label', unlisted ? missLine : `${detectedLine} ${hint}`)
@@ -1087,16 +1090,16 @@ function initScanPage() {
     if (!modelUrl) {
       await stage.show({})
       if (gen !== presentGen) return
-      setStageHint(state.infoLoading ? t('scan.loadingModel', 'Loading model…') : '')
+      setStageHint(state.infoLoading ? t('scan.loadingModel', 'Loading scanner… {pct}%').replaceAll('{pct}', '0') : '')
       return
     }
-    setStageHint(t('scan.loadingModel', 'Loading model…'))
+    setStageHint(t('scan.loadingModel', 'Loading scanner… {pct}%').replaceAll('{pct}', '0'))
     await stage.show({
       modelUrl,
       onProgress(frac) {
         if (gen !== presentGen) return
         const pct = Math.round(Math.max(0, Math.min(1, Number(frac) || 0)) * 100)
-        setStageHint(`${t('scan.loadingModel', 'Loading model…')} ${pct}%`)
+        setStageHint(t('scan.loadingModel', 'Loading scanner… {pct}%').replaceAll('{pct}', String(pct)))
       },
     })
     if (gen !== presentGen) return
@@ -1738,8 +1741,7 @@ function initScanPage() {
   function onModelProgress(frac) {
     if (!bootLabel) return
     const pct = Math.round(Math.max(0, Math.min(1, Number(frac) || 0)) * 100)
-    const base = t('scan.loadingScanner', 'Loading live scanner')
-    setText(bootLabel, pct > 0 ? `${base} ${pct}%` : base)
+    setText(bootLabel, t('scan.loadingModel', 'Loading scanner… {pct}%').replaceAll('{pct}', String(pct)))
   }
 
   function clearModelFailUi() {

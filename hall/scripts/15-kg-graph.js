@@ -5,13 +5,15 @@ import { loadCatalog } from './catalog-data.mjs?v=2';
 import { createItemSheet } from './kg-item-sheet.js?v=29';
 import { catalogLightUrl, catalogModelSrc } from './catalog-models.js?v=9';
 import { CATALOG_GLB_CODES } from './catalog-glb-ids.js?v=2';
-import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from './scan/model-stage.js?v=26';
+import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26';
 
 (function () {
   var GRAPH_URL = '/public/data/graph.json';
   var DARK_KEY = 'sl_darkMode';
   var WIDE_MQ = '(min-width:720px)';
   var ARTIFACT_LABEL_DIST = 110;
+  var GLB_NEAR = 280;
+  var GLB_FAR = 420;
   var ZOOM_STEP = 1.28;
   var MIN_DIST = 55;
   var MAX_DIST = 3200;
@@ -87,8 +89,9 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
   var glbQueue = [];
   var glbActive = 0;
   var glbPaused = false;
-  var glbAttached = 0;
-  var GLB_CONCURRENCY = 2;
+  var glbAttached = {};
+  var glbGen = 0;
+  var GLB_CONCURRENCY = 4;
   var GLB_SIZE_RANK = {};
   (Array.isArray(CATALOG_GLB_CODES) ? CATALOG_GLB_CODES : []).forEach(function (code, i) {
     GLB_SIZE_RANK[String(code || '').trim().toUpperCase()] = i;
@@ -402,8 +405,17 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
 
   function artifactGlbUrl(node) {
     if (!node || node.type !== 'artifact') return '';
-    var full = catalogModelSrc(node.modelFile || '', node.rdCode);
-    return catalogLightUrl(full) || full;
+    return catalogModelSrc(node.modelFile || '', node.rdCode);
+  }
+
+  function loadGraphGlb(url) {
+    var light = catalogLightUrl(url);
+    var first = light || url;
+    return loadCatalogGlb(first, null, true).then(function (scene) {
+      if (scene) return scene;
+      if (!light || light === url) return null;
+      return loadCatalogGlb(url, null, true);
+    });
   }
 
   function artifactGlbSize(focused) {
@@ -422,8 +434,6 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
 
   function fittedGlbClone(template, size) {
     var obj = template.clone(true);
-    obj.userData.catalogAlbedoCanvases = template.userData && template.userData.catalogAlbedoCanvases;
-    prepareCatalogMaterials(obj);
     obj.traverse(function (child) {
       if (child.isLight) child.visible = false;
       if (child.isMesh) {
@@ -455,6 +465,79 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
     }, 160);
   }
 
+  function disposeGlbObject(object) {
+    if (!object || typeof object.traverse !== 'function') return;
+    object.traverse(function (child) {
+      if (child.geometry && child.geometry.dispose) child.geometry.dispose();
+      var mats = child.material
+        ? (Array.isArray(child.material) ? child.material : [child.material])
+        : [];
+      mats.forEach(function (mat) {
+        if (!mat) return;
+        Object.keys(mat).forEach(function (key) {
+          var value = mat[key];
+          if (value && value.isTexture && value.dispose) value.dispose();
+        });
+        if (mat.dispose) mat.dispose();
+      });
+    });
+  }
+
+  function cameraPos() {
+    if (!Graph || typeof Graph.camera !== 'function') return null;
+    var cam = Graph.camera();
+    return cam && cam.position ? cam.position : null;
+  }
+
+  function nodeCamDist(node, cp) {
+    return Math.hypot(
+      cp.x - (node.x || 0),
+      cp.y - (node.y || 0),
+      cp.z - (node.z || 0)
+    );
+  }
+
+  function placeholderArtifact(node) {
+    node.__glbReady = false;
+    var group = node && node.__threeObj;
+    if (!group) return;
+    stripArtifactVisuals(group);
+    group.add(artifactVisual(node, node.id === hoverId || node.id === selectedId));
+  }
+
+  function unloadNodeGlb(node) {
+    if (!node) return;
+    delete glbAttached[node.id];
+    placeholderArtifact(node);
+  }
+
+  function releaseUnusedScenes() {
+    var used = {};
+    Object.keys(glbAttached).forEach(function (id) {
+      var url = glbAttached[id];
+      if (url) used[url] = true;
+    });
+    Object.keys(glbScenes).forEach(function (url) {
+      if (used[url] || glbLoading[url]) return;
+      disposeGlbObject(glbScenes[url]);
+      delete glbScenes[url];
+    });
+  }
+
+  function releaseGraphGlbs() {
+    glbGen += 1;
+    glbQueue = [];
+    glbAttached = {};
+    nodes.forEach(function (n) {
+      if (n.type !== 'artifact') return;
+      placeholderArtifact(n);
+    });
+    Object.keys(glbScenes).forEach(function (url) {
+      disposeGlbObject(glbScenes[url]);
+      delete glbScenes[url];
+    });
+  }
+
   function attachGlbToNode(node, url) {
     var template = glbScenes[url];
     var group = node && node.__threeObj;
@@ -466,71 +549,112 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
     var focused = node.id === hoverId || node.id === selectedId;
     stripArtifactVisuals(group);
     group.add(fittedGlbClone(template, artifactGlbSize(focused)));
-    if (!node.__glbReady) {
-      node.__glbReady = true;
-      glbAttached += 1;
-    }
+    node.__glbReady = true;
+    glbAttached[node.id] = url;
     return true;
   }
 
-  function maxGraphGlbs() {
-    /* Do not auto-load all 58 HQ files. Overlay still loads the clicked item in full. */
-    return wideMQ.matches ? 28 : 16;
+  function showGlbPlaceholder(url) {
+    nodes.forEach(function (n) {
+      if (artifactGlbUrl(n) !== url) return;
+      delete glbAttached[n.id];
+      placeholderArtifact(n);
+    });
+    scheduleGlbRefresh();
   }
 
   function pumpGlbQueue() {
     if (glbPaused) return;
-    while (glbActive < GLB_CONCURRENCY && glbQueue.length && glbAttached < maxGraphGlbs()) {
+    glbQueue = glbQueue.filter(function (item) { return item && item.gen === glbGen; });
+    while (glbActive < GLB_CONCURRENCY && glbQueue.length) {
       loadNextGlb(glbQueue.shift());
     }
   }
 
   function loadNextGlb(job) {
-    if (!job || !job.url) return;
+    if (!job || !job.url || job.gen !== glbGen) {
+      pumpGlbQueue();
+      return;
+    }
     if (glbScenes[job.url]) {
       attachGlbToNode(job.node, job.url);
       pumpGlbQueue();
       return;
     }
     if (glbFailed[job.url]) {
+      showGlbPlaceholder(job.url);
       pumpGlbQueue();
       return;
     }
     glbActive += 1;
     glbLoading[job.url] = true;
-    loadCatalogGlb(job.url).then(function (scene) {
+    loadGraphGlb(job.url).then(function (scene) {
       glbActive = Math.max(0, glbActive - 1);
       delete glbLoading[job.url];
+      if (job.gen !== glbGen || glbPaused) {
+        if (scene) disposeGlbObject(scene);
+        pumpGlbQueue();
+        if (!glbPaused) queueArtifactModels();
+        return;
+      }
       if (!scene) {
         glbFailed[job.url] = true;
+        showGlbPlaceholder(job.url);
         pumpGlbQueue();
         return;
       }
       glbScenes[job.url] = scene;
+      var cp = cameraPos();
       nodes.forEach(function (n) {
-        if (artifactGlbUrl(n) === job.url) attachGlbToNode(n, job.url);
+        if (artifactGlbUrl(n) !== job.url) return;
+        if (cp && nodeCamDist(n, cp) > GLB_NEAR) return;
+        attachGlbToNode(n, job.url);
       });
       pumpGlbQueue();
     }).catch(function () {
       glbActive = Math.max(0, glbActive - 1);
       delete glbLoading[job.url];
+      if (job.gen !== glbGen) {
+        pumpGlbQueue();
+        if (!glbPaused) queueArtifactModels();
+        return;
+      }
       glbFailed[job.url] = true;
+      showGlbPlaceholder(job.url);
       pumpGlbQueue();
     });
   }
 
   function queueArtifactModels() {
+    if (glbPaused) return;
+    var cp = cameraPos();
+    if (!cp) return;
     var pending = [];
+    glbQueue = glbQueue.filter(function (item) {
+      if (!item || item.gen !== glbGen || !item.node || glbFailed[item.url]) return false;
+      return nodeCamDist(item.node, cp) <= GLB_FAR;
+    });
     nodes.forEach(function (n) {
       var url = artifactGlbUrl(n);
-      if (!url || glbFailed[url] || n.__glbReady) return;
+      var d;
+      if (!url || glbFailed[url]) return;
+      d = nodeCamDist(n, cp);
+      if (glbAttached[n.id] || n.__glbReady) {
+        if (d > GLB_FAR) unloadNodeGlb(n);
+        return;
+      }
+      if (d > GLB_NEAR) return;
       pending.push({
         node: n,
         url: url,
+        dist: d,
+        gen: glbGen,
         rank: GLB_SIZE_RANK[String(n.rdCode || '').trim().toUpperCase()],
       });
     });
+    releaseUnusedScenes();
     pending.sort(function (a, b) {
+      if (a.dist !== b.dist) return a.dist - b.dist;
       var ar = a.rank == null ? 1000 : a.rank;
       var br = b.rank == null ? 1000 : b.rank;
       return ar - br;
@@ -565,11 +689,19 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
     } else if (node.type === 'artifact') {
       var glbUrl = artifactGlbUrl(node);
       var glbTemplate = glbUrl ? glbScenes[glbUrl] : null;
-      if (glbTemplate) {
+      var cp = cameraPos();
+      var d = cp ? nodeCamDist(node, cp) : 0;
+      var keep = glbTemplate && (!cp || d <= GLB_NEAR || (glbAttached[node.id] && d <= GLB_FAR));
+      if (keep) {
         group.add(fittedGlbClone(glbTemplate, artifactGlbSize(focused)));
         node.__glbReady = true;
+        glbAttached[node.id] = glbUrl;
       } else {
         group.add(artifactVisual(node, focused));
+        if (glbUrl) {
+          delete glbAttached[node.id];
+          node.__glbReady = false;
+        }
       }
       group.add(artifactHitMesh());
       node.__label = null;
@@ -647,6 +779,7 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
         n.__label.visible = false;
       }
     }
+    queueArtifactModels();
   }
 
   function isReceived(link) {
@@ -1506,6 +1639,7 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
     if (!yearControlsBound && typeof controls.addEventListener === 'function') {
       yearControlsBound = true;
       controls.addEventListener('start', dissolveYearRail);
+      controls.addEventListener('change', updateArtifactLabels);
     }
   }
 
@@ -1561,10 +1695,12 @@ import { loadCatalogGlb, prefetchCatalogModel, prepareCatalogMaterials } from '.
       onOpen: function () {
         camSnap = snapshotCamera();
         setGraphInteractive(false);
+        releaseGraphGlbs();
       },
       onClose: function () {
         setGraphInteractive(true);
         restoreCamera(camSnap);
+        queueArtifactModels();
       },
     });
   }

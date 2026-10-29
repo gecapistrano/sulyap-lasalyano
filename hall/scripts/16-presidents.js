@@ -1042,12 +1042,11 @@ import {
     var el = document.getElementById('presHistory');
     if (!el) return;
     var source = text(bio);
-    if (!source) {
-      el.setAttribute('data-i', 'pres.historyBody');
-      el.textContent = t(
-        'pres.historyBody',
-        'A short biography and bibliography will appear here. [Placeholder pending curatorial research.]'
-      );
+    var placeholder =
+      'A short biography and bibliography will appear here. [Placeholder pending curatorial research.]';
+    if (!source || source === placeholder) {
+      el.setAttribute('data-i', 'pres.bioSoon');
+      el.textContent = t('pres.bioSoon', 'Biography coming soon.');
       return;
     }
     el.removeAttribute('data-i');

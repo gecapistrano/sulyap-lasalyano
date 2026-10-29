@@ -105,6 +105,7 @@ const PRES_EN = {
   'pres.history': 'History / bibliography',
   'pres.historyBody':
     'A short biography and bibliography will appear here. [Placeholder pending curatorial research.]',
+  'pres.bioSoon': 'Biography coming soon.',
   'pres.memories': 'Memorabilia',
   'pres.memoriesEmpty': 'There are no registered memorabilia for this president yet.',
   'pres.memoriesLoading': 'Loading memorabilia…',
@@ -229,7 +230,7 @@ const en = {
     'Prefer not to use the camera? Pick a DLSU-D president, view their memorabilia, and open any artifact to see a rotatable, zoomable 3D model with its details.',
   'nx.edu.also.lang.label': 'Multilingual support:',
   'nx.edu.also.lang':
-    'Read the content in English, Filipino, Spanish, French, Chinese, Korean, or Japanese.',
+    'Read the content in English, Filipino, Spanish, or Chinese.',
   'nx.edu.credit':
     'Sulyap Lasalyano is a thesis project by Lagajino, Ricafrente, and Capistrano, Bachelor of Science in Computer Science, Specializing in Intelligent Systems, under adviser Tita R. Herradura.',
   'nx.edu.inspire': 'Frontend inspired by',
@@ -434,7 +435,7 @@ const fil = locale({
     'Ayaw gumamit ng camera? Pumili ng pangulo ng DLSU-D, tingnan ang memorabilia, at buksan ang artifact para sa rotatable, zoomable 3D model na may detalye.',
   'nx.edu.also.lang.label': 'Multilingual support:',
   'nx.edu.also.lang':
-    'Basahin ang content sa English, Filipino, Spanish, French, Chinese, Korean, o Japanese.',
+    'Basahin ang content sa English, Filipino, Spanish, o Chinese.',
   'nx.edu.credit':
     'Ang Sulyap Lasalyano ay thesis project nina Lagajino, Ricafrente, at Capistrano, Bachelor of Science in Computer Science, Specializing in Intelligent Systems, sa ilalim ni Tita R. Herradura.',
   'nx.edu.inspire': 'Inspirasyon sa frontend mula kay',
@@ -603,6 +604,7 @@ const fil = locale({
   'pres.history': 'Kasaysayan / bibliograpiya',
   'pres.historyBody':
     'May maikling talambuhay at bibliograpiya dito. [Placeholder habang inihahanda ang pananaliksik ng curator.]',
+  'pres.bioSoon': 'Darating na ang talambuhay.',
   'pres.memories': 'Mga memorabilia',
   'pres.memoriesEmpty': 'Wala pang nakarehistrong memorabilia para sa pangulong ito.',
   'pres.memoriesLoading': 'Nilo-load ang memorabilia…',
@@ -709,7 +711,7 @@ const es = locale({
     '¿Prefieres no usar la cámara? Elige un presidente de DLSU-D, mira su memorabilia y abre cualquier artefacto para ver un modelo 3D giratorio y con zoom, con sus detalles.',
   'nx.edu.also.lang.label': 'Soporte multilingüe:',
   'nx.edu.also.lang':
-    'Lee el contenido en English, Filipino, Spanish, French, Chinese, Korean o Japanese.',
+    'Lee el contenido en English, Filipino, Spanish o Chinese.',
   'nx.edu.credit':
     'Sulyap Lasalyano es un proyecto de tesis de Lagajino, Ricafrente y Capistrano, Bachelor of Science in Computer Science, Specializing in Intelligent Systems, bajo la dirección de Tita R. Herradura.',
   'nx.edu.inspire': 'Frontend inspirado por',
@@ -878,6 +880,7 @@ const es = locale({
   'pres.history': 'Historia / bibliografía',
   'pres.historyBody':
     'Aquí aparecerá una breve biografía y bibliografía. [Marcador de posición pendiente de investigación curatorial.]',
+  'pres.bioSoon': 'Biografía próximamente.',
   'pres.memories': 'Memorabilia',
   'pres.memoriesEmpty': 'Aún no hay memorabilia registrada para este presidente.',
   'pres.memoriesLoading': 'Cargando memorabilia…',

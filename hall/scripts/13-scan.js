@@ -22,6 +22,8 @@ import {
 } from './catalog-translate.mjs?v=3'
 
 const MIN_CANDIDATE_CONFIDENCE = 0.25
+const POSSIBLE_MATCH_WAIT_MS = 3000
+const POSSIBLE_MATCH_SCORE = 0.35
 const MIN_LOCK_CONFIDENCE = 0.55
 const MIN_LOCK_MARGIN = 0.12
 const LOCK_HITS = 3
@@ -242,6 +244,8 @@ function smoothDetectionTracks(prevTracks, rawDetections, knownSet, now = perfor
         trackNum: prev.trackNum,
         hits: sameClass ? prev.hits + 1 : 1,
         miss: 0,
+        firstSeenAt: sameClass ? (prev.firstSeenAt || now) : now,
+        bestScore: sameClass ? Math.max(Number(prev.bestScore || 0), detConf) : detConf,
         locked: Boolean(prev.locked) && sameClass,
         display: prev.display || copyBox(box),
         updatedAt: now,
@@ -263,6 +267,8 @@ function smoothDetectionTracks(prevTracks, rawDetections, knownSet, now = perfor
         trackNum: nextId,
         hits: 1,
         miss: 0,
+        firstSeenAt: now,
+        bestScore: Number(det.confidence ?? 0),
         locked: false,
         display: copyBox(det.box),
         updatedAt: now,
@@ -327,6 +333,22 @@ function isBoxOnModelScreen(box) {
 
 function lockedForOverlay(tracks) {
   return (tracks || []).filter((tr) => tr.locked && !(tr.miss > 0) && isBoxOnModelScreen(tr.display || tr.box))
+}
+
+function fallbackOverlay(tracks, now) {
+  const locked = lockedForOverlay(tracks)
+  if (locked.length) return { dets: locked, zoomHint: false }
+  let best = null
+  for (const tr of tracks || []) {
+    if ((tr.miss || 0) > 0 || !isBoxOnModelScreen(tr.display || tr.box)) continue
+    if (now - Number(tr.firstSeenAt || now) < POSSIBLE_MATCH_WAIT_MS) continue
+    const score = Number(tr.bestScore ?? tr.confidence ?? 0)
+    if (!best || score > Number(best.bestScore ?? best.confidence ?? 0)) best = tr
+  }
+  if (!best) return { dets: [], zoomHint: false }
+  const score = Number(best.bestScore ?? best.confidence ?? 0)
+  if (score >= POSSIBLE_MATCH_SCORE) return { dets: [{ ...best, possible: true }], zoomHint: false }
+  return { dets: [], zoomHint: true }
 }
 
 function catalogPhotoSrc(_idCode, imageUrl) {
@@ -503,6 +525,7 @@ function initScanPage() {
     stream: null,
     tracks: [],
     liveDetections: [],
+    fastHint: false,
     knownClasses: new Set(),
     catalogByRd: new Map(),
     catalogMiss: new Set(),
@@ -594,6 +617,10 @@ function initScanPage() {
     if (Math.abs(zoom.shown - prev) < 0.45) return
     state.tracks = []
     state.liveDetections = []
+    if (state.fastHint) {
+      state.fastHint = false
+      paintFrameHint()
+    }
     clearOutlines()
   }
 
@@ -666,6 +693,10 @@ function initScanPage() {
     state.inferenceBusy = false
     state.tracks = []
     state.liveDetections = []
+    if (state.fastHint) {
+      state.fastHint = false
+      paintFrameHint()
+    }
     stopOverlayLoop()
     if (state.detectTimer) {
       window.clearTimeout(state.detectTimer)
@@ -823,7 +854,9 @@ function initScanPage() {
       paintOutlineBox(btn, mapped, hostW, hostH)
       const code = det.className || 'Item'
       const unlisted = state.catalogWarmed && !catalogRecordFor(state.catalogByRd, code)
-      const detectedLine = template.replaceAll('{code}', code)
+      const detectedLine = det.possible && !det.locked
+        ? t('scan.possibleMatch', 'Possible match: {label}').replaceAll('{label}', code)
+        : template.replaceAll('{code}', code)
       const missLine = t(
         'scan.notInCollection',
         "Recognized {label}! But it's not in the 3D collection. Try another item :)",
@@ -1528,13 +1561,13 @@ function initScanPage() {
         })
         if (!pred) {
           state.tracks = smoothDetectionTracks(state.tracks, [], state.knownClasses, capturedAt)
-          state.liveDetections = lockedForOverlay(state.tracks)
+          applyFallbackOverlay(capturedAt)
           nextDelay = nextInferenceGap(video, state.liveDetections.length > 0)
           return
         }
         const rawBoxes = (pred.detections || []).filter((det) => !boxLooksLikeHand(det) && !boxLooksLikeViewer(det))
         state.tracks = smoothDetectionTracks(state.tracks, rawBoxes, state.knownClasses, capturedAt)
-        state.liveDetections = lockedForOverlay(state.tracks)
+        applyFallbackOverlay(capturedAt)
         prefetchLockedCatalog()
         nextDelay = nextInferenceGap(video, state.liveDetections.length > 0)
       } catch {
@@ -1698,6 +1731,24 @@ function initScanPage() {
     })
   }
 
+  function paintFrameHint() {
+    if (!frameHint) return
+    setText(
+      frameHint,
+      state.fastHint
+        ? t('scan.zoomGlareHint', 'Zoom in ×1.5–×2 and avoid glare')
+        : t('scan.point', 'Point at memorabilia — tap an outline for details'),
+    )
+  }
+
+  function applyFallbackOverlay(now) {
+    const fb = fallbackOverlay(state.tracks, now)
+    state.liveDetections = fb.dets
+    if (state.fastHint === fb.zoomHint) return
+    state.fastHint = fb.zoomHint
+    paintFrameHint()
+  }
+
   function paintTip(index) {
     if (!tipEl) return
     const prefix = t('scan.tipPrefix', 'Tip:')
@@ -1719,7 +1770,7 @@ function initScanPage() {
   document.addEventListener('langchange', () => {
     /* Re-resolve permission / camera-error overlay from i18n keys (not frozen strings). */
     renderPermission()
-    if (frameHint) setText(frameHint, t('scan.point', 'Point at memorabilia — tap an outline for details'))
+    paintFrameHint()
     if (bootLabel) setText(bootLabel, t('scan.loadingScanner', 'Loading live scanner'))
     if (modelHost) {
       modelHost.setAttribute('aria-label', t('scan.viewer', 'Artifact 3D view. Drag to rotate, pinch to zoom.'))
@@ -1735,7 +1786,7 @@ function initScanPage() {
     renderOverlay()
   })
 
-  if (frameHint) setText(frameHint, t('scan.point', 'Point at memorabilia — tap an outline for details'))
+  paintFrameHint()
   paintTip(state.tipIndex)
 
   function onModelProgress(frac) {

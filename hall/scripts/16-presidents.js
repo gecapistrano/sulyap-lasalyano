@@ -1117,10 +1117,22 @@ import {
 
   function playSlide(dir) {
     var profile = document.getElementById('presProfile');
-    if (!profile || prefersReducedMotion() || !dir) return;
-    profile.classList.remove('is-slide-prev', 'is-slide-next');
+    if (!profile || !dir) return;
+    profile.classList.add('is-swapping');
+    if (prefersReducedMotion()) {
+      profile.classList.remove('is-fade-out', 'is-fade-in');
+      return;
+    }
     void profile.offsetWidth;
-    profile.classList.add(dir < 0 ? 'is-slide-prev' : 'is-slide-next');
+    profile.classList.add('is-fade-in');
+    profile.classList.remove('is-fade-out');
+    function done(e) {
+      if (e && e.target !== profile) return;
+      if (e && e.animationName && e.animationName !== 'pres-fade-in') return;
+      profile.classList.remove('is-fade-in');
+      profile.removeEventListener('animationend', done);
+    }
+    profile.addEventListener('animationend', done);
   }
 
   function resetSearchUi() {
@@ -1141,29 +1153,45 @@ import {
   function goToPresident(id, dir, fromPop) {
     if (!id || id === currentId || navLock) return;
     var dlg = document.getElementById('presLightbox');
-    if (dlg && dlg.open) closeLightbox();
+    if (dlg && dlg.open) finishLightboxClose(dlg);
     navLock = true;
-    window.setTimeout(function () { navLock = false; }, 420);
+    window.setTimeout(function () { navLock = false; }, 400);
     resetSearchUi();
     currentId = id;
     if (!fromPop) {
       try { history.replaceState({ pres: id }, '', presidentHref(id)); } catch (err) {}
     }
-    var row = findCatalogPresident(id);
-    var artifacts = catalogCache ? artifactsFor(mergePresident(id, row), catalogCache.artifacts) : [];
-    showProfile(id, mergePresident(id, row), artifacts, !catalogCache, dir);
-    try {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-    } catch (err) {
-      window.scrollTo(0, 0);
+    function paint() {
+      try { window.scrollTo(0, 0); } catch (err) {}
+      var row = findCatalogPresident(id);
+      var artifacts = catalogCache ? artifactsFor(mergePresident(id, row), catalogCache.artifacts) : [];
+      showProfile(id, mergePresident(id, row), artifacts, !catalogCache, dir);
+      if (!catalogCache) {
+        loadCatalog(id).then(function (cat) {
+          if (currentId !== id) return;
+          if (!cat.president && !PRESIDENTS[id]) return;
+          showProfile(id, mergePresident(id, cat.president), artifactsFor(mergePresident(id, cat.president), cat.artifacts), false, 0);
+        }).catch(function () {});
+      }
     }
-    if (!catalogCache) {
-      loadCatalog(id).then(function (cat) {
-        if (currentId !== id) return;
-        if (!cat.president && !PRESIDENTS[id]) return;
-        showProfile(id, mergePresident(id, cat.president), artifactsFor(mergePresident(id, cat.president), cat.artifacts), false, 0);
-      }).catch(function () {});
+    var profile = document.getElementById('presProfile');
+    if (profile && dir && !prefersReducedMotion()) {
+      profile.classList.add('is-swapping', 'is-fade-out');
+      var faded = false;
+      function afterOut(e) {
+        if (faded) return;
+        if (e && e.target && e.target !== profile) return;
+        if (e && e.animationName && e.animationName !== 'pres-fade-out') return;
+        faded = true;
+        profile.removeEventListener('animationend', afterOut);
+        paint();
+      }
+      profile.addEventListener('animationend', afterOut);
+      window.setTimeout(afterOut, 180);
+      return;
     }
+    if (profile && dir) profile.classList.add('is-swapping');
+    paint();
   }
 
   function bindPresidentNav() {
@@ -1183,6 +1211,8 @@ import {
     var startX = 0;
     var startY = 0;
     var tracking = false;
+    var trackPointer = -1;
+    var swallowClick = false;
     var shell = document.querySelector('.pres-shell');
     function ignoreSwipe(target) {
       return !!(target && target.closest && target.closest('input, textarea, select, .pres-search, .pres-lightbox, .pres-nav, .pres-lang, a, button'));
@@ -1194,19 +1224,32 @@ import {
         var dlg = document.getElementById('presLightbox');
         if (dlg && dlg.open) return;
         tracking = true;
+        trackPointer = e.pointerId;
         startX = e.clientX;
         startY = e.clientY;
       });
       shell.addEventListener('pointerup', function (e) {
-        if (!tracking) return;
+        if (!tracking || e.pointerId !== trackPointer) return;
         tracking = false;
+        trackPointer = -1;
         var dx = e.clientX - startX;
         var dy = e.clientY - startY;
         if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        swallowClick = true;
         if (dx < 0) goToPresident(neighborId(1), 1, false);
         else goToPresident(neighborId(-1), -1, false);
       });
-      shell.addEventListener('pointercancel', function () { tracking = false; });
+      shell.addEventListener('pointercancel', function (e) {
+        if (e.pointerId !== trackPointer) return;
+        tracking = false;
+        trackPointer = -1;
+      });
+      document.addEventListener('click', function (e) {
+        if (!swallowClick) return;
+        swallowClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
     }
 
     document.addEventListener('keydown', function (e) {
@@ -1407,6 +1450,16 @@ import {
       backBtn.addEventListener('click', function (e) {
         e.preventDefault();
         goBack();
+      });
+    }
+    var brand = document.querySelector('.pres-chrome-brand');
+    if (brand) {
+      brand.addEventListener('click', function () {
+        try {
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        } catch (err) {
+          window.scrollTo(0, 0);
+        }
       });
     }
 

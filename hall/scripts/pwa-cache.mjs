@@ -72,7 +72,9 @@ export const MODEL_CACHE = 'sl-models'
 export const SCAN_CACHE = 'sl-scan'
 export const SCAN_URLS = Object.freeze([
   '/models/model.onnx',
+  '/models/labels.txt',
   '/vendor/onnxruntime-web/ort-wasm-simd-threaded.wasm',
+  '/vendor/onnxruntime-web/ort-wasm-simd-threaded.mjs',
 ])
 
 export function isScanAssetPath(pathname) {

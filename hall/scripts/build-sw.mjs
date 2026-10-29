@@ -107,10 +107,13 @@ self.addEventListener('fetch', (event) => {
 
 async function installShell() {
   const cache = await caches.open(SHELL)
+  const required = ['/', '/index.html', '/scan.html', '/knowledge-graph.html', '/president.html', '/scripts/06-theme.js', '/scripts/18-pwa.js', '/styles/15-pwa.css']
   const heavy = PRECACHE.filter((url) => /\\.(png|jpe?g|webp|gif|svg|onnx|wasm)$/i.test(url))
   const critical = PRECACHE.filter((url) => heavy.indexOf(url) === -1)
-  await cache.addAll(critical)
-  for (const url of heavy) {
+  const seen = new Set()
+  for (const url of required.concat(critical, heavy)) {
+    if (seen.has(url)) continue
+    seen.add(url)
     try {
       await cache.add(url)
     } catch {

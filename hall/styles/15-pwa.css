@@ -78,6 +78,7 @@
 }
 @media (pointer:coarse){
   .pwa-download,.pwa-remove{min-height:44px;padding:.55rem .5rem}
+  #kgBack,#presBack,#scanBackHome{min-width:44px;min-height:44px}
 }
 
 .settings-btn{

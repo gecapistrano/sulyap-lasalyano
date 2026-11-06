@@ -116,51 +116,6 @@ export function buildRest(locale) {
     '404.title': 'Route introuvable',
     '404.body': 'Ce chemin ne fait pas partie de la collection. Retournez à l’accueil.',
     '404.home': "Retour à l'accueil",
-    'guide.subtitle': 'Pat · guide du site',
-    'guide.close': 'Fermer le guide',
-    'guide.fab.open': 'Ouvrir Pat · guide du site',
-    'guide.fab.close': 'Fermer Pat · guide du site',
-    'guide.welcome':
-      'Salut — je suis Pat ! Ravi de vous aider à explorer cette collection. Qu’est-ce qui vous intrigue ?',
-    'guide.placeholder': 'Posez une question sur la collection…',
-    'guide.input.label': 'Demander à Pat',
-    'guide.send': 'Envoyer',
-    'guide.chip.importance': 'Pourquoi ces objets sont-ils importants ?',
-    'guide.chip.visit': 'Qui peut visiter le musée ?',
-    'guide.chip.maintain': 'Qui entretient la collection ?',
-    'guide.reply.limited':
-      'Hmmm.. Je pourrai bientôt mieux répondre. Pour l’instant, je n’ai pas grand-chose à dire là-dessus. Mais pas d’inquiétude ! Explorez le site et scannez d’autres artefacts. Bonne découverte ! 💚',
-    'guide.reply.soon':
-      'Hmmm.. Je pourrai bientôt mieux répondre. Pour l’instant, je n’ai pas grand-chose à dire là-dessus. Mais pas d’inquiétude ! Explorez le site et scannez d’autres artefacts. Bonne découverte ! 💚',
-    'guide.reply.hello':
-      'Salut ! Je suis Pat Riotik, votre guide amical. Demandez-moi la Presidents’ Memorabilia, AEA-IRC, Live Scan, le Knowledge Graph ou ce qu’il y a sur cette page d’accueil—avec plaisir. 💚',
-    'guide.reply.ack': 'D’accord ! Je suis là si vous avez besoin de quoi que ce soit sur la collection. 💚',
-    'guide.reply.thanks': 'Avec plaisir ! Bonne exploration. 💚',
-    'guide.reply.bye': 'À bientôt — amusez-vous bien ! 💚',
-    'guide.reply.importance':
-      'Avec plaisir — la Presidents’ Memorabilia préserve des artefacts tels que trophées commémoratifs, plaques et souvenirs de voyage qui incarnent les valeurs lasalliennes et le leadership des anciens présidents de DLSU-D. Lien historique entre passé et avenir, elle soutient l’identité de l’université en tant que Heritage and Cultural Center.',
-    'guide.reply.visit':
-      'Vous êtes les bienvenus — Sulyap Lasalyano aide étudiants, enseignants, personnel et visiteurs à découvrir le patrimoine institutionnel de DLSU-D—sur place à la Presidents’ Memorabilia à AEA-IRC, ou via cette expérience numérique dans le navigateur mobile.',
-    'guide.reply.maintain':
-      'Voici l’essentiel — la collection est à l’Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC) de De La Salle University-Dasmariñas, un foyer adapté pour la Presidents’ Memorabilia dans l’identité Heritage and Cultural Center de DLSU-D.',
-    'guide.reply.what':
-      'Bonne question ! Sulyap Lasalyano est un système de réalité augmentée web pour la Presidents’ Memorabilia à AEA-IRC, DLSU-D. Pointez la caméra : l’artefact est identifié et son histoire s’affiche—rien à installer ; ouvrez-le dans le navigateur mobile.',
-    'guide.reply.why':
-      'Voici pourquoi — les présentations traditionnelles retiennent mal l’attention et la fréquentation est faible. Sulyap Lasalyano transforme une visite passive en apprentissage actif, et soutient le UN Sustainable Development Goal 11.4 en protégeant et promouvant le patrimoine culturel par la technologie.',
-    'guide.reply.scan':
-      'Amusant ! Live Scan utilise la caméra et un modèle YOLOv8 entraîné sur mesure pour reconnaître la memorabilia en temps réel. Autorisez la caméra, pointez un objet, puis un modèle 3D et une fiche apparaissent. Essayez un autre angle si besoin ; le mode sombre aide dans le noir.',
-    'guide.reply.kg':
-      'J’adore cette partie — le Knowledge Graph montre les liens entre AEA-IRC, DLSU-D, présidents, années et artefacts. Ouvrez-le depuis l’accueil, faites glisser et zoomez avec +/−.',
-    'guide.reply.browse':
-      'Pas de caméra ? Pas de problème — parcourez par président de DLSU-D, ouvrez la memorabilia et voyez un modèle 3D rotatif et zoomable avec détails.',
-    'guide.reply.lang':
-      'Oui ! Vous pouvez lire le contenu en English, Filipino, Spanish, French, Chinese, Korean ou Japanese.',
-    'guide.reply.aeairc':
-      'Bonne question — AEA-IRC est une réplique de l’Aguinaldo Shrine à Kawit—une façade plus grande. Idée de Br. Andrew Gonzales, inaugurée le 30 avril 1992. Elle a commencé en 1977 comme bibliothèque de salle de classe à la création du campus.',
-    'guide.reply.team':
-      'Fier de le dire — Sulyap Lasalyano est un projet de thèse de Lagajino, Ricafrente et Capistrano (BS Computer Science, Specializing in Intelligent Systems), sous Tita R. Herradura.',
-    'guide.reply.presidents':
-      'Vous les rencontrerez sur la page d’accueil — anciens présidents de l’histoire de la collection, dont Br. Inigo, Br. Andrew, Br. Armin, Br. Donato, Br. Gus, Br. Mawel, Br. Rolly, Br. Sockie et Dr. Quebengco. Parcourez leur memorabilia sur le marquee !',
     'scan.point': 'Pointez la memorabilia — touchez un contour pour les détails',
     'scan.tapOutline': 'Toucher pour voir',
     'scan.loadingModel': 'Chargement du modèle…',
@@ -381,50 +336,6 @@ export function buildRest(locale) {
     '404.title': '未找到路径',
     '404.body': '此路径不属于藏品。请返回首页。',
     '404.home': '返回首页',
-    'guide.subtitle': 'Pat · 站点向导',
-    'guide.close': '关闭向导',
-    'guide.fab.open': '打开 Pat · 站点向导',
-    'guide.fab.close': '关闭 Pat · 站点向导',
-    'guide.welcome': '你好——我是 Pat！很乐意帮你逛逛这批藏品。你想了解什么？',
-    'guide.placeholder': '询问关于藏品…',
-    'guide.input.label': '询问 Pat',
-    'guide.send': '发送',
-    'guide.chip.importance': '这些物品为什么重要？',
-    'guide.chip.visit': '谁可以参观博物馆？',
-    'guide.chip.maintain': '谁保管和维护藏品？',
-    'guide.reply.limited':
-      '嗯……我可能很快就能更好地回答。眼下关于这一点我说不了太多。不过别担心！可以继续浏览网站、扫描更多藏品来了解。祝探索愉快！💚',
-    'guide.reply.soon':
-      '嗯……我可能很快就能更好地回答。眼下关于这一点我说不了太多。不过别担心！可以继续浏览网站、扫描更多藏品来了解。祝探索愉快！💚',
-    'guide.reply.hello':
-      '你好！我是 Pat Riotik，你的友好站点向导。可以问我 Presidents’ Memorabilia、AEA-IRC、Live Scan、Knowledge Graph，或首页内容——乐于分享我所知道的。💚',
-    'guide.reply.ack': '好的！关于藏品有需要随时找我。💚',
-    'guide.reply.thanks': '不客气！祝探索愉快。💚',
-    'guide.reply.bye': '先再见——玩得开心！💚',
-    'guide.reply.importance':
-      '很高兴分享——Presidents’ Memorabilia 保存纪念奖杯、牌匾与旅行纪念品等器物，体现 DLSU-D 前任校长的拉萨精神与领导力。作为社群过去与未来的历史纽带，它支撑大学作为 Heritage and Cultural Center 的身份。',
-    'guide.reply.visit':
-      '随时欢迎——Sulyap Lasalyano 帮助学生、教职员与访客发现并珍视 DLSU-D 的机构遗产——可在 AEA-IRC 的 Presidents’ Memorabilia 现场，或通过手机浏览器中的数字体验。',
-    'guide.reply.maintain':
-      '告诉你——藏品位于 De La Salle University-Dasmariñas 的 Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC)，是 Presidents’ Memorabilia 的合适家园，也是 DLSU-D 作为 Heritage and Cultural Center 身份的一部分。',
-    'guide.reply.what':
-      '问得好！Sulyap Lasalyano 是面向 AEA-IRC、DLSU-D 的 Presidents’ Memorabilia 的网页增强现实系统。对准藏品即可识别并看到故事——无需下载，用手机浏览器打开即可。',
-    'guide.reply.why':
-      '原因在此——传统陈列难以抓住注意力，参观偏少。Sulyap Lasalyano 把被动参观变成主动学习，并支持 UN Sustainable Development Goal 11.4，用技术保护与推广文化遗产。',
-    'guide.reply.scan':
-      '这个有趣！Live Scan 用手机相机与定制训练的 YOLOv8 实时识别纪念品。允许相机、对准物品后会出现 3D 模型与信息页。认不出就换角度；昏暗处可用深色模式。',
-    'guide.reply.kg':
-      '我喜欢这部分——Knowledge Graph 展示 AEA-IRC、DLSU-D、校长、年份与藏品如何相连。从首页打开，拖动平移，用 +/− 缩放。',
-    'guide.reply.browse':
-      '不用相机？没问题——按 DLSU-D 校长浏览，打开纪念品，查看可旋转、可缩放的 3D 模型与详情。',
-    'guide.reply.lang':
-      '可以！可用 English、Filipino、Spanish、French、Chinese、Korean 或 Japanese 阅读。',
-    'guide.reply.aeairc':
-      '好问题——AEA-IRC 是 Kawit 的 Aguinaldo Shrine 的复制建筑，立面更大。由 Br. Andrew Gonzales 构想，1992 年 4 月 30 日落成。1977 年校园初建时，它只是教室大小的图书馆。',
-    'guide.reply.team':
-      '很自豪——Sulyap Lasalyano 是 Lagajino、Ricafrente 与 Capistrano 的毕业论文（BS Computer Science, Specializing in Intelligent Systems），指导老师为 Tita R. Herradura。',
-    'guide.reply.presidents':
-      '你会在首页见到他们——藏品故事中的前任校长，包括 Br. Inigo、Br. Andrew、Br. Armin、Br. Donato、Br. Gus、Br. Mawel、Br. Rolly、Br. Sockie 与 Dr. Quebengco。从跑马灯浏览他们的纪念品吧！',
     'scan.point': '对准纪念品 — 点按轮廓查看详情',
     'scan.tapOutline': '点按查看',
     'scan.loadingModel': '正在加载模型…',
@@ -646,50 +557,6 @@ export function buildRest(locale) {
     '404.title': '경로를 찾을 수 없음',
     '404.body': '이 경로는 컬렉션에 없습니다. 홈으로 돌아가세요.',
     '404.home': '홈으로',
-    'guide.subtitle': 'Pat · 사이트 가이드',
-    'guide.close': '가이드 닫기',
-    'guide.fab.open': 'Pat · 사이트 가이드 열기',
-    'guide.fab.close': 'Pat · 사이트 가이드 닫기',
-    'guide.welcome': '안녕하세요 — 저는 Pat이에요! 이 컬렉션을 둘러보는 걸 도와드릴게요. 무엇이 궁금하신가요?',
-    'guide.placeholder': '컬렉션에 대해 물어보세요…',
-    'guide.input.label': 'Pat에게 묻기',
-    'guide.send': '보내기',
-    'guide.chip.importance': '이 유물들이 왜 중요한가요?',
-    'guide.chip.visit': '누가 박물관을 방문할 수 있나요?',
-    'guide.chip.maintain': '누가 컬렉션을 관리하나요?',
-    'guide.reply.limited':
-      '흠.. 곧 더 잘 답할 수 있을 거예요. 지금은 그에 대해 드릴 말씀이 많지 않아요. 걱정 마세요! 사이트를 더 둘러보고 유물을 스캔하며 배워 보세요. 즐거운 탐험 되세요! 💚',
-    'guide.reply.soon':
-      '흠.. 곧 더 잘 답할 수 있을 거예요. 지금은 그에 대해 드릴 말씀이 많지 않아요. 걱정 마세요! 사이트를 더 둘러보고 유물을 스캔하며 배워 보세요. 즐거운 탐험 되세요! 💚',
-    'guide.reply.hello':
-      '안녕하세요! 저는 Pat Riotik, 친절한 사이트 가이드예요. Presidents’ Memorabilia, AEA-IRC, Live Scan, Knowledge Graph, 홈 페이지에 대해 물어보세요—아는 걸 나눠 드릴게요. 💚',
-    'guide.reply.ack': '좋아요! 컬렉션에 대해 필요하면 여기 있어요. 💚',
-    'guide.reply.thanks': '천만에요! 즐겁게 탐험하세요. 💚',
-    'guide.reply.bye': '안녕 — 즐겁게 탐험하세요! 💚',
-    'guide.reply.importance':
-      '기쁜 마음으로 — Presidents’ Memorabilia는 기념 트로피, 패, 여행 기념품 등 DLSU-D 전임 총장의 라살리안 가치와 리더십을 담은 유물을 보존합니다. 공동체의 과거와 미래를 잇는 역사적 연결로서 Heritage and Cultural Center 정체성을 뒷받침합니다.',
-    'guide.reply.visit':
-      '언제든 환영합니다 — Sulyap Lasalyano는 학생, 교직원, 방문객이 DLSU-D의 기관 유산을 발견하도록 돕습니다—AEA-IRC의 Presidents’ Memorabilia 현장, 또는 모바일 브라우저의 디지털 경험으로요.',
-    'guide.reply.maintain':
-      '알려드릴게요 — 컬렉션은 De La Salle University-Dasmariñas의 Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC)에 있으며, DLSU-D의 Heritage and Cultural Center 정체성의 일부로서 Presidents’ Memorabilia에 걸맞은 공간입니다.',
-    'guide.reply.what':
-      '좋은 질문이에요! Sulyap Lasalyano는 AEA-IRC, DLSU-D의 Presidents’ Memorabilia를 위한 웹 증강현실 시스템입니다. 카메라로 비추면 유물을 식별하고 이야기를 보여 줍니다—설치 없이 모바일 브라우저에서 여세요.',
-    'guide.reply.why':
-      '이유예요 — 전통 전시는 관심을 붙잡기 어렵고 방문이 적었습니다. Sulyap Lasalyano는 수동 방문을 능동 학습으로 바꾸고, UN Sustainable Development Goal 11.4를 지지하며 기술로 문화유산을 보호·홍보합니다.',
-    'guide.reply.scan':
-      '재미있어요! Live Scan은 휴대폰 카메라와 맞춤 학습 YOLOv8으로 기념품을 실시간 인식합니다. 카메라를 허용하고 물건을 비추면 3D 모델과 정보 시트가 나옵니다. 안 되면 각도를 바꿔 보세요. 어두운 곳엔 다크 모드가 도움됩니다.',
-    'guide.reply.kg':
-      '이 부분이 좋아요 — Knowledge Graph는 AEA-IRC, DLSU-D, 총장, 연도, 유물의 연결을 보여 줍니다. 홈에서 열고 드래그로 이동, +/−로 확대하세요.',
-    'guide.reply.browse':
-      '카메라 없이? 문제없어요 — DLSU-D 총장별로 둘러보고, 기념품을 열어 회전·확대 가능한 3D 모델과 세부 정보를 보세요.',
-    'guide.reply.lang':
-      '네! English, Filipino, Spanish, French, Chinese, Korean, Japanese로 읽을 수 있어요.',
-    'guide.reply.aeairc':
-      '좋은 질문 — AEA-IRC는 Kawit의 Aguinaldo Shrine 복제 건물로 파사드가 더 큽니다. Br. Andrew Gonzales의 구상으로 1992년 4월 30일 개관했고, 1977년 캠퍼스 설립 당시 교실 크기 도서관으로 시작했습니다.',
-    'guide.reply.team':
-      '자랑스럽게 — Sulyap Lasalyano는 Lagajino, Ricafrente, Capistrano의 졸업 논문(BS Computer Science, Specializing in Intelligent Systems)이며 지도교수는 Tita R. Herradura입니다.',
-    'guide.reply.presidents':
-      '홈에서 만날 수 있어요 — 컬렉션 이야기의 전임 총장 Br. Inigo, Br. Andrew, Br. Armin, Br. Donato, Br. Gus, Br. Mawel, Br. Rolly, Br. Sockie, Dr. Quebengco. 마퀴에서 기념품을 둘러보세요!',
     'scan.point': '기념품에 맞추세요 — 윤곽을 탭해 자세히 보기',
     'scan.tapOutline': '탭하여 보기',
     'scan.loadingModel': '모델 로딩 중…',
@@ -910,50 +777,6 @@ export function buildRest(locale) {
     '404.title': 'ルートが見つかりません',
     '404.body': 'このパスはコレクションの一部ではありません。ホームへ戻ってください。',
     '404.home': 'ホームへ戻る',
-    'guide.subtitle': 'Pat · サイトガイド',
-    'guide.close': 'ガイドを閉じる',
-    'guide.fab.open': 'Pat · サイトガイドを開く',
-    'guide.fab.close': 'Pat · サイトガイドを閉じる',
-    'guide.welcome': 'こんにちは — Pat です！このコレクションを一緒に見て回ります。何が気になりますか？',
-    'guide.placeholder': 'コレクションについて聞く…',
-    'guide.input.label': 'Pat に聞く',
-    'guide.send': '送信',
-    'guide.chip.importance': 'これらの品はなぜ大切ですか？',
-    'guide.chip.visit': '誰が博物館を訪れられますか？',
-    'guide.chip.maintain': '誰がコレクションを守っていますか？',
-    'guide.reply.limited':
-      'うーん…もうすぐもっと上手に答えられるかもしれません。今のところ、それについてはあまり言えません。でも大丈夫！サイトを深く見て、もっとスキャンして学んでください。楽しんで探索を！💚',
-    'guide.reply.soon':
-      'うーん…もうすぐもっと上手に答えられるかもしれません。今のところ、それについてはあまり言えません。でも大丈夫！サイトを深く見て、もっとスキャンして学んでください。楽しんで探索を！💚',
-    'guide.reply.hello':
-      'こんにちは！Pat Riotik、フレンドリーなサイトガイドです。Presidents’ Memorabilia、AEA-IRC、Live Scan、Knowledge Graph、このホームの内容について聞いてください—知っていることをシェアします。💚',
-    'guide.reply.ack': '了解！コレクションのことで必要ならここにいます。💚',
-    'guide.reply.thanks': 'どういたしまして！楽しんで探索を。💚',
-    'guide.reply.bye': 'またね — 楽しんで探索を！💚',
-    'guide.reply.importance':
-      '喜んで — Presidents’ Memorabilia は記念トロフィー、銘板、旅行のお土産など、DLSU-D の元学長のラサリアンの価値とリーダーシップを体現する品を守ります。コミュニティの過去と未来をつなぐ歴史的な結びつきとして、Heritage and Cultural Center という大学のアイデンティティを支えます。',
-    'guide.reply.visit':
-      'いつでも歓迎 — Sulyap Lasalyano は学生・教職員・来館者が DLSU-D の機関遺産を発見するのを助けます—AEA-IRC の Presidents’ Memorabilia 現地、またはモバイルブラウザのデジタル体験で。',
-    'guide.reply.maintain':
-      'お伝えします — コレクションは De La Salle University-Dasmariñas の Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC) にあり、DLSU-D の Heritage and Cultural Center としてのアイデンティティの一部として Presidents’ Memorabilia にふさわしい場です。',
-    'guide.reply.what':
-      '良い質問です！Sulyap Lasalyano は AEA-IRC、DLSU-D の Presidents’ Memorabilia 向けのウェブ拡張現実システムです。カメラを向けると識別され物語が表示されます—インストール不要、モバイルブラウザで開くだけです。',
-    'guide.reply.why':
-      '大切な理由 — 従来の展示は注意を引きにくく、来館も低めでした。Sulyap Lasalyano は受動的な訪問を能動的な学習に変え、UN Sustainable Development Goal 11.4 を支え、技術で文化遺産を守り広めます。',
-    'guide.reply.scan':
-      '楽しいですよ！Live Scan はスマホカメラとカスタム学習の YOLOv8 でメモラビリアをリアルタイム認識します。カメラを許可して向けると 3D モデルと情報シートが出ます。認識されないときは角度を変えて。暗い場所ではダークモードが役立ちます。',
-    'guide.reply.kg':
-      'ここが好き — Knowledge Graph は AEA-IRC、DLSU-D、学長、年、所蔵品のつながりを示します。ホームから開き、ドラッグで移動、+/− でズーム。',
-    'guide.reply.browse':
-      'カメラなし？大丈夫 — DLSU-D の学長ごとに見て、メモラビリアを開き、回転・ズーム可能な 3D モデルと詳細をどうぞ。',
-    'guide.reply.lang':
-      'はい！English、Filipino、Spanish、French、Chinese、Korean、Japanese で読めます。',
-    'guide.reply.aeairc':
-      '良い質問 — AEA-IRC は Kawit の Aguinaldo Shrine の複製で、ファサードがより大きいです。Br. Andrew Gonzales の構想で 1992 年 4 月 30 日開館。1977 年のキャンパス開設時は教室規模の図書館でした。',
-    'guide.reply.team':
-      '誇りを持って — Sulyap Lasalyano は Lagajino、Ricafrente、Capistrano の卒業論文（BS Computer Science, Specializing in Intelligent Systems）で、指導教員は Tita R. Herradura です。',
-    'guide.reply.presidents':
-      'ホームで会えます — コレクション物語の元学長、Br. Inigo、Br. Andrew、Br. Armin、Br. Donato、Br. Gus、Br. Mawel、Br. Rolly、Br. Sockie、Dr. Quebengco。マーキーからメモラビリアをどうぞ！',
     'scan.point': 'メモラビリアに向ける — 輪郭をタップで詳細',
     'scan.tapOutline': 'タップして見る',
     'scan.loadingModel': 'モデルを読み込み中…',

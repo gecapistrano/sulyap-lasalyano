@@ -82,6 +82,31 @@ export const SCAN_URLS = Object.freeze([
   '/vendor/onnxruntime-web-ios/ort-wasm.wasm',
 ])
 
+export const PRESIDENT_URLS = Object.freeze([
+  '/president.html',
+  '/scripts/16-presidents.js',
+  '/styles/13-presidents.css',
+  '/public/data/catalog.json',
+  '/assets/presidents/br-inigo.jpg',
+  '/assets/presidents/br-andrew.jpg',
+  '/assets/presidents/br-armin.jpg',
+  '/assets/presidents/br-donato.jpg',
+  '/assets/presidents/br-gus.jpg',
+  '/assets/presidents/br-mawel.jpg',
+  '/assets/presidents/br-rolly.jpg',
+  '/assets/presidents/br-sockie.jpg',
+  '/assets/presidents/dr-quebengco.jpg',
+  '/assets/catalog/presidents/br-inigo.jpg',
+  '/assets/catalog/presidents/br-andrew.jpg',
+  '/assets/catalog/presidents/br-armin.jpg',
+  '/assets/catalog/presidents/br-donato.jpg',
+  '/assets/catalog/presidents/br-gus.jpg',
+  '/assets/catalog/presidents/br-mawel.jpg',
+  '/assets/catalog/presidents/br-rolly.jpg',
+  '/assets/catalog/presidents/br-sockie.jpg',
+  '/assets/catalog/presidents/dr-quebengco.jpg',
+])
+
 export function isScanAssetPath(pathname) {
   return SCAN_URLS.includes(pathname || '')
 }

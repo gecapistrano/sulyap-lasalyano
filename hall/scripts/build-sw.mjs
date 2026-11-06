@@ -2,7 +2,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { shouldPrecache } from './pwa-cache.mjs'
+import { PRESIDENT_URLS, shouldPrecache } from './pwa-cache.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -68,6 +68,7 @@ import {
   classifyRequest,
   isQuotaError,
   MODEL_CACHE,
+  PRESIDENT_URLS,
   SCAN_CACHE,
   SCAN_URLS,
   navigationFallback,
@@ -107,7 +108,7 @@ self.addEventListener('fetch', (event) => {
 
 async function installShell() {
   const cache = await caches.open(SHELL)
-  const required = ['/', '/index.html', '/scan.html', '/knowledge-graph.html', '/president.html', '/scripts/06-theme.js', '/scripts/18-pwa.js', '/styles/15-pwa.css']
+  const required = ['/', '/index.html', '/scan.html', '/knowledge-graph.html', '/president.html', '/scripts/06-theme.js', '/scripts/18-pwa.js', '/styles/15-pwa.css', ...PRESIDENT_URLS]
   const heavy = PRECACHE.filter((url) => /\\.(png|jpe?g|webp|gif|svg|onnx|wasm)$/i.test(url))
   const critical = PRECACHE.filter((url) => heavy.indexOf(url) === -1)
   const seen = new Set()
@@ -131,6 +132,7 @@ async function activateShell() {
   )
   await self.clients.claim()
   await warmScan()
+  await warmPresidents()
 }
 
 function headOf(response) {
@@ -194,6 +196,21 @@ async function cacheFirst(cacheName, request) {
 async function warmScan() {
   const cache = await caches.open(SCAN_CACHE)
   for (const url of SCAN_URLS) {
+    try {
+      const hit = (await cache.match(url)) || (await cache.match(url, { ignoreSearch: true }))
+      if (hit) continue
+      const res = await fetch(url)
+      if (!res.ok) continue
+      const buf = await res.arrayBuffer()
+      await cache.put(url, new Response(buf, { status: res.status, statusText: res.statusText, headers: res.headers }))
+    } catch {
+    }
+  }
+}
+
+async function warmPresidents() {
+  const cache = await caches.open(SHELL)
+  for (const url of PRESIDENT_URLS) {
     try {
       const hit = (await cache.match(url)) || (await cache.match(url, { ignoreSearch: true }))
       if (hit) continue

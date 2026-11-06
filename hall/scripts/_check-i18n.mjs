@@ -21,8 +21,6 @@ console.log('EN keys', enKeys.length);
 const must = [
   'nx.edu.intro.p1',
   'nx.edu.scan.body',
-  'guide.reply.limited',
-  'guide.reply.hello',
   'aea.info.body2',
   'scan.title',
   'scan.enableBtn',
@@ -54,15 +52,10 @@ for (const code of langs) {
   if (missing.length) console.error(code, 'MISSING', missing);
   const sameAsEn = must.filter((k) => code !== 'en' && T[code][k] === T.en[k]);
   // Live Scan / product names may intentionally match EN
-  const okSame = sameAsEn.filter((k) => !['scan.title', 'kg.title', 'nx.edu.scan.name', 'nx.edu.kg.name', 'nx.edu.title', 'guide.title'].includes(k) && !k.includes('.name'));
+  const okSame = sameAsEn.filter((k) => !['scan.title', 'kg.title', 'nx.edu.scan.name', 'nx.edu.kg.name', 'nx.edu.title'].includes(k) && !k.includes('.name'));
   if (code !== 'en' && okSame.length) {
     console.log(code, 'still-EN (sample)', okSame.slice(0, 5));
   }
-}
-// FIL limited must be Tagalog
-if (String(T.fil['guide.reply.limited']).includes('I might be able')) {
-  console.error('FIL guide.reply.limited still English');
-  process.exit(1);
 }
 if (!String(T.fil['nx.edu.intro.p1']).includes('Sulyap Lasalyano')) {
   console.error('FIL nx.edu.intro.p1 unexpected');

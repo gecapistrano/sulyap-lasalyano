@@ -1655,7 +1655,7 @@
     }
   };
 
-  var I18N_ENABLED = false;
+  var I18N_ENABLED = true;
   window.I18N_ENABLED = I18N_ENABLED;
   var LANGS = ["en","fil","es","fr","zh","ko","ja"];
   var LANG_META = {
@@ -1848,18 +1848,7 @@
   }
 
   document.querySelectorAll('[data-lang-dd]').forEach(function(dd){
-    if(!I18N_ENABLED){
-      dd.hidden = true;
-      return;
-    }
-    var btn = dd.querySelector('.lang-dd-btn');
-    var menu = dd.querySelector('.lang-dd-menu');
-    if(menu) bindMenuOptions(menu);
-    if(btn) btn.addEventListener('click', function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      toggleLang(dd);
-    });
+    dd.hidden = true;
   });
 
   document.addEventListener('click', function(e){
@@ -1875,5 +1864,19 @@
     if(e.key === 'Escape') closeAllLang();
   });
 
-  applyLang(I18N_ENABLED ? (store.get("pm-lang") || "en") : "en", true);
+  var SETTINGS_LANGS = ["en","fil","es","zh"];
+  function initialLang(){
+    if(!I18N_ENABLED) return "en";
+    try{
+      var raw = localStorage.getItem("sl-settings");
+      if(raw){
+        var o = JSON.parse(raw);
+        if(o && SETTINGS_LANGS.indexOf(o.lang) >= 0) return o.lang;
+      }
+    }catch(e){}
+    var pm = store.get("pm-lang");
+    if(SETTINGS_LANGS.indexOf(pm) >= 0) return pm;
+    return "en";
+  }
+  applyLang(initialLang(), true);
 })();

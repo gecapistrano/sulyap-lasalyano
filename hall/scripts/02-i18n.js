@@ -19,6 +19,12 @@
       "nav.soon":"Sulyap Lasalyano",
       "nav.menu":"Menu",
       "nav.close":"Close menu",
+      "nav.main":"Main",
+      "nav.mobile":"Mobile",
+      "nav.explore":"Explore",
+      "marquee.aria":"Former presidents",
+      "pres.chromeTitle":"DLSU Philippines Presidents",
+      "pwa.download.retry":"{count} couldn't download — Retry",
       "lang":"Language",
       "hero.title":"Presidents’ Memorabilia",
       "hero.title.line1":"Presidents’",
@@ -275,13 +281,19 @@
       "skip":"Lumaktaw sa nilalaman",
       "school":"De La Salle University Philippines",
       "school.short":"DLSU Dasmariñas",
-      "nav.home":"Home",
+      "nav.home":"Tahanan",
       "nav.history":"Kasaysayan",
       "nav.gallery":"DLSU Presidents’ Memorabilia",
       "nav.library":"AEA-IRC at DLSU-D",
       "nav.soon":"Sulyap Lasalyano",
       "nav.menu":"Menu",
       "nav.close":"Isara ang menu",
+      "nav.main":"Pangunahin",
+      "nav.mobile":"Mobile",
+      "nav.explore":"Tuklasin",
+      "marquee.aria":"Mga dating pangulo",
+      "pres.chromeTitle":"Mga Pangulo ng DLSU Philippines",
+      "pwa.download.retry":"Hindi na-download ang {count} — Subukan ulit",
       "lang":"Wika",
       "hero.title":"Mga Alaala ng mga Pangulo",
       "hero.title.line1":"Mga Alaala ng",
@@ -545,6 +557,12 @@
       "nav.soon":"Sulyap Lasalyano",
       "nav.menu":"Menú",
       "nav.close":"Cerrar menú",
+      "nav.main":"Principal",
+      "nav.mobile":"Móvil",
+      "nav.explore":"Explorar",
+      "marquee.aria":"Expresidentes",
+      "pres.chromeTitle":"Presidentes de DLSU Philippines",
+      "pwa.download.retry":"{count} no se pudieron descargar — Reintentar",
       "lang":"Idioma",
       "hero.title":"Memorabilia de los presidentes",
       "hero.title.line1":"Memorabilia de",
@@ -808,6 +826,12 @@
       "nav.soon":"Sulyap Lasalyano",
       "nav.menu":"Menu",
       "nav.close":"Fermer le menu",
+      "nav.main":"Principal",
+      "nav.mobile":"Mobile",
+      "nav.explore":"Explorer",
+      "marquee.aria":"Anciens présidents",
+      "pres.chromeTitle":"Présidents de DLSU Philippines",
+      "pwa.download.retry":"{count} n’ont pas pu être téléchargés — Réessayer",
       "lang":"Langue",
       "hero.title":"Memorabilia des présidents",
       "hero.title.line1":"Memorabilia des",
@@ -1071,6 +1095,12 @@
       "nav.soon":"Sulyap Lasalyano",
       "nav.menu":"菜单",
       "nav.close":"关闭菜单",
+      "nav.main":"主导航",
+      "nav.mobile":"移动端",
+      "nav.explore":"探索",
+      "marquee.aria":"前任校长",
+      "pres.chromeTitle":"DLSU Philippines 校长",
+      "pwa.download.retry":"{count} 个未能下载 — 重试",
       "lang":"语言",
       "hero.title":"校长纪念藏品",
       "hero.title.line1":"校长",
@@ -1334,6 +1364,12 @@
       "nav.soon":"Sulyap Lasalyano",
       "nav.menu":"메뉴",
       "nav.close":"메뉴 닫기",
+      "nav.main":"주 메뉴",
+      "nav.mobile":"모바일",
+      "nav.explore":"둘러보기",
+      "marquee.aria":"전임 총장",
+      "pres.chromeTitle":"DLSU Philippines 총장",
+      "pwa.download.retry":"{count}개를 받지 못함 — 다시 시도",
       "lang":"언어",
       "hero.title":"총장 기념품",
       "hero.title.line1":"총장",
@@ -1597,6 +1633,12 @@
       "nav.soon":"Sulyap Lasalyano",
       "nav.menu":"メニュー",
       "nav.close":"メニューを閉じる",
+      "nav.main":"メイン",
+      "nav.mobile":"モバイル",
+      "nav.explore":"見る",
+      "marquee.aria":"歴代学長",
+      "pres.chromeTitle":"DLSU Philippines 学長",
+      "pwa.download.retry":"{count}件をダウンロードできませんでした — 再試行",
       "lang":"言語",
       "hero.title":"学長メモラビリア",
       "hero.title.line1":"学長",
@@ -1914,6 +1956,13 @@
     store.set("pm-lang", lang);
     document.documentElement.lang = (LANG_META[lang] && LANG_META[lang].html) || lang;
     document.documentElement.setAttribute("data-lang", lang);
+    document.documentElement.setAttribute("translate", "no");
+    if(document.head && !document.querySelector('meta[name="google"][content="notranslate"]')){
+      var gmeta = document.createElement("meta");
+      gmeta.setAttribute("name", "google");
+      gmeta.setAttribute("content", "notranslate");
+      document.head.appendChild(gmeta);
+    }
     document.querySelectorAll('[data-i]').forEach(function(el){
       if(el.dataset.i === 'flip.label') return;
       var v = lookup(el.dataset.i);
@@ -1921,7 +1970,14 @@
     });
     document.querySelectorAll('[data-i-label]').forEach(function(el){
       var v = lookup(el.dataset.iLabel);
-      if(v) el.setAttribute('aria-label', v);
+      if(v){
+        el.setAttribute('aria-label', v);
+        if(el.hasAttribute('title')) el.setAttribute('title', v);
+      }
+    });
+    document.querySelectorAll('[data-i-ph]').forEach(function(el){
+      var v = lookup(el.dataset.iPh);
+      if(v !== undefined) el.setAttribute('placeholder', v);
     });
     flipLabel();
     syncLangUI();

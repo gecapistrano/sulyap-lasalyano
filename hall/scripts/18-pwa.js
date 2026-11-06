@@ -180,7 +180,7 @@ function mount() {
   const close = document.createElement('button')
   close.type = 'button'
   close.className = 'pwa-offline-close'
-  close.setAttribute('aria-label', 'Close')
+  close.setAttribute('aria-label', t('lb.close', 'Close'))
   close.textContent = '×'
   offline.append(title, detail, close)
 
@@ -266,6 +266,7 @@ function mount() {
       'pwa.offline.detail',
       'Saved pages, catalog text, and images still open. 3D models you already viewed open too.',
     )
+    close.setAttribute('aria-label', t('lb.close', 'Close'))
     paintDownload()
     const kicker = fact.querySelector('.pwa-fact-kicker')
     if (kicker) kicker.textContent = t('pwa.fact.kicker', 'Did you know?')

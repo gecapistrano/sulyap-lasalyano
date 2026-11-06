@@ -574,6 +574,7 @@
         save(next);
         apply(next);
         if(typeof window.applyLang === 'function') window.applyLang(value);
+        paintSettings();
       }));
     }
 
@@ -646,6 +647,7 @@
       if(langList) langList.hidden = true;
       if(langBtn) langBtn.setAttribute('aria-expanded', 'false');
       if(typeof window.applyLang === 'function') window.applyLang(next.lang, true);
+      paintSettings();
       var speed = panel.querySelector('.settings-readaloud-speed');
       if(speed){
         speed.classList.toggle('is-on', next.voice === 'on');

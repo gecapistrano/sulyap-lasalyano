@@ -1,6 +1,6 @@
 <!-- vercel-root:hall -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sulyap">
 <meta name="color-scheme" content="light dark">
-<script src="scripts/06-theme.js?v=10"></script>
+<script src="scripts/06-theme.js?v=11"></script>
 <link rel="stylesheet" href="/styles/00-fonts.css">
 <link rel="stylesheet" href="/styles/15-pwa.css?v=9">
 <script>
@@ -63,7 +63,7 @@
 <link rel="stylesheet" href="styles/08-responsive.css?v=17">
 <link rel="stylesheet" href="styles/09-feedback.css?v=22">
 <script defer src="scripts/01-hero.js?v=22"></script>
-<script defer src="scripts/02-i18n.js?v=125"></script>
+<script defer src="scripts/02-i18n.js?v=126"></script>
 <script defer src="scripts/03-artwork.js"></script>
 <script defer src="scripts/05-view-chrome.js?v=36"></script>
 <script defer src="scripts/07-routing.js?v=26"></script>
@@ -73,7 +73,7 @@
 <script defer src="scripts/11-header-particles.js?v=4"></script>
 <script defer src="scripts/16-page-tx.js?v=22"></script>
 <script type="module" src="scripts/17-browse.js?v=5"></script>
-<script type="module" src="/scripts/18-pwa.js?v=7"></script>
+<script type="module" src="/scripts/18-pwa.js?v=8"></script>
 </head>
 <body>
 
@@ -216,7 +216,7 @@
   <a class="bar-brand" href="#hero" data-nav="hero" aria-label="Sulyap Lasalyano">
     <img class="bar-logo" src="assets/sulyap-mark.png?v=14" alt="Sulyap Lasalyano" width="40" height="40" decoding="async">
   </a>
-  <nav class="bar-nav" aria-label="Main">
+  <nav class="bar-nav" data-i-label="nav.main" aria-label="Main">
     <i class="bar-nav-glow" aria-hidden="true"></i>
     <a href="#hero" data-nav="hero" data-i="nav.home">Home</a>
     <a href="#about-dlsu-presidents-memorabilia" data-nav="gallery" data-i="nav.gallery">DLSU Presidents’ Memorabilia</a>
@@ -238,7 +238,7 @@
     <p class="msheet-title" data-i="menu.title">Navigate</p>
     <button class="msheet-close" id="msheetClose" type="button" data-i-label="nav.close">×</button>
   </div>
-  <nav class="msheet-nav" aria-label="Mobile">
+  <nav class="msheet-nav" data-i-label="nav.mobile" aria-label="Mobile">
     <a href="#hero" data-nav="hero" data-i="nav.home">Home</a>
     <a href="#about-dlsu-presidents-memorabilia" data-nav="gallery" data-i="nav.gallery">DLSU Presidents’ Memorabilia</a>
     <a href="#about-aeairc" data-nav="library" data-i="nav.library">AEA-IRC at DLSU-D</a>
@@ -359,7 +359,7 @@
           </div></div></div>
       </div>
 
-      <nav class="hero-cta" aria-label="Explore">
+      <nav class="hero-cta" data-i-label="nav.explore" aria-label="Explore">
         <p class="hero-cta-hint">
           <span data-i="cta.hint">Are you onsite at the museum?</span>
         </p>
@@ -375,7 +375,7 @@
         <p class="ag-copy dropcap" data-i="ag.copy">The Presidents’ Memorabilia is a collection housed at the Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC) of De La Salle University-Dasmariñas. It preserves artifacts such as commemorative trophies, plaques, and travel souvenirs that embody the Lasallian values and leadership of the university’s former presidents. As a historical link between the DLSU-D community’s past and its future, the collection supports the university’s identity as a Heritage and Cultural Center.</p>
       </div>
       <div class="marquee-wrap">
-        <div class="marquee" id="marquee" aria-label="Former presidents">
+        <div class="marquee" id="marquee" data-i-label="marquee.aria" aria-label="Former presidents">
           <div class="marquee-track" id="marqueeTrack">
             <div class="marquee-set">
               <a class="marquee-item" href="president.html?id=br-inigo">

@@ -148,9 +148,12 @@ html.warm .stage-panel{background-image:none}
 
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + env(safe-area-inset-top,0px));font-size:100%;color-scheme:light}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + env(safe-area-inset-top,0px));font-size:var(--sl-text,100%);color-scheme:light}
 html[data-theme="dark"]{color-scheme:dark}
+html[data-text="87.5"]{font-size:87.5%}
+html[data-text="112.5"]{font-size:112.5%}
 html[data-text="large"]{font-size:125%}
+html[data-text="137.5"]{font-size:137.5%}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}

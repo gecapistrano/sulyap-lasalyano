@@ -123,6 +123,42 @@ const PRES_EN = {
   'pres.slidePh': 'Photo slot reserved',
   'pres.missing': 'President not found.',
   'pres.missingHint': 'Return home to browse the collection.',
+  'pres.loading': 'Loading president',
+  'pres.lightboxClose': 'Close',
+};
+
+const SETTINGS_EN = {
+  'settings.title': 'Settings',
+  'settings.close': 'Close settings',
+  'settings.theme': 'Theme',
+  'settings.light': 'Light',
+  'settings.dark': 'Dark',
+  'settings.system': 'System',
+  'settings.textSize': 'Text size',
+  'settings.readAloud': 'Read aloud',
+  'settings.speed': 'Speed',
+  'settings.reset': 'Reset settings',
+  'settings.stopReading': 'Stop reading',
+  'settings.language': 'Language',
+  'settings.lang.en': 'English',
+  'settings.lang.fil': 'Filipino',
+  'settings.lang.es': 'Spanish',
+  'settings.lang.zh': 'Chinese',
+};
+
+const EXTRA_EN = {
+  'scan.possibleMatch': 'Possible match: {label}',
+  'scan.notInCollection':
+    "Recognized {label}! But it's not in the 3D collection. Try another item :)",
+  'scan.zoom': 'Zoom {n}×. Tap for {next}×',
+  'scan.zoomGlareHint': 'Zoom in ×1.5–×2 and avoid glare',
+  'scan.tryAgain': 'Try again',
+  'scan.details': 'Details',
+  'pwa.fact.kicker': 'Did you know?',
+  'pwa.savedNote':
+    'Saved in this browser — reloading is safe. Clearing browser data removes them.',
+  'pwa.continue': 'Continue download ({n}/{total})',
+  'pwa.download.scan': 'Saving scan model…',
 };
 
 const en = {
@@ -272,6 +308,8 @@ const en = {
   ...SCAN_EN,
   ...KG_EN,
   ...PRES_EN,
+  ...SETTINGS_EN,
+  ...EXTRA_EN,
   items: [
     { t: 'Inaugural medallion', d: '[Year]. Worn at the inauguration ceremony. [Short note about this piece.]' },
     { t: 'Official portrait', d: '[Year]. Hung in the president’s hall. [Short note about this piece.]' },
@@ -531,6 +569,42 @@ const fil = locale({
   'pres.slidePh': 'Nakalaan para sa larawan',
   'pres.missing': 'Hindi nahanap ang pangulo.',
   'pres.missingHint': 'Bumalik sa tahanan para mag-browse ng koleksiyon.',
+  'pres.loading': 'Nilo-load ang pangulo',
+  'pres.lightboxClose': 'Isara',
+  'settings.title': 'Mga setting',
+  'settings.close': 'Isara ang settings',
+  'settings.theme': 'Tema',
+  'settings.light': 'Maliwanag',
+  'settings.dark': 'Madilim',
+  'settings.system': 'Sistema',
+  'settings.textSize': 'Laki ng teksto',
+  'settings.readAloud': 'Basahin nang malakas',
+  'settings.speed': 'Bilis',
+  'settings.reset': 'I-reset ang settings',
+  'settings.stopReading': 'Itigil ang pagbasa',
+  'settings.language': 'Wika',
+  'settings.lang.en': 'Ingles',
+  'settings.lang.fil': 'Filipino',
+  'settings.lang.es': 'Espanyol',
+  'settings.lang.zh': 'Tsino',
+  'scan.possibleMatch': 'Posibleng tugma: {label}',
+  'scan.notInCollection':
+    'Nakilala ang {label}! Pero wala ito sa 3D na koleksiyon. Subukan ang iba :)',
+  'scan.zoom': 'Zoom {n}×. I-tap para sa {next}×',
+  'scan.zoomGlareHint': 'Mag-zoom ×1.5–×2 at iwasan ang glare',
+  'scan.tryAgain': 'Subukan muli',
+  'scan.details': 'Detalye',
+  'scan.enableHint':
+    'I-tap ang “Paganahin ang Camera” para payagan ang browser na gamitin ang camera para sa Live Scan.',
+  'scan.detectedLabel': '{code} NAKITA!',
+  'pwa.fact.kicker': 'Alam mo ba?',
+  'pwa.savedNote':
+    'Naka-save sa browser na ito — ligtas mag-reload. Mawawala ang mga ito kapag nilinis ang data ng browser.',
+  'pwa.continue': 'Ipagpatuloy ang download ({n}/{total})',
+  'pwa.download.scan': 'Sine-save ang scan model…',
+  'nx.edu.also.browse.label': 'Mag-browse:',
+  'nx.edu.also.lang.label': 'Maraming wika:',
+  'kg.legendArtifact': 'Artifact',
   items: [
     { t: 'Medalyon ng inagurasyon', d: '[Taon]. Isinuot sa seremonya ng inagurasyon. [Maikling tala tungkol sa piraso.]' },
     { t: 'Opisyal na larawan', d: '[Taon]. Nakasabit sa bulwagan ng pangulo. [Maikling tala tungkol sa piraso.]' },
@@ -762,6 +836,58 @@ const es = locale({
   'pres.slidePh': 'Espacio reservado para foto',
   'pres.missing': 'Presidente no encontrado.',
   'pres.missingHint': 'Vuelve al inicio para explorar la colección.',
+  'pres.loading': 'Cargando presidente',
+  'pres.lightboxClose': 'Cerrar',
+  'pres.memories': 'Memorabilia',
+  'settings.title': 'Ajustes',
+  'settings.close': 'Cerrar ajustes',
+  'settings.theme': 'Tema',
+  'settings.light': 'Claro',
+  'settings.dark': 'Oscuro',
+  'settings.system': 'Sistema',
+  'settings.textSize': 'Tamaño del texto',
+  'settings.readAloud': 'Leer en voz alta',
+  'settings.speed': 'Velocidad',
+  'settings.reset': 'Restablecer ajustes',
+  'settings.stopReading': 'Dejar de leer',
+  'settings.language': 'Idioma',
+  'settings.lang.en': 'Inglés',
+  'settings.lang.fil': 'Filipino',
+  'settings.lang.es': 'Español',
+  'settings.lang.zh': 'Chino',
+  'scan.possibleMatch': 'Posible coincidencia: {label}',
+  'scan.notInCollection':
+    '¡Se reconoció {label}! Pero no está en la colección 3D. Prueba con otro :)',
+  'scan.zoom': 'Zoom {n}×. Toca para {next}×',
+  'scan.zoomGlareHint': 'Acerca ×1.5–×2 y evita el brillo',
+  'scan.tryAgain': 'Intentar de nuevo',
+  'scan.details': 'Detalles',
+  'scan.enableHint':
+    'Toca “Activar cámara” para permitir el acceso a la cámara en Live Scan.',
+  'scan.detectedLabel': '¡{code} DETECTADO!',
+  'pwa.fact.kicker': '¿Sabías que?',
+  'pwa.savedNote':
+    'Guardado en este navegador — recargar es seguro. Borrar los datos del navegador los elimina.',
+  'pwa.continue': 'Continuar descarga ({n}/{total})',
+  'pwa.download.scan': 'Guardando el modelo de escaneo…',
+  'scroll.more': 'Desplazar',
+  'col.title': 'Objetos que llevan la historia de la universidad',
+  'col.p1':
+    '[Descripción de la colección: dos o tres frases sobre lo que guarda, a quién honra y cómo se reunieron las piezas.]',
+  'col.p2':
+    'Explora medallas, retratos, piezas ceremoniales y documentos de cada presidencia. Cada ítem tiene una nota breve sobre su origen y por qué se conservó.',
+  'col.link': 'Explorar el museo',
+  'bld.name': '[Nombre del edificio o persona]',
+  'about.title': 'Acerca del desarrollador',
+  'about.body':
+    '[Biografía del desarrollador: quién construyó este sitio, qué se propuso el proyecto y cómo contactar.]',
+  'about.photo': 'Foto del desarrollador (marcador de posición)',
+  'nx.gallery.p': 'Cuatro piezas de la colección: medallas, retratos y objetos ceremoniales.',
+  'nx.meta': 'Ruta hash · con enlace profundo',
+  'nx.edu.also.browse.label': 'Explorar:',
+  'nx.edu.also.lang.label': 'Soporte multilingüe:',
+  'nx.edu.also.lang':
+    'Lee el contenido en inglés, filipino, español o chino.',
   items: [
     { t: 'Medallón inaugural', d: '[Año]. Usado en la ceremonia de investidura. [Nota breve sobre esta pieza.]' },
     { t: 'Retrato oficial', d: '[Año]. Colgado en el salón del presidente. [Nota breve sobre esta pieza.]' },
@@ -793,7 +919,7 @@ function emitDict(obj, indent) {
   return lines.join('\n');
 }
 
-const runtime = `  var I18N_ENABLED = false;
+const runtime = `  var I18N_ENABLED = true;
   window.I18N_ENABLED = I18N_ENABLED;
   var LANGS = ["en","fil","es","fr","zh","ko","ja"];
   var LANG_META = {
@@ -986,18 +1112,7 @@ const runtime = `  var I18N_ENABLED = false;
   }
 
   document.querySelectorAll('[data-lang-dd]').forEach(function(dd){
-    if(!I18N_ENABLED){
-      dd.hidden = true;
-      return;
-    }
-    var btn = dd.querySelector('.lang-dd-btn');
-    var menu = dd.querySelector('.lang-dd-menu');
-    if(menu) bindMenuOptions(menu);
-    if(btn) btn.addEventListener('click', function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      toggleLang(dd);
-    });
+    dd.hidden = true;
   });
 
   document.addEventListener('click', function(e){
@@ -1013,7 +1128,21 @@ const runtime = `  var I18N_ENABLED = false;
     if(e.key === 'Escape') closeAllLang();
   });
 
-  applyLang(I18N_ENABLED ? (store.get("pm-lang") || "en") : "en", true);
+  var SETTINGS_LANGS = ["en","fil","es","zh"];
+  function initialLang(){
+    if(!I18N_ENABLED) return "en";
+    try{
+      var raw = localStorage.getItem("sl-settings");
+      if(raw){
+        var o = JSON.parse(raw);
+        if(o && SETTINGS_LANGS.indexOf(o.lang) >= 0) return o.lang;
+      }
+    }catch(e){}
+    var pm = store.get("pm-lang");
+    if(SETTINGS_LANGS.indexOf(pm) >= 0) return pm;
+    return "en";
+  }
+  applyLang(initialLang(), true);
 })();
 `;
 

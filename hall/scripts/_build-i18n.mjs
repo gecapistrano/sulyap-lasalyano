@@ -1129,18 +1129,20 @@ const runtime = `  var I18N_ENABLED = true;
   });
 
   var SETTINGS_LANGS = ["en","fil","es","zh"];
+  function savedLang(v){
+    return SETTINGS_LANGS.indexOf(v) >= 0 ? v : "";
+  }
   function initialLang(){
     if(!I18N_ENABLED) return "en";
     try{
       var raw = localStorage.getItem("sl-settings");
       if(raw){
         var o = JSON.parse(raw);
-        if(o && SETTINGS_LANGS.indexOf(o.lang) >= 0) return o.lang;
+        var fromSettings = o && savedLang(o.lang);
+        if(fromSettings) return fromSettings;
       }
     }catch(e){}
-    var pm = store.get("pm-lang");
-    if(SETTINGS_LANGS.indexOf(pm) >= 0) return pm;
-    return "en";
+    return savedLang(store.get("pm-lang")) || "en";
   }
   applyLang(initialLang(), true);
 })();

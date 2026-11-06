@@ -25,22 +25,23 @@
     return { theme:'system', text:'normal', textScale:100, voice:'off', voiceRate:'1', lang:'en' };
   }
 
+  function savedLang(v){
+    return LANGS.indexOf(v) >= 0 ? v : '';
+  }
+
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
-      if(!raw) return defaults();
-      var o = JSON.parse(raw);
+      var o = raw ? JSON.parse(raw) : null;
+      if(!o || typeof o !== 'object') o = {};
       var theme = o.theme === 'light' || o.theme === 'dark' ? o.theme : 'system';
       var textScale = textScaleOf(o);
       var text = textToken(textScale);
       var voice = o.voice === 'on' ? 'on' : 'off';
       var voiceRate = o.voiceRate === '0.8' || o.voiceRate === '1.2' ? o.voiceRate : '1';
-      var lang = LANGS.indexOf(o.lang) >= 0 ? o.lang : '';
+      var lang = savedLang(o.lang);
       if(!lang){
-        try{
-          var pm = localStorage.getItem('pm-lang');
-          if(LANGS.indexOf(pm) >= 0) lang = pm;
-        }catch(e){}
+        try{ lang = savedLang(localStorage.getItem('pm-lang')); }catch(e){}
       }
       if(!lang) lang = 'en';
       return { theme:theme, text:text, textScale:textScale, voice:voice, voiceRate:voiceRate, lang:lang };
@@ -614,6 +615,7 @@
     slI(reset, 'settings.reset', 'Reset settings');
     reset.addEventListener('click', function(){
       try{ localStorage.removeItem(KEY); }catch(e){}
+      try{ localStorage.setItem('pm-lang', 'en'); }catch(e){}
       var next = defaults();
       apply(next);
       panel.querySelectorAll('input[name="sl-theme"]').forEach(function(input){

@@ -266,6 +266,9 @@
       if(!attr) node.textContent = v;
       else if(!node.querySelector('svg, img')) node.textContent = v;
     });
+    document.querySelectorAll('.settings-text-a').forEach(function(cap){
+      cap.textContent = 'Aa';
+    });
   }
 
   function langDropdown(value, onChange){
@@ -439,7 +442,7 @@
     slI(legendEl, 'settings.textSize', 'Text size');
     set.appendChild(legendEl);
     var row = el('div', { className:'settings-text-slider' });
-    row.appendChild(el('span', { className:'settings-text-a settings-text-a--sm', 'aria-hidden':'true' }, 'A'));
+    row.appendChild(el('span', { className:'settings-text-a settings-text-a--sm', 'aria-hidden':'true' }, 'Aa'));
     var idx = TEXT_STEPS.indexOf(value);
     if(idx < 0) idx = TEXT_STEPS.indexOf(100);
     var input = el('input', {
@@ -461,7 +464,7 @@
     input.addEventListener('input', commit);
     input.addEventListener('change', commit);
     row.appendChild(input);
-    row.appendChild(el('span', { className:'settings-text-a settings-text-a--lg', 'aria-hidden':'true' }, 'A'));
+    row.appendChild(el('span', { className:'settings-text-a settings-text-a--lg', 'aria-hidden':'true' }, 'Aa'));
     set.appendChild(row);
     return set;
   }

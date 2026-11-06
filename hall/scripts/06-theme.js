@@ -142,6 +142,17 @@
     var synth = getSynth();
     if(!synth || load().voice !== 'on') return;
     text = String(text || '').replace(/\s+/g, ' ').trim();
+    function speakNormalize(s){
+      s = String(s || '');
+      s = s.replace(/\bBrs\.?(?=\s+[A-ZÀ-ÖØ-Þ])/g, 'Brothers');
+      s = s.replace(/\bBro\.?(?=\s+[A-ZÀ-ÖØ-Þ])/g, 'Brother');
+      s = s.replace(/\bBr\.?(?=\s+[A-ZÀ-ÖØ-Þ])/g, 'Brother');
+      s = s.replace(/\bFr\.(?=\s+[A-ZÀ-ÖØ-Þ])/g, 'Father');
+      s = s.replace(/\bSt\.(?=\s+[A-ZÀ-ÖØ-Þ])/g, 'Saint');
+      s = s.replace(/\bDr\.(?=\s+[A-ZÀ-ÖØ-Þ])/g, 'Doctor');
+      return s;
+    }
+    text = speakNormalize(text);
     if(!text) return;
     stopSpeak();
     var u = new SpeechSynthesisUtterance(text);

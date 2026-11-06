@@ -20,22 +20,6 @@
       "nav.menu":"Menu",
       "nav.close":"Close menu",
       "lang":"Language",
-      "settings.title":"Settings",
-      "settings.close":"Close settings",
-      "settings.theme":"Theme",
-      "settings.light":"Light",
-      "settings.dark":"Dark",
-      "settings.system":"System",
-      "settings.textSize":"Text size",
-      "settings.normal":"Normal",
-      "settings.large":"Large",
-      "settings.language":"Language",
-      "settings.readAloud":"Read aloud",
-      "settings.off":"Off",
-      "settings.on":"On",
-      "settings.speed":"Speed",
-      "settings.reset":"Reset settings",
-      "settings.stopReading":"Stop reading",
       "hero.title":"Presidents’ Memorabilia",
       "hero.title.line1":"Presidents’",
       "hero.title.line2":"Memorabilia",
@@ -122,23 +106,17 @@
       "toast.offline.detail":"Saved pages, catalog text, and images still open.",
       "pwa.offline":"You are offline",
       "pwa.offline.detail":"Saved pages, catalog text, and images still open. 3D models you already viewed open too.",
-      "pwa.download":"Download all assets",
-      "pwa.continue":"Continue download ({n}/{total})",
-      "pwa.download.continue":"Continue download ({done}/{total})",
-      "pwa.download.saved":"✓ 3D models saved for offline ({done}/{total})",
+      "pwa.download":"Download all 3D models",
       "pwa.download.busy":"Saving models on this device…",
-      "pwa.download.progress":"{done}/{total} · {size}",
-      "pwa.download.retry":"{count} couldn't download — Retry",
-      "pwa.fact.kicker":"Did you know?",
+      "pwa.download.progress":"{done} of {total}",
       "pwa.download.done":"All {total} models are saved in this browser, not in Downloads.",
-      "pwa.download.where":"Saved in this browser — reloading is safe. Clearing browser data removes them.",
+      "pwa.download.where":"They stay in this site’s browser storage so 3D can open offline. They are not files in Downloads. Remove them here to free space.",
       "pwa.remove":"Remove saved models",
       "pwa.remove.busy":"Removing saved models…",
       "pwa.remove.confirm":"Remove all saved 3D models from this browser? This frees space, but they will need a connection to open again.",
       "pwa.remove.done":"Saved models were removed from this browser.",
       "pwa.remove.empty":"No saved models in this browser.",
-      "pwa.saved":"3D models saved for offline ({n}/{total})",
-      "pwa.savedNote":"Saved in this browser — reloading is safe. Clearing browser data removes them.",
+      "pwa.saved":"{total} models are in this site’s browser storage.",
       "pwa.download.partial":"Saved {done} of {total}. This browser stopped because storage is full. Models already saved still open offline. On iPhone, add the site to the Home Screen, free some space, and try again.",
       "pwa.download.stopped":"Saved {done} of {total}. The rest need a connection.",
       "pwa.download.estimate":"Full set is about {size}. About {free} is free for this site.",
@@ -155,44 +133,12 @@
       "404.title":"Route not found",
       "404.body":"This path is not part of the collection. Head home.",
       "404.home":"Back to home",
-      "guide.title":"Pat Riotik",
-      "guide.subtitle":"Pat · site guide",
-      "guide.close":"Close guide",
-      "guide.fab.open":"Open Pat · site guide",
-      "guide.fab.close":"Close Pat · site guide",
-      "guide.welcome":"Hey there — I’m Pat! Happy to help you poke around this collection. What are you curious about?",
-      "guide.placeholder":"Ask about the collection…",
-      "guide.input.label":"Ask Pat",
-      "guide.send":"Send message",
-      "guide.chip.importance":"Why are these items important?",
-      "guide.chip.visit":"Who can visit the museum?",
-      "guide.chip.maintain":"Who keeps and maintains the collection?",
-      "guide.reply.limited":"Hmmm.. I might be able to respond to your input soon. For now, there's not much I can say about that. But don't worry! You can learn more by browsing deeper into the website and scanning more artifacts. Have fun exploring! 💚",
-      "guide.reply.soon":"Hmmm.. I might be able to respond to your input soon. For now, there's not much I can say about that. But don't worry! You can learn more by browsing deeper into the website and scanning more artifacts. Have fun exploring! 💚",
-      "guide.reply.hello":"Hey! I’m Pat Riotik, your friendly site guide. Ask me about the Presidents’ Memorabilia, AEA-IRC, Live Scan, the Knowledge Graph, or what’s on this home page—happy to share what I know. 💚",
-      "guide.reply.ack":"Alright! I’m right here if you need anything about the collection. 💚",
-      "guide.reply.thanks":"You’re very welcome! Enjoy exploring. 💚",
-      "guide.reply.bye":"Bye for now — have fun exploring! 💚",
-      "guide.reply.importance":"Happy to share — the Presidents’ Memorabilia preserves artifacts such as commemorative trophies, plaques, and travel souvenirs that embody the Lasallian values and leadership of DLSU-D’s former presidents. As a historical link between the community’s past and future, the collection supports the university’s identity as a Heritage and Cultural Center.",
-      "guide.reply.visit":"You’re welcome anytime — Sulyap Lasalyano helps students, faculty, staff, and visitors discover and appreciate DLSU-D’s institutional heritage—onsite at the Presidents’ Memorabilia in AEA-IRC, or through this digital experience in a mobile browser.",
-      "guide.reply.maintain":"Here’s the scoop — the collection is housed at the Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC) of De La Salle University-Dasmariñas, a fitting home for the Presidents’ Memorabilia as part of DLSU-D’s Heritage and Cultural Center identity.",
-      "guide.reply.what":"Glad you asked! Sulyap Lasalyano is a web-based augmented reality system for the Presidents’ Memorabilia at AEA-IRC, DLSU-D. Point your camera at an artifact and it identifies the item and shows its story—nothing to download or install; just open it in your mobile browser.",
-      "guide.reply.why":"Here’s why it matters — traditional displays struggle to hold attention and visitation has been low. Sulyap Lasalyano turns a passive gallery visit into an active learning experience, and supports UN Sustainable Development Goal 11.4 by using technology to protect and promote cultural heritage.",
-      "guide.reply.scan":"Fun one! Live Scan uses your phone’s camera and a custom-trained YOLOv8 model to recognize memorabilia in real time. Allow camera access, point at an item, then a 3D model and info sheet appear. Try another angle or better lighting if it isn’t recognized.",
-      "guide.reply.kg":"Love this part — the Knowledge Graph shows how the collection fits together—links among AEA-IRC, DLSU-D, presidents, years, and artifacts. Open it from the home page, drag to pan, and use +/− to zoom.",
-      "guide.reply.browse":"No camera? No problem — browse by DLSU-D president, open memorabilia, and view a rotatable, zoomable 3D model with details.",
-      "guide.reply.lang":"Yep! You can read the content in English, Filipino, Spanish, or Chinese.",
-      "guide.reply.aeairc":"Nice ask — AEA-IRC is a replica of the Aguinaldo Shrine in Kawit—a larger facade version of the shrine. It was the brainchild of Br. Andrew Gonzales and was inaugurated on April 30, 1992. It began in 1977 as a classroom-sized library when the campus was first established.",
-      "guide.reply.team":"Proud to say — Sulyap Lasalyano is a thesis project by Lagajino, Ricafrente, and Capistrano (BS Computer Science, Specializing in Intelligent Systems), under adviser Tita R. Herradura.",
-      "guide.reply.presidents":"You’ll meet them on the home page — former presidents in the collection story, including Br. Inigo, Br. Andrew, Br. Armin, Br. Donato, Br. Gus, Br. Mawel, Br. Rolly, Br. Sockie, and Dr. Quebengco. Browse their memorabilia from the marquee!",
       "scan.title":"Live Scan",
       "scan.point":"Point at memorabilia — tap an outline for details",
       "scan.tapOutline":"Tap to view",
       "scan.detectedLabel":"{code} DETECTED!",
-      "scan.possibleMatch":"Possible match: {label}",
-      "scan.zoomGlareHint":"Zoom in ×1.5–×2 and avoid glare",
       "scan.itemsFound":"items found",
-      "scan.loadingModel":"Loading scanner… {pct}%",
+      "scan.loadingModel":"Loading model…",
       "scan.loadingScanner":"Loading live scanner",
       "scan.loadingCatalog":"Loading from catalog…",
       "scan.scanning":"scanning…",
@@ -201,7 +147,7 @@
       "scan.monitor.found":"found {code}",
       "scan.tipPrefix":"Tip:",
       "scan.tip1":"Hold steady — an outline appears only after a confident lock. Tap it for details.",
-      "scan.tip2":"For items behind glass, zoom in to ×1.5–×2 and hold steady until the outline locks.",
+      "scan.tip2":"Pinch with two fingers to zoom the camera.",
       "scan.tip3":"Ensure good lighting for better detection.",
       "scan.tip4":"Tap X to return to the camera and scan another item.",
       "scan.needAccess":"Camera access needed",
@@ -236,9 +182,6 @@
       "scan.exit":"Back to live scan",
       "scan.expandDetails":"Show details",
       "scan.collapseDetails":"Hide details",
-      "scan.tryAgain":"Try again",
-      "scan.details":"Details",
-      "scan.notInCollection":"Recognized {label}! But it's not in the 3D collection. Try another item :)",
       "scan.viewer":"Artifact 3D view. Drag to rotate, pinch to zoom.",
       "scan.lightMode":"Switch to light mode",
       "scan.darkModeOn":"Switch to dark mode",
@@ -312,22 +255,6 @@
       "nav.menu":"Menu",
       "nav.close":"Isara ang menu",
       "lang":"Wika",
-      "settings.title":"Mga Setting",
-      "settings.close":"Isara ang mga setting",
-      "settings.theme":"Tema",
-      "settings.light":"Maliwanag",
-      "settings.dark":"Madilim",
-      "settings.system":"Sistema",
-      "settings.textSize":"Laki ng teksto",
-      "settings.normal":"Karaniwan",
-      "settings.large":"Malaki",
-      "settings.language":"Wika",
-      "settings.readAloud":"Basahin nang malakas",
-      "settings.off":"Naka-off",
-      "settings.on":"Naka-on",
-      "settings.speed":"Bilis",
-      "settings.reset":"I-reset ang mga setting",
-      "settings.stopReading":"Itigil ang pagbasa",
       "hero.title":"Mga Alaala ng mga Pangulo",
       "hero.title.line1":"Mga Alaala ng",
       "hero.title.line2":"mga Pangulo",
@@ -414,22 +341,17 @@
       "toast.offline.detail":"Bumubukas pa rin ang naka-save na pahina, teksto, at larawan.",
       "pwa.offline":"Walang koneksyon",
       "pwa.offline.detail":"Bumubukas pa rin ang naka-save na pahina, teksto, at larawan. Bumubukas din ang 3D model na nabuksan mo na.",
-      "pwa.download":"I-download lahat ng asset",
-      "pwa.continue":"Ituloy ang pag-download ({n}/{total})",
-      "pwa.fact.kicker":"Alam mo ba?",
-      "pwa.download.continue":"Ituloy ang download ({done}/{total})",
-      "pwa.download.saved":"✓ Naka-save ang 3D model para sa offline ({done}/{total})",
+      "pwa.download":"I-download ang lahat ng 3D model",
       "pwa.download.busy":"Sine-save ang mga model sa device na ito…",
-      "pwa.download.progress":"{done}/{total} · {size}",
+      "pwa.download.progress":"{done} sa {total}",
       "pwa.download.done":"Naka-save sa browser na ito ang {total} model, hindi sa Downloads.",
-      "pwa.download.where":"Naka-save sa browser na ito — ligtas mag-reload. Mawawala kung lilinisin ang data ng browser.",
-      "pwa.remove":"Burahin ang mga naka-save na model",
+      "pwa.download.where":"Nasa browser storage ng site na ito ang mga ito para mabuksan ang 3D kahit offline. Hindi ito file sa Downloads. I-remove dito para magbakante ng espasyo.",
+      "pwa.remove":"Alisin ang naka-save na model",
       "pwa.remove.busy":"Inaalis ang naka-save na model…",
       "pwa.remove.confirm":"Alisin ang lahat ng naka-save na 3D model sa browser na ito? Magbabakante ito ng espasyo, pero kailangan ulit ng koneksyon para mabuksan.",
       "pwa.remove.done":"Inalis na sa browser na ito ang naka-save na model.",
       "pwa.remove.empty":"Walang naka-save na model sa browser na ito.",
-      "pwa.saved":"Naka-save ang mga 3D model para offline ({n}/{total})",
-      "pwa.savedNote":"Naka-save sa browser na ito — ligtas mag-reload. Mabubura ang mga ito kapag nilinis ang browser data.",
+      "pwa.saved":"{total} model ang nasa browser storage ng site na ito.",
       "pwa.download.partial":"Naka-save ang {done} sa {total}. Huminto ang browser dahil puno ang storage. Bumubukas pa rin offline ang naka-save. Sa iPhone, idagdag ang site sa Home Screen, magbakante ng espasyo, at subukan ulit.",
       "pwa.download.stopped":"Naka-save ang {done} sa {total}. Kailangan ng koneksyon para sa iba.",
       "pwa.download.estimate":"Ang buong set ay mga {size}. May mga {free} pang libre para sa site na ito.",
@@ -446,44 +368,12 @@
       "404.title":"Hindi nahanap ang route",
       "404.body":"Hindi bahagi ng koleksiyon ang path na ito. Bumalik sa tahanan.",
       "404.home":"Bumalik sa tahanan",
-      "guide.title":"Pat Riotik",
-      "guide.subtitle":"Pat · gabay sa site",
-      "guide.close":"Isara ang gabay",
-      "guide.fab.open":"Buksan si Pat · gabay sa site",
-      "guide.fab.close":"Isara si Pat · gabay sa site",
-      "guide.welcome":"Kumusta — ako si Pat! Masaya akong tumulong sa’yo maglibot sa koleksiyong ito. Ano ang gusto mong malaman?",
-      "guide.placeholder":"Magtanong tungkol sa koleksiyon…",
-      "guide.input.label":"Magtanong kay Pat",
-      "guide.send":"Ipadala ang mensahe",
-      "guide.chip.importance":"Bakit mahalaga ang mga bagay na ito?",
-      "guide.chip.visit":"Sino ang maaaring bumisita sa museo?",
-      "guide.chip.maintain":"Sino ang nangangalaga at nagpapanatili ng koleksiyon?",
-      "guide.reply.limited":"Hmmm.. Baka makasagot ako sa input mo sa lalong madaling panahon. Sa ngayon, wala akong masyadong masasabi diyan. Pero huwag mag-alala! Matuto pa sa pamamagitan ng mas malalim na pag-browse sa website at pag-scan ng mas maraming artifact. Magsaya sa paggalugad! 💚",
-      "guide.reply.soon":"Hmmm.. Baka makasagot ako sa input mo sa lalong madaling panahon. Sa ngayon, wala akong masyadong masasabi diyan. Pero huwag mag-alala! Matuto pa sa pamamagitan ng mas malalim na pag-browse sa website at pag-scan ng mas maraming artifact. Magsaya sa paggalugad! 💚",
-      "guide.reply.hello":"Kumusta! Ako si Pat Riotik, kaibigang gabay mo sa site. Magtanong tungkol sa Presidents’ Memorabilia, AEA-IRC, Live Scan, Knowledge Graph, o kung ano ang nasa home page—masayang sasagutin ko ang alam ko. 💚",
-      "guide.reply.ack":"Sige! Nandito lang ako kung may kailangan ka tungkol sa koleksiyon. 💚",
-      "guide.reply.thanks":"Walang anuman! Enjoy ang pag-explore. 💚",
-      "guide.reply.bye":"Ingat — magsaya sa paggalugad! 💚",
-      "guide.reply.importance":"Masaya kong ibahagi — pinangangalagaan ng Presidents’ Memorabilia ang mga artifact gaya ng commemorative trophy, plaque, at travel souvenir na sumasalamin sa mga pagpapahalagang Lasalyano at pamumuno ng mga dating pangulo ng DLSU-D. Bilang historikal na ugnayan ng nakaraan at kinabukasan, sinusuportahan nito ang identidad ng unibersidad bilang Heritage and Cultural Center.",
-      "guide.reply.visit":"Malugod kayong inaanyayahan — tinutulungan ng Sulyap Lasalyano ang mga estudyante, guro, kawani, at bisita na tuklasin ang pamana ng DLSU-D—sa Presidents’ Memorabilia sa AEA-IRC, o sa digital na karanasan sa mobile browser.",
-      "guide.reply.maintain":"Eto ang kuwento — nasa Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC) ng De La Salle University-Dasmariñas ang koleksiyon—angkop na tahanan para sa Presidents’ Memorabilia bilang bahagi ng identidad ng DLSU-D bilang Heritage and Cultural Center.",
-      "guide.reply.what":"Magandang tanong! Ang Sulyap Lasalyano ay web-based augmented reality system para sa Presidents’ Memorabilia sa AEA-IRC, DLSU-D. Itutok ang camera sa artifact para makilala ito at makita ang kuwento—walang i-download; buksan lang sa mobile browser.",
-      "guide.reply.why":"Ito ang dahilan — kulang ang tradisyonal na display para sa bagong henerasyon at mababa ang bisita. Ginawa ang Sulyap Lasalyano para gawing aktibo ang pagbisita, at sumusuporta ito sa UN Sustainable Development Goal 11.4 sa pagprotekta at pagpapalaganap ng cultural heritage.",
-      "guide.reply.scan":"Masaya ’to! Gumagamit ang Live Scan ng camera at custom-trained YOLOv8 para kilalanin ang memorabilia nang real time. Payagan ang camera, itutok sa item, tapos lalabas ang 3D model at info sheet. Subukan ang ibang anggulo o mas maliwanag na ilaw kung hindi makilala.",
-      "guide.reply.kg":"Paborito ko ’to — ipinapakita ng Knowledge Graph kung paano magkakaugnay ang AEA-IRC, DLSU-D, mga pangulo, taon, at artifacts. Buksan mula sa home page, i-drag para mag-pan, at gamitin ang +/− para mag-zoom.",
-      "guide.reply.browse":"Ayaw ng camera? Walang problema — mag-browse ayon sa pangulo ng DLSU-D, buksan ang memorabilia, at tingnan ang rotatable, zoomable 3D model na may detalye.",
-      "guide.reply.lang":"Oo! Mababasa ang content sa English, Filipino, Spanish, o Chinese.",
-      "guide.reply.aeairc":"Magandang tanong — replica ng Aguinaldo Shrine sa Kawit ang AEA-IRC—mas malaking facade. Ideya ito ni Br. Andrew Gonzales at inagurasyon noong Abril 30, 1992. Nagsimula ito noong 1977 bilang classroom-sized library nang itatag ang campus.",
-      "guide.reply.team":"Ipinagmamalaki ko — thesis project nina Lagajino, Ricafrente, at Capistrano (BS Computer Science, Specializing in Intelligent Systems), sa ilalim ni Tita R. Herradura.",
-      "guide.reply.presidents":"Makikilala mo sila sa home page — sina Br. Inigo, Br. Andrew, Br. Armin, Br. Donato, Br. Gus, Br. Mawel, Br. Rolly, Br. Sockie, at Dr. Quebengco. Mag-browse ng kanilang memorabilia mula sa marquee!",
       "scan.title":"Live Scan",
       "scan.point":"Itutok sa memorabilia — i-tap ang outline para sa detalye",
       "scan.tapOutline":"I-tap para makita",
       "scan.detectedLabel":"{code} DETECTED!",
-      "scan.possibleMatch":"Posibleng tugma: {label}",
-      "scan.zoomGlareHint":"Mag-zoom sa ×1.5–×2 at iwasan ang glare",
       "scan.itemsFound":"item na nahanap",
-      "scan.loadingModel":"Nilo-load ang scanner… {pct}%",
+      "scan.loadingModel":"Naglo-load ang modelo…",
       "scan.loadingScanner":"Nilo-load ang live scanner",
       "scan.loadingCatalog":"Kinukuha mula sa katalogo…",
       "scan.scanning":"nagsa-scan…",
@@ -492,7 +382,7 @@
       "scan.monitor.found":"nakita {code}",
       "scan.tipPrefix":"Tip:",
       "scan.tip1":"Hawakan nang steady — lalabas ang outline kapag confident na ang lock. I-tap para sa detalye.",
-      "scan.tip2":"Para sa mga item sa likod ng salamin, mag-zoom sa ×1.5–×2 at hawakan nang steady hanggang mag-lock ang outline.",
+      "scan.tip2":"Mag-pinch gamit ang dalawang daliri para mag-zoom.",
       "scan.tip3":"Siguraduhing maliwanag para mas magandang detection.",
       "scan.tip4":"I-tap ang X para bumalik sa camera at mag-scan ng iba.",
       "scan.needAccess":"Kailangan ang access sa camera",
@@ -527,9 +417,6 @@
       "scan.exit":"Bumalik sa live scan",
       "scan.expandDetails":"Ipakita ang detalye",
       "scan.collapseDetails":"Itago ang detalye",
-      "scan.tryAgain":"Subukan muli",
-      "scan.details":"Detalye",
-      "scan.notInCollection":"Nakilala ang {label}! Pero wala pa ito sa 3D collection. Subukan ang ibang item :)",
       "scan.viewer":"3D view ng artifact. I-drag para umikot, i-pinch para mag-zoom.",
       "scan.lightMode":"Lumipat sa light mode",
       "scan.darkModeOn":"Lumipat sa dark mode",
@@ -603,22 +490,6 @@
       "nav.menu":"Menú",
       "nav.close":"Cerrar menú",
       "lang":"Idioma",
-      "settings.title":"Ajustes",
-      "settings.close":"Cerrar ajustes",
-      "settings.theme":"Tema",
-      "settings.light":"Claro",
-      "settings.dark":"Oscuro",
-      "settings.system":"Sistema",
-      "settings.textSize":"Tamaño del texto",
-      "settings.normal":"Normal",
-      "settings.large":"Grande",
-      "settings.language":"Idioma",
-      "settings.readAloud":"Leer en voz alta",
-      "settings.off":"Desactivado",
-      "settings.on":"Activado",
-      "settings.speed":"Velocidad",
-      "settings.reset":"Restablecer ajustes",
-      "settings.stopReading":"Detener lectura",
       "hero.title":"Memorabilia de los presidentes",
       "hero.title.line1":"Memorabilia de",
       "hero.title.line2":"los presidentes",
@@ -705,22 +576,17 @@
       "toast.offline.detail":"Las páginas, el texto y las imágenes guardados siguen abriéndose.",
       "pwa.offline":"Sin conexión",
       "pwa.offline.detail":"Las páginas, el texto y las imágenes guardados siguen abriéndose. También los modelos 3D que ya abriste.",
-      "pwa.download":"Descargar todos los recursos",
-      "pwa.continue":"Continuar descarga ({n}/{total})",
-      "pwa.fact.kicker":"¿Sabías que?",
-      "pwa.download.continue":"Continuar descarga ({done}/{total})",
-      "pwa.download.saved":"✓ Modelos 3D guardados sin conexión ({done}/{total})",
+      "pwa.download":"Descargar todos los modelos 3D",
       "pwa.download.busy":"Guardando modelos en este dispositivo…",
-      "pwa.download.progress":"{done}/{total} · {size}",
+      "pwa.download.progress":"{done} de {total}",
       "pwa.download.done":"Los {total} modelos están guardados en este navegador, no en Descargas.",
-      "pwa.download.where":"Guardados en este navegador — recargar es seguro. Borrar los datos del navegador los elimina.",
-      "pwa.remove":"Eliminar modelos guardados",
+      "pwa.download.where":"Quedan en el almacenamiento del sitio en este navegador para abrir el 3D sin conexión. No son archivos de Descargas. Elimínalos aquí para liberar espacio.",
+      "pwa.remove":"Quitar modelos guardados",
       "pwa.remove.busy":"Quitando modelos guardados…",
       "pwa.remove.confirm":"¿Quitar todos los modelos 3D guardados de este navegador? Libera espacio, pero hará falta conexión para abrirlos otra vez.",
       "pwa.remove.done":"Se quitaron los modelos guardados de este navegador.",
       "pwa.remove.empty":"No hay modelos guardados en este navegador.",
-      "pwa.saved":"Modelos 3D guardados sin conexión ({n}/{total})",
-      "pwa.savedNote":"Guardado en este navegador: puedes recargar sin problema. Si borras los datos del navegador, se eliminarán.",
+      "pwa.saved":"Hay {total} modelos en el almacenamiento del sitio en este navegador.",
       "pwa.download.partial":"Se guardaron {done} de {total}. El navegador se detuvo porque el almacenamiento está lleno. Los modelos guardados siguen abriendo sin conexión. En iPhone, añade el sitio a la pantalla de inicio, libera espacio y vuelve a intentarlo.",
       "pwa.download.stopped":"Se guardaron {done} de {total}. El resto necesita conexión.",
       "pwa.download.estimate":"El conjunto completo ocupa unos {size}. Quedan unos {free} para este sitio.",
@@ -737,44 +603,12 @@
       "404.title":"Ruta no encontrada",
       "404.body":"Esta ruta no forma parte de la colección. Vuelve al inicio.",
       "404.home":"Volver al inicio",
-      "guide.title":"Pat Riotik",
-      "guide.subtitle":"Pat · guía del sitio",
-      "guide.close":"Cerrar guía",
-      "guide.fab.open":"Abrir Pat · guía del sitio",
-      "guide.fab.close":"Cerrar Pat · guía del sitio",
-      "guide.welcome":"¡Hola — soy Pat! Encantado de ayudarte a explorar esta colección. ¿Qué te interesa?",
-      "guide.placeholder":"Pregunta sobre la colección…",
-      "guide.input.label":"Preguntar a Pat",
-      "guide.send":"Enviar mensaje",
-      "guide.chip.importance":"¿Por qué son importantes estos objetos?",
-      "guide.chip.visit":"¿Quién puede visitar el museo?",
-      "guide.chip.maintain":"¿Quién cuida y mantiene la colección?",
-      "guide.reply.limited":"Hmmm.. Pronto podré responder mejor a tu mensaje. Por ahora no tengo mucho que decir sobre eso. ¡Pero no te preocupes! Puedes aprender más explorando el sitio y escaneando más artefactos. ¡Disfruta explorando! 💚",
-      "guide.reply.soon":"Hmmm.. Pronto podré responder mejor a tu mensaje. Por ahora no tengo mucho que decir sobre eso. ¡Pero no te preocupes! Puedes aprender más explorando el sitio y escaneando más artefactos. ¡Disfruta explorando! 💚",
-      "guide.reply.hello":"¡Hola! Soy Pat Riotik, tu guía amigable del sitio. Pregúntame sobre la Presidents’ Memorabilia, AEA-IRC, Live Scan, el Knowledge Graph o lo que hay en esta página de inicio—con gusto comparto lo que sé. 💚",
-      "guide.reply.ack":"¡De acuerdo! Aquí estoy si necesitas algo sobre la colección. 💚",
-      "guide.reply.thanks":"¡De nada! Disfruta explorando. 💚",
-      "guide.reply.bye":"¡Hasta luego — diviértete explorando! 💚",
-      "guide.reply.importance":"Con gusto — la Presidents’ Memorabilia preserva artefactos como trofeos conmemorativos, placas y souvenirs de viaje que encarnan los valores lasalianos y el liderazgo de los expresidentes de DLSU-D. Como vínculo histórico entre el pasado y el futuro de la comunidad, sostiene la identidad de la universidad como Heritage and Cultural Center.",
-      "guide.reply.visit":"Siempre bienvenidos — Sulyap Lasalyano ayuda a estudiantes, docentes, personal y visitantes a descubrir y apreciar el patrimonio institucional de DLSU-D—en la Presidents’ Memorabilia en AEA-IRC, o con esta experiencia digital en el navegador móvil.",
-      "guide.reply.maintain":"Te cuento — la colección está en el Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC) de De La Salle University-Dasmariñas, un hogar adecuado para la Presidents’ Memorabilia como parte de la identidad de DLSU-D como Heritage and Cultural Center.",
-      "guide.reply.what":"¡Buena pregunta! Sulyap Lasalyano es un sistema de realidad aumentada basado en la web para la Presidents’ Memorabilia en AEA-IRC, DLSU-D. Apunta la cámara a un artefacto y verás su historia—nada que descargar; solo ábrelo en el navegador móvil.",
-      "guide.reply.why":"Por esto importa — las vitrinas tradicionales no retienen la atención y la visitación ha sido baja. Sulyap Lasalyano convierte una visita pasiva en aprendizaje activo, y apoya el UN Sustainable Development Goal 11.4 usando tecnología para proteger y promover el patrimonio cultural.",
-      "guide.reply.scan":"¡Divertido! Live Scan usa la cámara del teléfono y un modelo YOLOv8 entrenado a medida para reconocer memorabilia en tiempo real. Permite la cámara, apunta a un ítem, y aparecen un modelo 3D y una ficha. Prueba otro ángulo o mejor iluminación si no se reconoce.",
-      "guide.reply.kg":"Me encanta esta parte — el Knowledge Graph muestra cómo encaja la colección—vínculos entre AEA-IRC, DLSU-D, presidentes, años y artefactos. Ábrelo desde el inicio, arrastra para moverte y usa +/− para zoom.",
-      "guide.reply.browse":"¿Sin cámara? Sin problema — explora por presidente de DLSU-D, abre memorabilia y mira un modelo 3D giratorio y con zoom, con detalles.",
-      "guide.reply.lang":"¡Sí! Puedes leer el contenido en English, Filipino, Spanish o Chinese.",
-      "guide.reply.aeairc":"Buena pregunta — AEA-IRC es una réplica del Aguinaldo Shrine en Kawit—una fachada más grande. Fue idea de Br. Andrew Gonzales y se inauguró el 30 de abril de 1992. Comenzó en 1977 como biblioteca del tamaño de un aula cuando se estableció el campus.",
-      "guide.reply.team":"Con orgullo — Sulyap Lasalyano es un proyecto de tesis de Lagajino, Ricafrente y Capistrano (BS Computer Science, Specializing in Intelligent Systems), bajo la dirección de Tita R. Herradura.",
-      "guide.reply.presidents":"Los conocerás en la página de inicio — expresidentes de la historia de la colección, incluidos Br. Inigo, Br. Andrew, Br. Armin, Br. Donato, Br. Gus, Br. Mawel, Br. Rolly, Br. Sockie y Dr. Quebengco. ¡Explora su memorabilia en el marquee!",
       "scan.title":"Live Scan",
       "scan.point":"Apunta a la memorabilia — toca un contorno para ver detalles",
       "scan.tapOutline":"Tocar para ver",
       "scan.detectedLabel":"{code} DETECTED!",
-      "scan.possibleMatch":"Posible coincidencia: {label}",
-      "scan.zoomGlareHint":"Acerca a ×1.5–×2 y evita el destello",
       "scan.itemsFound":"elementos encontrados",
-      "scan.loadingModel":"Cargando escáner… {pct}%",
+      "scan.loadingModel":"Cargando modelo…",
       "scan.loadingScanner":"Cargando el live scanner",
       "scan.loadingCatalog":"Cargando del catálogo…",
       "scan.scanning":"escaneando…",
@@ -783,7 +617,7 @@
       "scan.monitor.found":"encontrado {code}",
       "scan.tipPrefix":"Consejo:",
       "scan.tip1":"Mantén firme — el contorno aparece solo con un bloqueo confiable. Tócalo para detalles.",
-      "scan.tip2":"Para ítems detrás de vidrio, acerca a ×1.5–×2 y mantén firme hasta que el contorno se bloquee.",
+      "scan.tip2":"Pellizca con dos dedos para hacer zoom.",
       "scan.tip3":"Asegura buena iluminación para mejor detección.",
       "scan.tip4":"Toca X para volver a la cámara y escanear otro ítem.",
       "scan.needAccess":"Se necesita acceso a la cámara",
@@ -818,9 +652,6 @@
       "scan.exit":"Volver al escaneo en vivo",
       "scan.expandDetails":"Mostrar detalles",
       "scan.collapseDetails":"Ocultar detalles",
-      "scan.tryAgain":"Intentar de nuevo",
-      "scan.details":"Detalles",
-      "scan.notInCollection":"¡Se reconoció {label}! Pero no está en la colección 3D. Prueba con otro objeto :)",
       "scan.viewer":"Vista 3D del artefacto. Arrastra para girar, pellizca para zoom.",
       "scan.lightMode":"Cambiar a modo claro",
       "scan.darkModeOn":"Cambiar a modo oscuro",
@@ -969,7 +800,7 @@
       "nx.edu.also.browse.label":"Browse:",
       "nx.edu.also.browse":"Vous préférez sans caméra ? Choisissez un président de DLSU-D, consultez sa memorabilia et ouvrez un artefact pour un modèle 3D rotatif et zoomable avec ses détails.",
       "nx.edu.also.lang.label":"Support multilingue :",
-      "nx.edu.also.lang":"Lisez le contenu en English, Filipino, Spanish ou Chinese.",
+      "nx.edu.also.lang":"Lisez le contenu en English, Filipino, Spanish, French, Chinese, Korean ou Japanese.",
       "nx.edu.credit":"Sulyap Lasalyano est un projet de thèse de Lagajino, Ricafrente et Capistrano, Bachelor of Science in Computer Science, Specializing in Intelligent Systems, sous la direction de Tita R. Herradura.",
       "nx.edu.inspire":"Frontend inspiré par",
       "skip.next":"Section suivante",
@@ -981,12 +812,10 @@
       "pwa.offline":"Vous êtes hors ligne",
       "pwa.offline.detail":"Les pages, le texte et les images enregistrés s’ouvrent encore. Les modèles 3D déjà consultés aussi.",
       "pwa.download":"Télécharger tous les modèles 3D",
-      "pwa.download.continue":"Reprendre le téléchargement ({done}/{total})",
-      "pwa.download.saved":"✓ Modèles 3D enregistrés hors ligne ({done}/{total})",
       "pwa.download.busy":"Enregistrement des modèles sur cet appareil…",
-      "pwa.download.progress":"{done}/{total} · {size}",
+      "pwa.download.progress":"{done} sur {total}",
       "pwa.download.done":"Les {total} modèles sont enregistrés dans ce navigateur, pas dans Téléchargements.",
-      "pwa.download.where":"Enregistrés dans ce navigateur — recharger est sans risque. Effacer les données du navigateur les supprime.",
+      "pwa.download.where":"Ils restent dans le stockage du site de ce navigateur pour ouvrir le 3D hors ligne. Ce ne sont pas des fichiers Téléchargements. Retirez-les ici pour libérer de l’espace.",
       "pwa.remove":"Retirer les modèles enregistrés",
       "pwa.remove.busy":"Retrait des modèles enregistrés…",
       "pwa.remove.confirm":"Retirer tous les modèles 3D enregistrés de ce navigateur ? Cela libère de l’espace, mais une connexion sera nécessaire pour les rouvrir.",
@@ -1009,36 +838,6 @@
       "404.title":"Route introuvable",
       "404.body":"Ce chemin ne fait pas partie de la collection. Retournez à l’accueil.",
       "404.home":"Retour à l'accueil",
-      "guide.title":"Pat Riotik",
-      "guide.subtitle":"Pat · guide du site",
-      "guide.close":"Fermer le guide",
-      "guide.fab.open":"Ouvrir Pat · guide du site",
-      "guide.fab.close":"Fermer Pat · guide du site",
-      "guide.welcome":"Salut — je suis Pat ! Ravi de vous aider à explorer cette collection. Qu’est-ce qui vous intrigue ?",
-      "guide.placeholder":"Posez une question sur la collection…",
-      "guide.input.label":"Demander à Pat",
-      "guide.send":"Envoyer",
-      "guide.chip.importance":"Pourquoi ces objets sont-ils importants ?",
-      "guide.chip.visit":"Qui peut visiter le musée ?",
-      "guide.chip.maintain":"Qui entretient la collection ?",
-      "guide.reply.limited":"Hmmm.. Je pourrai bientôt mieux répondre. Pour l’instant, je n’ai pas grand-chose à dire là-dessus. Mais pas d’inquiétude ! Explorez le site et scannez d’autres artefacts. Bonne découverte ! 💚",
-      "guide.reply.soon":"Hmmm.. Je pourrai bientôt mieux répondre. Pour l’instant, je n’ai pas grand-chose à dire là-dessus. Mais pas d’inquiétude ! Explorez le site et scannez d’autres artefacts. Bonne découverte ! 💚",
-      "guide.reply.hello":"Salut ! Je suis Pat Riotik, votre guide amical. Demandez-moi la Presidents’ Memorabilia, AEA-IRC, Live Scan, le Knowledge Graph ou ce qu’il y a sur cette page d’accueil—avec plaisir. 💚",
-      "guide.reply.ack":"D’accord ! Je suis là si vous avez besoin de quoi que ce soit sur la collection. 💚",
-      "guide.reply.thanks":"Avec plaisir ! Bonne exploration. 💚",
-      "guide.reply.bye":"À bientôt — amusez-vous bien ! 💚",
-      "guide.reply.importance":"Avec plaisir — la Presidents’ Memorabilia préserve des artefacts tels que trophées commémoratifs, plaques et souvenirs de voyage qui incarnent les valeurs lasalliennes et le leadership des anciens présidents de DLSU-D. Lien historique entre passé et avenir, elle soutient l’identité de l’université en tant que Heritage and Cultural Center.",
-      "guide.reply.visit":"Vous êtes les bienvenus — Sulyap Lasalyano aide étudiants, enseignants, personnel et visiteurs à découvrir le patrimoine institutionnel de DLSU-D—sur place à la Presidents’ Memorabilia à AEA-IRC, ou via cette expérience numérique dans le navigateur mobile.",
-      "guide.reply.maintain":"Voici l’essentiel — la collection est à l’Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC) de De La Salle University-Dasmariñas, un foyer adapté pour la Presidents’ Memorabilia dans l’identité Heritage and Cultural Center de DLSU-D.",
-      "guide.reply.what":"Bonne question ! Sulyap Lasalyano est un système de réalité augmentée web pour la Presidents’ Memorabilia à AEA-IRC, DLSU-D. Pointez la caméra : l’artefact est identifié et son histoire s’affiche—rien à installer ; ouvrez-le dans le navigateur mobile.",
-      "guide.reply.why":"Voici pourquoi — les présentations traditionnelles retiennent mal l’attention et la fréquentation est faible. Sulyap Lasalyano transforme une visite passive en apprentissage actif, et soutient le UN Sustainable Development Goal 11.4 en protégeant et promouvant le patrimoine culturel par la technologie.",
-      "guide.reply.scan":"Amusant ! Live Scan utilise la caméra et un modèle YOLOv8 entraîné sur mesure pour reconnaître la memorabilia en temps réel. Autorisez la caméra, pointez un objet, puis un modèle 3D et une fiche apparaissent. Essayez un autre angle si besoin ; le mode sombre aide dans le noir.",
-      "guide.reply.kg":"J’adore cette partie — le Knowledge Graph montre les liens entre AEA-IRC, DLSU-D, présidents, années et artefacts. Ouvrez-le depuis l’accueil, faites glisser et zoomez avec +/−.",
-      "guide.reply.browse":"Pas de caméra ? Pas de problème — parcourez par président de DLSU-D, ouvrez la memorabilia et voyez un modèle 3D rotatif et zoomable avec détails.",
-      "guide.reply.lang":"Oui ! Vous pouvez lire le contenu en English, Filipino, Spanish ou Chinese.",
-      "guide.reply.aeairc":"Bonne question — AEA-IRC est une réplique de l’Aguinaldo Shrine à Kawit—une façade plus grande. Idée de Br. Andrew Gonzales, inaugurée le 30 avril 1992. Elle a commencé en 1977 comme bibliothèque de salle de classe à la création du campus.",
-      "guide.reply.team":"Fier de le dire — Sulyap Lasalyano est un projet de thèse de Lagajino, Ricafrente et Capistrano (BS Computer Science, Specializing in Intelligent Systems), sous Tita R. Herradura.",
-      "guide.reply.presidents":"Vous les rencontrerez sur la page d’accueil — anciens présidents de l’histoire de la collection, dont Br. Inigo, Br. Andrew, Br. Armin, Br. Donato, Br. Gus, Br. Mawel, Br. Rolly, Br. Sockie et Dr. Quebengco. Parcourez leur memorabilia sur le marquee !",
       "scan.title":"Live Scan",
       "scan.point":"Pointez la memorabilia — touchez un contour pour les détails",
       "scan.tapOutline":"Toucher pour voir",
@@ -1124,6 +923,7 @@
       "pres.nicknamePh":"[Surnom à confirmer]",
       "pres.history":"Histoire / bibliographie",
       "pres.historyBody":"Une courte biographie et bibliographie apparaîtront ici. [Texte provisoire en attente de recherche curatoriale.]",
+      "pres.bioSoon":"Biography coming soon.",
       "pres.memories":"Memorabilia",
       "pres.memoriesEmpty":"Aucun souvenir enregistré pour ce président pour le moment.",
       "pres.memoriesLoading":"Chargement de la memorabilia…",
@@ -1160,22 +960,6 @@
       "nav.menu":"菜单",
       "nav.close":"关闭菜单",
       "lang":"语言",
-      "settings.title":"设置",
-      "settings.close":"关闭设置",
-      "settings.theme":"主题",
-      "settings.light":"浅色",
-      "settings.dark":"深色",
-      "settings.system":"跟随系统",
-      "settings.textSize":"文字大小",
-      "settings.normal":"标准",
-      "settings.large":"大",
-      "settings.language":"语言",
-      "settings.readAloud":"朗读",
-      "settings.off":"关",
-      "settings.on":"开",
-      "settings.speed":"语速",
-      "settings.reset":"重置设置",
-      "settings.stopReading":"停止朗读",
       "hero.title":"校长纪念藏品",
       "hero.title.line1":"校长",
       "hero.title.line2":"纪念藏品",
@@ -1262,22 +1046,17 @@
       "toast.offline.detail":"已保存的页面、文字和图片仍可打开。",
       "pwa.offline":"您已离线",
       "pwa.offline.detail":"已保存的页面、文字和图片仍可打开。已经看过的三维模型也可以打开。",
-      "pwa.download":"下载全部资源",
-      "pwa.continue":"继续下载（{n}/{total}）",
-      "pwa.fact.kicker":"你知道吗？",
-      "pwa.download.continue":"继续下载（{done}/{total}）",
-      "pwa.download.saved":"✓ 三维模型已离线保存（{done}/{total}）",
+      "pwa.download":"下载全部三维模型",
       "pwa.download.busy":"正在把模型保存到这台设备…",
-      "pwa.download.progress":"{done}/{total} · {size}",
+      "pwa.download.progress":"{done} / {total}",
       "pwa.download.done":"全部 {total} 个模型已保存在此浏览器中，不在“下载”文件夹。",
-      "pwa.download.where":"已保存在此浏览器中 — 刷新页面是安全的。清除浏览器数据会删除它们。",
-      "pwa.remove":"删除已保存的模型",
+      "pwa.download.where":"它们留在本站的浏览器存储中，以便离线打开三维模型。不是下载文件夹里的文件。可在此移除以腾出空间。",
+      "pwa.remove":"移除已保存的模型",
       "pwa.remove.busy":"正在移除已保存的模型…",
       "pwa.remove.confirm":"从此浏览器移除全部已保存的三维模型？这会腾出空间，但再次打开需要联网。",
       "pwa.remove.done":"已从此浏览器移除保存的模型。",
       "pwa.remove.empty":"此浏览器没有已保存的模型。",
-      "pwa.saved":"3D 模型已保存，可离线使用（{n}/{total}）",
-      "pwa.savedNote":"已保存在此浏览器中，刷新页面不受影响。清除浏览器数据会将其删除。",
+      "pwa.saved":"此站点的浏览器存储中有 {total} 个模型。",
       "pwa.download.partial":"已保存 {done} / {total}。浏览器因存储空间已满而停止。已保存的模型仍可离线打开。在 iPhone 上，请把本站加到主屏幕，腾出空间后再试。",
       "pwa.download.stopped":"已保存 {done} / {total}。其余部分需要网络。",
       "pwa.download.estimate":"全部大约 {size}。本站大约还可使用 {free}。",
@@ -1294,44 +1073,12 @@
       "404.title":"未找到路径",
       "404.body":"此路径不属于藏品。请返回首页。",
       "404.home":"返回首页",
-      "guide.title":"Pat Riotik",
-      "guide.subtitle":"Pat · 站点向导",
-      "guide.close":"关闭向导",
-      "guide.fab.open":"打开 Pat · 站点向导",
-      "guide.fab.close":"关闭 Pat · 站点向导",
-      "guide.welcome":"你好——我是 Pat！很乐意帮你逛逛这批藏品。你想了解什么？",
-      "guide.placeholder":"询问关于藏品…",
-      "guide.input.label":"询问 Pat",
-      "guide.send":"发送",
-      "guide.chip.importance":"这些物品为什么重要？",
-      "guide.chip.visit":"谁可以参观博物馆？",
-      "guide.chip.maintain":"谁保管和维护藏品？",
-      "guide.reply.limited":"嗯……我可能很快就能更好地回答。眼下关于这一点我说不了太多。不过别担心！可以继续浏览网站、扫描更多藏品来了解。祝探索愉快！💚",
-      "guide.reply.soon":"嗯……我可能很快就能更好地回答。眼下关于这一点我说不了太多。不过别担心！可以继续浏览网站、扫描更多藏品来了解。祝探索愉快！💚",
-      "guide.reply.hello":"你好！我是 Pat Riotik，你的友好站点向导。可以问我 Presidents’ Memorabilia、AEA-IRC、Live Scan、Knowledge Graph，或首页内容——乐于分享我所知道的。💚",
-      "guide.reply.ack":"好的！关于藏品有需要随时找我。💚",
-      "guide.reply.thanks":"不客气！祝探索愉快。💚",
-      "guide.reply.bye":"先再见——玩得开心！💚",
-      "guide.reply.importance":"很高兴分享——Presidents’ Memorabilia 保存纪念奖杯、牌匾与旅行纪念品等器物，体现 DLSU-D 前任校长的拉萨精神与领导力。作为社群过去与未来的历史纽带，它支撑大学作为 Heritage and Cultural Center 的身份。",
-      "guide.reply.visit":"随时欢迎——Sulyap Lasalyano 帮助学生、教职员与访客发现并珍视 DLSU-D 的机构遗产——可在 AEA-IRC 的 Presidents’ Memorabilia 现场，或通过手机浏览器中的数字体验。",
-      "guide.reply.maintain":"告诉你——藏品位于 De La Salle University-Dasmariñas 的 Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC)，是 Presidents’ Memorabilia 的合适家园，也是 DLSU-D 作为 Heritage and Cultural Center 身份的一部分。",
-      "guide.reply.what":"问得好！Sulyap Lasalyano 是面向 AEA-IRC、DLSU-D 的 Presidents’ Memorabilia 的网页增强现实系统。对准藏品即可识别并看到故事——无需下载，用手机浏览器打开即可。",
-      "guide.reply.why":"原因在此——传统陈列难以抓住注意力，参观偏少。Sulyap Lasalyano 把被动参观变成主动学习，并支持 UN Sustainable Development Goal 11.4，用技术保护与推广文化遗产。",
-      "guide.reply.scan":"这个有趣！Live Scan 用手机相机与定制训练的 YOLOv8 实时识别纪念品。允许相机、对准物品后会出现 3D 模型与信息页。认不出就换角度；昏暗处可用深色模式。",
-      "guide.reply.kg":"我喜欢这部分——Knowledge Graph 展示 AEA-IRC、DLSU-D、校长、年份与藏品如何相连。从首页打开，拖动平移，用 +/− 缩放。",
-      "guide.reply.browse":"不用相机？没问题——按 DLSU-D 校长浏览，打开纪念品，查看可旋转、可缩放的 3D 模型与详情。",
-      "guide.reply.lang":"可以！可用 English、Filipino、Spanish 或 Chinese 阅读。",
-      "guide.reply.aeairc":"好问题——AEA-IRC 是 Kawit 的 Aguinaldo Shrine 的复制建筑，立面更大。由 Br. Andrew Gonzales 构想，1992 年 4 月 30 日落成。1977 年校园初建时，它只是教室大小的图书馆。",
-      "guide.reply.team":"很自豪——Sulyap Lasalyano 是 Lagajino、Ricafrente 与 Capistrano 的毕业论文（BS Computer Science, Specializing in Intelligent Systems），指导老师为 Tita R. Herradura。",
-      "guide.reply.presidents":"你会在首页见到他们——藏品故事中的前任校长，包括 Br. Inigo、Br. Andrew、Br. Armin、Br. Donato、Br. Gus、Br. Mawel、Br. Rolly、Br. Sockie 与 Dr. Quebengco。从跑马灯浏览他们的纪念品吧！",
       "scan.title":"Live Scan",
       "scan.point":"对准纪念品 — 点按轮廓查看详情",
       "scan.tapOutline":"点按查看",
       "scan.detectedLabel":"{code} DETECTED!",
-      "scan.possibleMatch":"可能匹配：{label}",
-      "scan.zoomGlareHint":"请放大至 ×1.5–×2，并避开反光",
       "scan.itemsFound":"items found",
-      "scan.loadingModel":"正在加载扫描器… {pct}%",
+      "scan.loadingModel":"正在加载模型…",
       "scan.loadingScanner":"正在加载实时扫描器",
       "scan.loadingCatalog":"正在从目录加载…",
       "scan.scanning":"扫描中…",
@@ -1340,7 +1087,7 @@
       "scan.monitor.found":"已找到 {code}",
       "scan.tipPrefix":"提示：",
       "scan.tip1":"保持稳定——仅在可靠锁定后才会出现轮廓。点按可看详情。",
-      "scan.tip2":"玻璃柜内的藏品请放大至 ×1.5–×2，并保持稳定直至轮廓锁定。",
+      "scan.tip2":"双指捏合可缩放相机。",
       "scan.tip3":"保证光线充足以获得更好识别。",
       "scan.tip4":"点按 X 返回相机并扫描其他藏品。",
       "scan.needAccess":"需要相机权限",
@@ -1375,9 +1122,6 @@
       "scan.exit":"返回实时扫描",
       "scan.expandDetails":"显示详情",
       "scan.collapseDetails":"隐藏详情",
-      "scan.tryAgain":"重试",
-      "scan.details":"详情",
-      "scan.notInCollection":"已识别 {label}！但它不在 3D 藏品中。试试其他物品吧 :)",
       "scan.viewer":"藏品 3D 视图。拖动旋转，捏合缩放。",
       "scan.lightMode":"切换到浅色模式",
       "scan.darkModeOn":"切换到深色模式",
@@ -1526,7 +1270,7 @@
       "nx.edu.also.browse.label":"Browse:",
       "nx.edu.also.browse":"카메라를 쓰지 않으려면? DLSU-D 총장을 고르고 기념품을 본 뒤, 유물을 열어 회전·확대 가능한 3D 모델과 세부 정보를 확인하세요.",
       "nx.edu.also.lang.label":"다국어 지원:",
-      "nx.edu.also.lang":"English, Filipino, Spanish, Chinese로 내용을 읽을 수 있습니다.",
+      "nx.edu.also.lang":"English, Filipino, Spanish, French, Chinese, Korean, Japanese로 내용을 읽을 수 있습니다.",
       "nx.edu.credit":"Sulyap Lasalyano는 Lagajino, Ricafrente, Capistrano의 졸업 논문 프로젝트이며, Bachelor of Science in Computer Science, Specializing in Intelligent Systems, 지도교수는 Tita R. Herradura입니다.",
       "nx.edu.inspire":"프론트엔드 영감",
       "skip.next":"다음 섹션",
@@ -1538,12 +1282,10 @@
       "pwa.offline":"오프라인 상태입니다",
       "pwa.offline.detail":"저장된 페이지, 글, 이미지는 계속 열립니다. 이미 본 3D 모델도 열립니다.",
       "pwa.download":"3D 모델 모두 받기",
-      "pwa.download.continue":"다운로드 이어가기 ({done}/{total})",
-      "pwa.download.saved":"✓ 오프라인용 3D 모델 저장됨 ({done}/{total})",
       "pwa.download.busy":"이 기기에 모델을 저장하는 중…",
-      "pwa.download.progress":"{done}/{total} · {size}",
+      "pwa.download.progress":"{done} / {total}",
       "pwa.download.done":"모델 {total}개가 이 브라우저에 저장되었습니다. 다운로드 폴더가 아닙니다.",
-      "pwa.download.where":"이 브라우저에 저장됨 — 새로고침해도 유지됩니다. 브라우저 데이터를 지우면 삭제됩니다.",
+      "pwa.download.where":"오프라인에서 3D를 열 수 있도록 이 사이트의 브라우저 저장소에 남습니다. 다운로드 폴더의 파일이 아닙니다. 여기서 삭제하면 공간을 확보합니다.",
       "pwa.remove":"저장된 모델 삭제",
       "pwa.remove.busy":"저장된 모델을 삭제하는 중…",
       "pwa.remove.confirm":"이 브라우저에서 저장된 3D 모델을 모두 삭제할까요? 공간이 확보되지만 다시 열려면 연결이 필요합니다.",
@@ -1566,36 +1308,6 @@
       "404.title":"경로를 찾을 수 없음",
       "404.body":"이 경로는 컬렉션에 없습니다. 홈으로 돌아가세요.",
       "404.home":"홈으로",
-      "guide.title":"Pat Riotik",
-      "guide.subtitle":"Pat · 사이트 가이드",
-      "guide.close":"가이드 닫기",
-      "guide.fab.open":"Pat · 사이트 가이드 열기",
-      "guide.fab.close":"Pat · 사이트 가이드 닫기",
-      "guide.welcome":"안녕하세요 — 저는 Pat이에요! 이 컬렉션을 둘러보는 걸 도와드릴게요. 무엇이 궁금하신가요?",
-      "guide.placeholder":"컬렉션에 대해 물어보세요…",
-      "guide.input.label":"Pat에게 묻기",
-      "guide.send":"보내기",
-      "guide.chip.importance":"이 유물들이 왜 중요한가요?",
-      "guide.chip.visit":"누가 박물관을 방문할 수 있나요?",
-      "guide.chip.maintain":"누가 컬렉션을 관리하나요?",
-      "guide.reply.limited":"흠.. 곧 더 잘 답할 수 있을 거예요. 지금은 그에 대해 드릴 말씀이 많지 않아요. 걱정 마세요! 사이트를 더 둘러보고 유물을 스캔하며 배워 보세요. 즐거운 탐험 되세요! 💚",
-      "guide.reply.soon":"흠.. 곧 더 잘 답할 수 있을 거예요. 지금은 그에 대해 드릴 말씀이 많지 않아요. 걱정 마세요! 사이트를 더 둘러보고 유물을 스캔하며 배워 보세요. 즐거운 탐험 되세요! 💚",
-      "guide.reply.hello":"안녕하세요! 저는 Pat Riotik, 친절한 사이트 가이드예요. Presidents’ Memorabilia, AEA-IRC, Live Scan, Knowledge Graph, 홈 페이지에 대해 물어보세요—아는 걸 나눠 드릴게요. 💚",
-      "guide.reply.ack":"좋아요! 컬렉션에 대해 필요하면 여기 있어요. 💚",
-      "guide.reply.thanks":"천만에요! 즐겁게 탐험하세요. 💚",
-      "guide.reply.bye":"안녕 — 즐겁게 탐험하세요! 💚",
-      "guide.reply.importance":"기쁜 마음으로 — Presidents’ Memorabilia는 기념 트로피, 패, 여행 기념품 등 DLSU-D 전임 총장의 라살리안 가치와 리더십을 담은 유물을 보존합니다. 공동체의 과거와 미래를 잇는 역사적 연결로서 Heritage and Cultural Center 정체성을 뒷받침합니다.",
-      "guide.reply.visit":"언제든 환영합니다 — Sulyap Lasalyano는 학생, 교직원, 방문객이 DLSU-D의 기관 유산을 발견하도록 돕습니다—AEA-IRC의 Presidents’ Memorabilia 현장, 또는 모바일 브라우저의 디지털 경험으로요.",
-      "guide.reply.maintain":"알려드릴게요 — 컬렉션은 De La Salle University-Dasmariñas의 Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC)에 있으며, DLSU-D의 Heritage and Cultural Center 정체성의 일부로서 Presidents’ Memorabilia에 걸맞은 공간입니다.",
-      "guide.reply.what":"좋은 질문이에요! Sulyap Lasalyano는 AEA-IRC, DLSU-D의 Presidents’ Memorabilia를 위한 웹 증강현실 시스템입니다. 카메라로 비추면 유물을 식별하고 이야기를 보여 줍니다—설치 없이 모바일 브라우저에서 여세요.",
-      "guide.reply.why":"이유예요 — 전통 전시는 관심을 붙잡기 어렵고 방문이 적었습니다. Sulyap Lasalyano는 수동 방문을 능동 학습으로 바꾸고, UN Sustainable Development Goal 11.4를 지지하며 기술로 문화유산을 보호·홍보합니다.",
-      "guide.reply.scan":"재미있어요! Live Scan은 휴대폰 카메라와 맞춤 학습 YOLOv8으로 기념품을 실시간 인식합니다. 카메라를 허용하고 물건을 비추면 3D 모델과 정보 시트가 나옵니다. 안 되면 각도를 바꿔 보세요. 어두운 곳엔 다크 모드가 도움됩니다.",
-      "guide.reply.kg":"이 부분이 좋아요 — Knowledge Graph는 AEA-IRC, DLSU-D, 총장, 연도, 유물의 연결을 보여 줍니다. 홈에서 열고 드래그로 이동, +/−로 확대하세요.",
-      "guide.reply.browse":"카메라 없이? 문제없어요 — DLSU-D 총장별로 둘러보고, 기념품을 열어 회전·확대 가능한 3D 모델과 세부 정보를 보세요.",
-      "guide.reply.lang":"네! English, Filipino, Spanish, Chinese로 읽을 수 있어요.",
-      "guide.reply.aeairc":"좋은 질문 — AEA-IRC는 Kawit의 Aguinaldo Shrine 복제 건물로 파사드가 더 큽니다. Br. Andrew Gonzales의 구상으로 1992년 4월 30일 개관했고, 1977년 캠퍼스 설립 당시 교실 크기 도서관으로 시작했습니다.",
-      "guide.reply.team":"자랑스럽게 — Sulyap Lasalyano는 Lagajino, Ricafrente, Capistrano의 졸업 논문(BS Computer Science, Specializing in Intelligent Systems)이며 지도교수는 Tita R. Herradura입니다.",
-      "guide.reply.presidents":"홈에서 만날 수 있어요 — 컬렉션 이야기의 전임 총장 Br. Inigo, Br. Andrew, Br. Armin, Br. Donato, Br. Gus, Br. Mawel, Br. Rolly, Br. Sockie, Dr. Quebengco. 마퀴에서 기념품을 둘러보세요!",
       "scan.title":"Live Scan",
       "scan.point":"기념품에 맞추세요 — 윤곽을 탭해 자세히 보기",
       "scan.tapOutline":"탭하여 보기",
@@ -1681,6 +1393,7 @@
       "pres.nicknamePh":"[별명 확인 예정]",
       "pres.history":"역사 / 문헌",
       "pres.historyBody":"짧은 전기와 문헌 목록이 여기에 표시됩니다. [큐레이터 연구 대기 중인 자리 표시.]",
+      "pres.bioSoon":"Biography coming soon.",
       "pres.memories":"기념품",
       "pres.memoriesEmpty":"이 총장으로 등록된 기념품이 아직 없습니다.",
       "pres.memoriesLoading":"기념품을 불러오는 중…",
@@ -1792,7 +1505,7 @@
       "nx.edu.also.browse.label":"Browse:",
       "nx.edu.also.browse":"カメラを使いたくない場合は？ DLSU-D の学長を選び、メモラビリアを見て、所蔵品を開くと回転・ズーム可能な 3D モデルと詳細が表示されます。",
       "nx.edu.also.lang.label":"多言語対応:",
-      "nx.edu.also.lang":"English、Filipino、Spanish、Chinese で読めます。",
+      "nx.edu.also.lang":"English、Filipino、Spanish、French、Chinese、Korean、Japanese で読めます。",
       "nx.edu.credit":"Sulyap Lasalyano は Lagajino、Ricafrente、Capistrano による卒業論文プロジェクトで、Bachelor of Science in Computer Science, Specializing in Intelligent Systems、指導教員は Tita R. Herradura です。",
       "nx.edu.inspire":"フロントエンドの着想",
       "skip.next":"次のセクション",
@@ -1804,12 +1517,10 @@
       "pwa.offline":"オフラインです",
       "pwa.offline.detail":"保存済みのページ、文章、画像は開きます。一度開いた3Dモデルも開きます。",
       "pwa.download":"3Dモデルをすべて保存",
-      "pwa.download.continue":"ダウンロードを続ける ({done}/{total})",
-      "pwa.download.saved":"✓ オフライン用3Dモデルを保存済み ({done}/{total})",
       "pwa.download.busy":"この端末にモデルを保存しています…",
-      "pwa.download.progress":"{done}/{total} · {size}",
+      "pwa.download.progress":"{done} / {total}",
       "pwa.download.done":"{total}点のモデルをこのブラウザに保存しました（ダウンロードフォルダではありません）。",
-      "pwa.download.where":"このブラウザに保存済み — 再読み込みしても残ります。ブラウザのデータを消すと削除されます。",
+      "pwa.download.where":"オフラインで3Dを開けるよう、このサイトのブラウザ保存領域に残ります。ダウンロードフォルダのファイルではありません。空き容量が必要ならここで削除できます。",
       "pwa.remove":"保存したモデルを削除",
       "pwa.remove.busy":"保存したモデルを削除しています…",
       "pwa.remove.confirm":"このブラウザから保存済みの3Dモデルをすべて削除しますか？容量は空きますが、再度開くには接続が必要です。",
@@ -1832,36 +1543,6 @@
       "404.title":"ルートが見つかりません",
       "404.body":"このパスはコレクションの一部ではありません。ホームへ戻ってください。",
       "404.home":"ホームへ戻る",
-      "guide.title":"Pat Riotik",
-      "guide.subtitle":"Pat · サイトガイド",
-      "guide.close":"ガイドを閉じる",
-      "guide.fab.open":"Pat · サイトガイドを開く",
-      "guide.fab.close":"Pat · サイトガイドを閉じる",
-      "guide.welcome":"こんにちは — Pat です！このコレクションを一緒に見て回ります。何が気になりますか？",
-      "guide.placeholder":"コレクションについて聞く…",
-      "guide.input.label":"Pat に聞く",
-      "guide.send":"送信",
-      "guide.chip.importance":"これらの品はなぜ大切ですか？",
-      "guide.chip.visit":"誰が博物館を訪れられますか？",
-      "guide.chip.maintain":"誰がコレクションを守っていますか？",
-      "guide.reply.limited":"うーん…もうすぐもっと上手に答えられるかもしれません。今のところ、それについてはあまり言えません。でも大丈夫！サイトを深く見て、もっとスキャンして学んでください。楽しんで探索を！💚",
-      "guide.reply.soon":"うーん…もうすぐもっと上手に答えられるかもしれません。今のところ、それについてはあまり言えません。でも大丈夫！サイトを深く見て、もっとスキャンして学んでください。楽しんで探索を！💚",
-      "guide.reply.hello":"こんにちは！Pat Riotik、フレンドリーなサイトガイドです。Presidents’ Memorabilia、AEA-IRC、Live Scan、Knowledge Graph、このホームの内容について聞いてください—知っていることをシェアします。💚",
-      "guide.reply.ack":"了解！コレクションのことで必要ならここにいます。💚",
-      "guide.reply.thanks":"どういたしまして！楽しんで探索を。💚",
-      "guide.reply.bye":"またね — 楽しんで探索を！💚",
-      "guide.reply.importance":"喜んで — Presidents’ Memorabilia は記念トロフィー、銘板、旅行のお土産など、DLSU-D の元学長のラサリアンの価値とリーダーシップを体現する品を守ります。コミュニティの過去と未来をつなぐ歴史的な結びつきとして、Heritage and Cultural Center という大学のアイデンティティを支えます。",
-      "guide.reply.visit":"いつでも歓迎 — Sulyap Lasalyano は学生・教職員・来館者が DLSU-D の機関遺産を発見するのを助けます—AEA-IRC の Presidents’ Memorabilia 現地、またはモバイルブラウザのデジタル体験で。",
-      "guide.reply.maintain":"お伝えします — コレクションは De La Salle University-Dasmariñas の Aklatang Emilio Aguinaldo – Information Resource Center (AEA-IRC) にあり、DLSU-D の Heritage and Cultural Center としてのアイデンティティの一部として Presidents’ Memorabilia にふさわしい場です。",
-      "guide.reply.what":"良い質問です！Sulyap Lasalyano は AEA-IRC、DLSU-D の Presidents’ Memorabilia 向けのウェブ拡張現実システムです。カメラを向けると識別され物語が表示されます—インストール不要、モバイルブラウザで開くだけです。",
-      "guide.reply.why":"大切な理由 — 従来の展示は注意を引きにくく、来館も低めでした。Sulyap Lasalyano は受動的な訪問を能動的な学習に変え、UN Sustainable Development Goal 11.4 を支え、技術で文化遺産を守り広めます。",
-      "guide.reply.scan":"楽しいですよ！Live Scan はスマホカメラとカスタム学習の YOLOv8 でメモラビリアをリアルタイム認識します。カメラを許可して向けると 3D モデルと情報シートが出ます。認識されないときは角度を変えて。暗い場所ではダークモードが役立ちます。",
-      "guide.reply.kg":"ここが好き — Knowledge Graph は AEA-IRC、DLSU-D、学長、年、所蔵品のつながりを示します。ホームから開き、ドラッグで移動、+/− でズーム。",
-      "guide.reply.browse":"カメラなし？大丈夫 — DLSU-D の学長ごとに見て、メモラビリアを開き、回転・ズーム可能な 3D モデルと詳細をどうぞ。",
-      "guide.reply.lang":"はい！English、Filipino、Spanish、Chinese で読めます。",
-      "guide.reply.aeairc":"良い質問 — AEA-IRC は Kawit の Aguinaldo Shrine の複製で、ファサードがより大きいです。Br. Andrew Gonzales の構想で 1992 年 4 月 30 日開館。1977 年のキャンパス開設時は教室規模の図書館でした。",
-      "guide.reply.team":"誇りを持って — Sulyap Lasalyano は Lagajino、Ricafrente、Capistrano の卒業論文（BS Computer Science, Specializing in Intelligent Systems）で、指導教員は Tita R. Herradura です。",
-      "guide.reply.presidents":"ホームで会えます — コレクション物語の元学長、Br. Inigo、Br. Andrew、Br. Armin、Br. Donato、Br. Gus、Br. Mawel、Br. Rolly、Br. Sockie、Dr. Quebengco。マーキーからメモラビリアをどうぞ！",
       "scan.title":"Live Scan",
       "scan.point":"メモラビリアに向ける — 輪郭をタップで詳細",
       "scan.tapOutline":"タップして見る",
@@ -1947,6 +1628,7 @@
       "pres.nicknamePh":"[愛称（確認予定）]",
       "pres.history":"歴史 / 文献",
       "pres.historyBody":"短い伝記と文献リストがここに表示されます。[キュレーター調査待ちのプレースホルダー。]",
+      "pres.bioSoon":"Biography coming soon.",
       "pres.memories":"記念品",
       "pres.memoriesEmpty":"この学長に登録された記念品はまだありません。",
       "pres.memoriesLoading":"記念品を読み込み中…",
@@ -1973,9 +1655,9 @@
     }
   };
 
-  var I18N_ENABLED = true;
+  var I18N_ENABLED = false;
   window.I18N_ENABLED = I18N_ENABLED;
-  var LANGS = ["en","fil","es","zh"];
+  var LANGS = ["en","fil","es","fr","zh","ko","ja"];
   var LANG_META = {
     en:{abbr:"EN", label:"English", toast:"Switched to English", html:"en"},
     fil:{abbr:"FIL", label:"Filipino", toast:"Lumipat sa Filipino", html:"fil"},
@@ -2014,8 +1696,19 @@
   }
 
   function syncLangUI(){
-    document.querySelectorAll('input[name="sl-lang"]').forEach(function(input){
-      input.checked = input.value === lang;
+    var meta = LANG_META[lang] || LANG_META.en;
+    document.querySelectorAll('[data-lang-dd]').forEach(function(dd){
+      var btn = dd.querySelector('.lang-dd-btn');
+      var val = dd.querySelector('.lang-dd-val');
+      if(val) val.textContent = meta.abbr;
+      var id = btn && btn.getAttribute('aria-controls');
+      var menu = (id && document.getElementById(id)) || dd.querySelector('.lang-dd-menu');
+      if(menu){
+        menu.querySelectorAll('[role="option"]').forEach(function(opt){
+          var on = opt.getAttribute('data-value') === lang;
+          opt.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
     });
   }
 
@@ -2023,13 +1716,6 @@
     if(!I18N_ENABLED) l = "en";
     lang = LANGS.indexOf(l) >= 0 ? l : "en";
     store.set("pm-lang", lang);
-    try{
-      var raw = localStorage.getItem("sl-settings");
-      var o = raw ? JSON.parse(raw) : {};
-      if(!o || typeof o !== "object") o = {};
-      o.lang = lang;
-      localStorage.setItem("sl-settings", JSON.stringify(o));
-    }catch(e){}
     document.documentElement.lang = (LANG_META[lang] && LANG_META[lang].html) || lang;
     document.documentElement.setAttribute("data-lang", lang);
     document.querySelectorAll('[data-i]').forEach(function(el){
@@ -2052,6 +1738,93 @@
     }
   }
 
+  function reduceMotion(){
+    return matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function closeAllLang(immediate){
+    langOpen = false;
+    document.querySelectorAll('[data-lang-dd]').forEach(function(dd){
+      var btn = dd.querySelector('.lang-dd-btn');
+      if(btn) btn.setAttribute('aria-expanded', 'false');
+    });
+    document.querySelectorAll('.lang-dd-menu').forEach(function(menu){
+      if(menu.hidden){
+        menu.classList.remove('is-closing');
+        return;
+      }
+      if(immediate || reduceMotion()){
+        menu.classList.remove('is-closing');
+        menu.hidden = true;
+        return;
+      }
+      if(menu.classList.contains('is-closing')) return;
+      menu.classList.add('is-closing');
+      var done = function(e){
+        if(e && e.target !== menu) return;
+        menu.removeEventListener('animationend', done);
+        clearTimeout(menu._closeT);
+        menu.classList.remove('is-closing');
+        menu.hidden = true;
+      };
+      menu.addEventListener('animationend', done);
+      menu._closeT = setTimeout(done, 260);
+    });
+    syncLangUI();
+  }
+
+  function placeMenu(btn, menu){
+    var r = btn.getBoundingClientRect();
+    menu.style.position = 'fixed';
+    menu.style.top = Math.round(r.bottom + 8) + 'px';
+    menu.style.left = Math.round(r.left) + 'px';
+    menu.style.right = 'auto';
+    menu.style.minWidth = Math.max(Math.round(r.width), 188) + 'px';
+    menu.style.zIndex = '120';
+    requestAnimationFrame(function(){
+      var mr = menu.getBoundingClientRect();
+      if(mr.right > innerWidth - 8){
+        menu.style.left = Math.max(8, Math.round(innerWidth - mr.width - 8)) + 'px';
+      }
+      if(mr.bottom > innerHeight - 8){
+        menu.style.top = Math.max(8, Math.round(r.top - mr.height - 8)) + 'px';
+      }
+    });
+  }
+
+  var langOpen = false;
+  var langIgnoreScroll = 0;
+
+  function openLang(dd){
+    closeAllLang(true);
+    var btn = dd.querySelector('.lang-dd-btn');
+    var id = btn && btn.getAttribute('aria-controls');
+    var menu = (id && document.getElementById(id)) || dd.querySelector('.lang-dd-menu');
+    if(!menu || !btn) return;
+    if(menu.parentElement !== document.body){
+      document.body.appendChild(menu);
+      menu._langDd = dd;
+    }
+    menu.classList.remove('is-closing');
+    menu.hidden = false;
+    placeMenu(btn, menu);
+    menu.style.animation = 'none';
+    void menu.offsetWidth;
+    menu.style.animation = '';
+    btn.setAttribute('aria-expanded', 'true');
+    langOpen = true;
+    langIgnoreScroll = Date.now() + 400;
+    syncLangUI();
+  }
+
+  function toggleLang(dd){
+    var btn = dd.querySelector('.lang-dd-btn');
+    var id = btn && btn.getAttribute('aria-controls');
+    var menu = (id && document.getElementById(id)) || dd.querySelector('.lang-dd-menu');
+    if(!menu) return;
+    if(menu.hidden) openLang(dd); else closeAllLang();
+  }
+
   window.applyLang = applyLang;
   window.pmFmt = fmt;
   window.pmEsc = esc;
@@ -2061,13 +1834,46 @@
   document.addEventListener('viewflip', flipLabel);
   document.addEventListener('routechange', flipLabel);
 
-  function storedLang(){
-    try{
-      var o = JSON.parse(localStorage.getItem("sl-settings") || "{}");
-      if(o && LANGS.indexOf(o.lang) >= 0) return o.lang;
-    }catch(e){}
-    var pm = store.get("pm-lang");
-    return LANGS.indexOf(pm) >= 0 ? pm : "en";
+  function bindMenuOptions(menu){
+    menu.querySelectorAll('[role="option"]').forEach(function(opt){
+      if(opt._langBound) return;
+      opt._langBound = true;
+      opt.addEventListener('click', function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        applyLang(opt.getAttribute('data-value'));
+        closeAllLang();
+      });
+    });
   }
-  applyLang(I18N_ENABLED ? storedLang() : "en", true);
+
+  document.querySelectorAll('[data-lang-dd]').forEach(function(dd){
+    if(!I18N_ENABLED){
+      dd.hidden = true;
+      return;
+    }
+    var btn = dd.querySelector('.lang-dd-btn');
+    var menu = dd.querySelector('.lang-dd-menu');
+    if(menu) bindMenuOptions(menu);
+    if(btn) btn.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      toggleLang(dd);
+    });
+  });
+
+  document.addEventListener('click', function(e){
+    if(e.target.closest && (e.target.closest('.lang-dd-menu') || e.target.closest('[data-lang-dd]'))) return;
+    closeAllLang();
+  });
+  addEventListener('resize', closeAllLang);
+  addEventListener('scroll', function(){
+    if(!langOpen || Date.now() < langIgnoreScroll) return;
+    closeAllLang();
+  }, {passive:true});
+  addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeAllLang();
+  });
+
+  applyLang(I18N_ENABLED ? (store.get("pm-lang") || "en") : "en", true);
 })();

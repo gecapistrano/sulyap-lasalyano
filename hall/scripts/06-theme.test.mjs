@@ -38,7 +38,7 @@ assert.match(tokens, /:root\{[^}]*--ink:#1A241E/)
 
 const i18n = read('scripts/02-i18n.js')
 assert.match(i18n, /window\.I18N_ENABLED\s*=\s*I18N_ENABLED/)
-assert.match(i18n, /var I18N_ENABLED = false/)
+assert.match(i18n, /var I18N_ENABLED = true/)
 
 const pwa = read('scripts/18-pwa.js')
 assert.match(pwa, /settingsPwa/)

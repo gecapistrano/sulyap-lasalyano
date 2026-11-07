@@ -1,7 +1,7 @@
 import { catalogCodeKeys, findArtifact } from './catalog-file.mjs?v=2'
-import { setCatalogTranslations } from './catalog-translate.mjs?v=4'
+import { setCatalogTranslations } from './catalog-translate.mjs?v=6'
 
-const URL = '/public/data/catalog.json'
+const URL = '/public/data/catalog.json?v=6'
 let pending = null
 
 export function loadCatalog() {

@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sulyap">
 <meta name="color-scheme" content="light dark">
-<script src="/scripts/06-theme.js?v=13"></script>
+<script src="/scripts/06-theme.js?v=17"></script>
 <link rel="stylesheet" href="/styles/00-fonts.css">
 <link rel="stylesheet" href="/styles/15-pwa.css?v=11">
 <style>
@@ -49,9 +49,9 @@ html.pres-booting #slNavLoad{display:flex!important;opacity:1!important;pointer-
 </script>
 <link rel="stylesheet" href="/styles/01-tokens.css?v=18">
 <link rel="stylesheet" href="/styles/13-page-tx.css?v=8">
-<link rel="stylesheet" href="/styles/13-presidents.css?v=27">
+<link rel="stylesheet" href="/styles/13-presidents.css?v=28">
 <link rel="stylesheet" href="/styles/14-sheet-related.css?v=3">
-<script defer src="/scripts/02-i18n.js?v=128"></script>
+<script defer src="/scripts/02-i18n.js?v=129"></script>
 <script defer src="/scripts/09-a11y.js?v=2"></script>
 <script type="importmap">
 {
@@ -60,7 +60,7 @@ html.pres-booting #slNavLoad{display:flex!important;opacity:1!important;pointer-
   }
 }
 </script>
-<script type="module" src="/scripts/16-presidents.js?v=51"></script>
+<script type="module" src="/scripts/16-presidents.js?v=53"></script>
 <script type="module" src="/scripts/18-pwa.js?v=7"></script>
 <script defer src="/scripts/16-page-tx.js?v=22"></script>
 </head>
@@ -105,12 +105,15 @@ html.pres-booting #slNavLoad{display:flex!important;opacity:1!important;pointer-
           </button>
         </div>
         <div class="pres-identity pres-enter">
-          <p class="pres-kicker" id="presYears"></p>
           <h2 class="pres-display" id="presDisplay">—</h2>
           <dl class="pres-meta">
             <div class="pres-meta-row">
               <dt data-i="pres.nickname">Nickname</dt>
               <dd id="presNickname" data-i="pres.nicknamePh">[Nickname to be confirmed]</dd>
+            </div>
+            <div class="pres-meta-row">
+              <dt data-i="pres.years">Years of presidency</dt>
+              <dd id="presYears"></dd>
             </div>
           </dl>
         </div>

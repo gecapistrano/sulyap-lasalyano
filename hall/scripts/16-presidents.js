@@ -1,14 +1,14 @@
 /* President profile — catalog-backed by ?id= / /presidents/:slug / #hash */
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26';
 import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=9';
-import { loadCatalog as loadCatalogFile } from './catalog-data.mjs?v=2';
-import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst } from './related-panel.js?v=13';
+import { loadCatalog as loadCatalogFile } from './catalog-data.mjs?v=5';
+import { relatedGroups, paintOwnerYear, renderRelatedSection, compareModelFirst } from './related-panel.js?v=14';
 import {
   cachedCatalogTranslation,
   localizePresidentName,
   translateCatalogText,
   presidentBioTranslation,
-} from './catalog-translate.mjs?v=4';
+} from './catalog-translate.mjs?v=6';
 
 (function () {
   var FALLBACK = '/';
@@ -66,63 +66,63 @@ import {
       fullName: 'Br. Iñigo R. Riola, FSC EdD',
       nickname: 'BIR',
       file: 'br-inigo.jpg',
-      years: '2025–Present'
+      years: '2025-Present'
     },
     'br-andrew': {
       display: 'Br. Andrew',
       fullName: 'Br. Andrew B. Gonzalez FSC',
       nickname: 'Andy',
       file: 'br-andrew.jpg',
-      years: '1987–1991; 1994–1998'
+      years: '1987-1991; 1994-1998'
     },
     'br-armin': {
       display: 'Br. Armin',
       fullName: 'Br. Armin A. Luistro FSC',
       nickname: 'BAL',
       file: 'br-armin.jpg',
-      years: '2004–2006'
+      years: '2004-2006'
     },
     'br-donato': {
       display: 'Br. Donato',
       fullName: 'Br. Rafael S. Donato FSC',
       nickname: 'Rafe',
       file: 'br-donato.jpg',
-      years: '1991–1994'
+      years: '1991-1994'
     },
     'br-gus': {
       display: 'Br. Gus',
       fullName: 'Br. Augustine L. Boquer FSC, EdD',
       nickname: 'Gus',
       file: 'br-gus.jpg',
-      years: '2007–2022'
+      years: '2007-2022'
     },
     'br-mawel': {
       display: 'Br. Mawel',
       fullName: 'Br. Manuel R. Pajarillo FSC',
       nickname: 'Mawel',
       file: 'br-mawel.jpg',
-      years: '2006–2007'
+      years: '2006-2007'
     },
     'br-rolly': {
       display: 'Br. Roly',
       fullName: 'Br. Rolando R. Dizon FSC',
       nickname: 'Roly',
       file: 'br-rolly.jpg',
-      years: '1998–2003'
+      years: '1998-2003'
     },
     'br-sockie': {
       display: 'Br. Sockie',
-      fullName: 'Br. Francisco dela Rosa VI FSC',
+      fullName: 'Br. Francisco dela Rosa VI',
       nickname: 'Sockie',
       file: 'br-sockie.jpg',
-      years: '2022–2025'
+      years: '2022-2025'
     },
     'dr-quebengco': {
       display: 'Dr. Quebengco',
       fullName: 'Dr. Carmelita I. Quebengco',
       nickname: 'Dr. Q',
       file: 'dr-quebengco.jpg',
-      years: '2003–2004'
+      years: '2003-2004'
     }
   };
 
@@ -1106,10 +1106,16 @@ import {
         });
       }
       var refsHeading = hist && hist.querySelector('.pres-refs-title');
+      var nickVal = nickEl && !nickEl.getAttribute('data-i') ? text(nickEl.textContent) : '';
+      var yearsVal = text(yearsEl && yearsEl.textContent);
       window.slSpeakPresident({
         name: text(nameEl && nameEl.textContent),
-        nickname: nickEl && !nickEl.getAttribute('data-i') ? text(nickEl.textContent) : '',
-        years: text(yearsEl && yearsEl.textContent),
+        nickname: nickVal
+          ? (t('pres.nickname', 'Nickname') + ' ' + nickVal)
+          : '',
+        years: yearsVal
+          ? (t('pres.years', 'Years of presidency') + ' ' + yearsVal)
+          : '',
         historyHeading: text(histHeading && histHeading.textContent) || t('pres.history', 'Information'),
         bio: bio,
         referencesHeading: refs.length
@@ -1389,11 +1395,7 @@ import {
     var display = document.getElementById('presDisplay');
     if (display) display.textContent = headingName(pres);
 
-    var yearsEl = document.getElementById('presYears');
-    if (yearsEl) {
-      yearsEl.textContent = pres.years || '';
-      yearsEl.hidden = !pres.years;
-    }
+    setText('presYears', pres.years, true);
 
     var photo = document.getElementById('presPhoto');
     if (photo) {

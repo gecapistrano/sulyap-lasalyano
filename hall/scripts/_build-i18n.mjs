@@ -98,10 +98,9 @@ const KG_EN = {
 const PRES_EN = {
   'pres.back': '← Back',
   'pres.backLabel': 'Go back',
-  'pres.realName': 'Real name',
   'pres.nickname': 'Nickname',
-  'pres.realNamePh': '[Full legal name to be confirmed]',
   'pres.nicknamePh': '[Nickname to be confirmed]',
+  'pres.years': 'Years of presidency',
   'pres.history': 'Information',
   'pres.historyBody':
     'A short biography and bibliography will appear here. [Placeholder pending curatorial research.]',
@@ -547,10 +546,9 @@ const fil = locale({
   'kg.presidentFrame': 'Bibliograpiya ng pangulo',
   'pres.back': '← Bumalik',
   'pres.backLabel': 'Bumalik',
-  'pres.realName': 'Tunay na pangalan',
   'pres.nickname': 'Palayaw',
-  'pres.realNamePh': '[Kuhang legal na pangalan — kukumpirmahin pa]',
   'pres.nicknamePh': '[Palayaw — kukumpirmahin pa]',
+  'pres.years': 'Mga Taon ng Pagkapangulo',
   'pres.history': 'Impormasyon',
   'pres.historyBody':
     'May maikling talambuhay at bibliograpiya dito. [Placeholder habang inihahanda ang pananaliksik ng curator.]',
@@ -817,10 +815,9 @@ const es = locale({
   'kg.presidentFrame': 'Bibliografía del presidente',
   'pres.back': '← Atrás',
   'pres.backLabel': 'Volver',
-  'pres.realName': 'Nombre real',
   'pres.nickname': 'Apodo',
-  'pres.realNamePh': '[Nombre legal por confirmar]',
   'pres.nicknamePh': '[Apodo por confirmar]',
+  'pres.years': 'Años de presidencia',
   'pres.history': 'Información',
   'pres.historyBody':
     'Aquí aparecerá una breve biografía y bibliografía. [Marcador de posición pendiente de investigación curatorial.]',

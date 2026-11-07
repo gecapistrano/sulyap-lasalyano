@@ -216,6 +216,7 @@ import {
   var orderedIds = [];
   var navLock = false;
   var copyGen = 0;
+  var speakGen = 0;
   var searchQuery = '';
   var searchOpen = false;
   var searchTimer = 0;
@@ -1030,6 +1031,8 @@ import {
   }
 
   function showMissing() {
+    if (typeof window.slSpeakStop === 'function') window.slSpeakStop();
+    speakGen += 1;
     var missing = document.getElementById('presMissing');
     var profile = document.getElementById('presProfile');
     if (missing) missing.hidden = false;
@@ -1058,10 +1061,18 @@ import {
     if (!refs.length) return null;
     var wrap = document.createElement('div');
     wrap.className = 'pres-refs';
-    var heading = document.createElement('h4');
+    var heading = document.createElement('button');
+    heading.type = 'button';
     heading.className = 'pres-refs-title';
     heading.setAttribute('data-i', 'pres.references');
     heading.textContent = t('pres.references', 'References');
+    heading.setAttribute('aria-label', t('pres.references', 'References'));
+    heading.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (typeof window.slSpeak !== 'function') return;
+      if (typeof window.slSpeakOn === 'function' && !window.slSpeakOn()) return;
+      window.slSpeak(refs.join('. '), { lang: 'en' });
+    });
     var ol = document.createElement('ol');
     ol.className = 'pres-refs-list';
     for (var i = 0; i < refs.length; i += 1) {
@@ -1074,16 +1085,51 @@ import {
     return wrap;
   }
 
-  function paintHistory(bio, refs) {
+  function contentVoiceLang(displayed, source) {
+    var ui = currentLang();
+    if (ui === 'en') return 'en';
+    var shown = text(displayed);
+    var src = text(source);
+    if (src && shown && shown === src) return 'en';
+    return ui;
+  }
+
+  function queuePresidentSpeak(sourceBio) {
+    var gen = (speakGen += 1);
+    var id = currentId;
+    window.requestAnimationFrame(function () {
+      if (gen !== speakGen || currentId !== id) return;
+      if (typeof window.slSpeakPresident !== 'function') return;
+      if (typeof window.slSpeakOn === 'function' && !window.slSpeakOn()) return;
+      var nameEl = document.getElementById('presDisplay');
+      var nickEl = document.getElementById('presNickname');
+      var yearsEl = document.getElementById('presYears');
+      var hist = document.getElementById('presHistory');
+      var body = hist && hist.querySelector('.pres-info-body');
+      var bio = body ? text(body.textContent) : text(hist && hist.textContent);
+      if (hist && hist.querySelector('.pres-refs') && !body) bio = '';
+      window.slSpeakPresident({
+        name: text(nameEl && nameEl.textContent),
+        nickname: nickEl && !nickEl.getAttribute('data-i') ? text(nickEl.textContent) : '',
+        years: text(yearsEl && yearsEl.textContent),
+        bio: bio,
+        lang: contentVoiceLang(bio, sourceBio)
+      });
+    });
+  }
+
+  function paintHistory(bio, refs, shouldSpeak) {
     var el = document.getElementById('presHistory');
     if (!el) return;
     var source = text(bio);
     var placeholder =
       'A short biography and bibliography will appear here. [Placeholder pending curatorial research.]';
+    var speak = shouldSpeak !== false;
     el.replaceChildren();
     if (!source || source === placeholder) {
       el.setAttribute('data-i', 'pres.bioSoon');
       el.textContent = t('pres.bioSoon', 'Biography coming soon.');
+      if (speak) queuePresidentSpeak(source);
       return;
     }
     el.removeAttribute('data-i');
@@ -1095,18 +1141,23 @@ import {
       body.textContent = source;
       el.appendChild(body);
       if (refsNode) el.appendChild(refsNode);
+      if (speak) queuePresidentSpeak(source);
       return;
     }
     var cached = cachedCatalogTranslation(source);
     body.textContent = cached || source;
     el.appendChild(body);
     if (refsNode) el.appendChild(refsNode);
+    if (speak) queuePresidentSpeak(source);
     if (cached) return;
     var gen = (copyGen += 1);
     translateCatalogText(source).then(function (out) {
       if (gen !== copyGen) return;
       if (currentLang() !== lang) return;
-      body.textContent = out || source;
+      var next = out || source;
+      if (text(body.textContent) === text(next)) return;
+      body.textContent = next;
+      if (speak) queuePresidentSpeak(source);
     });
   }
 
@@ -1198,6 +1249,8 @@ import {
 
   function goToPresident(id, dir, fromPop) {
     if (!id || id === currentId || navLock) return;
+    if (typeof window.slSpeakStop === 'function') window.slSpeakStop();
+    speakGen += 1;
     var dlg = document.getElementById('presLightbox');
     if (dlg && dlg.open) finishLightboxClose(dlg);
     navLock = true;
@@ -1327,6 +1380,8 @@ import {
     var firstPaint = !profilePainted;
     var missing = document.getElementById('presMissing');
     var profile = document.getElementById('presProfile');
+    if (typeof window.slSpeakStop === 'function') window.slSpeakStop();
+    speakGen += 1;
     if (missing) missing.hidden = true;
     if (profile) {
       if (firstPaint) {
@@ -1360,7 +1415,7 @@ import {
     currentPresident = pres;
     currentArtifacts = artifacts || [];
     setText('presNickname', pres.nickname);
-    paintHistory(pres.biography, pres.references);
+    paintHistory(pres.biography, pres.references, !pending);
     updateNavChrome();
     if (!firstPaint) playSlide(dir);
 
@@ -1534,10 +1589,12 @@ import {
 
     document.addEventListener('langchange', function () {
       if (!currentPresident) return;
+      if (typeof window.slSpeakStop === 'function') window.slSpeakStop();
+      speakGen += 1;
       var display = document.getElementById('presDisplay');
       if (display) display.textContent = headingName(currentPresident);
       setText('presNickname', currentPresident.nickname);
-      paintHistory(currentPresident.biography, currentPresident.references);
+      paintHistory(currentPresident.biography, currentPresident.references, true);
       itemTiles.forEach(translateItemTile);
       var empty = document.getElementById('presEmpty');
       if (empty && !empty.hidden) {

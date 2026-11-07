@@ -317,6 +317,7 @@ html[data-theme="light"] .sl-speak-stop{
   background:var(--accent);color:#fff;border-color:var(--accent);
 }
 .sl-speak-stop:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sl-speak-start{right:max(.75rem,env(safe-area-inset-right))}
 .settings-reset{
   margin-top:.35rem;padding:.45rem 0;cursor:pointer;
   background:none;border:0;border-radius:0;color:var(--meta);

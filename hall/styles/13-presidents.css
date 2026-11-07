@@ -292,11 +292,25 @@
   margin:1.1rem 0 0;
 }
 .pres-refs-title{
+  display:inline-block;
   margin:0 0 .55rem;
+  padding:0;
+  border:0;
+  background:none;
+  color:inherit;
+  cursor:pointer;
   font-family:var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-size:1.05rem;
   font-weight:600;
   letter-spacing:.02em;
+  text-align:left;
+}
+.pres-refs-title:hover,.pres-refs-title:focus-visible{
+  color:var(--accent);
+}
+.pres-refs-title:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
 }
 .pres-refs-list{
   margin:0;

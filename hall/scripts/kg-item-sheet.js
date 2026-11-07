@@ -420,8 +420,18 @@ export function createItemSheet(opts) {
     syncPresToggle();
   }
 
+  function stopPresFrameSpeak() {
+    try {
+      if (presFrame && presFrame.contentWindow && typeof presFrame.contentWindow.slSpeakStop === 'function') {
+        presFrame.contentWindow.slSpeakStop();
+      }
+    } catch (e) {}
+    if (typeof window.slSpeakStop === 'function') window.slSpeakStop();
+  }
+
   function hidePresOverlay() {
     if (!presOpen) return;
+    stopPresFrameSpeak();
     presOpen = false;
     presExpanded = true;
     if (presOverlay) {
@@ -456,6 +466,7 @@ export function createItemSheet(opts) {
   }
 
   function hidePresImmediate() {
+    stopPresFrameSpeak();
     presOpen = false;
     presExpanded = true;
     if (presFrame) presFrame.src = 'about:blank';
@@ -508,6 +519,7 @@ export function createItemSheet(opts) {
     if (!node || !presOverlay || !presFrame) return;
     var slug = presidentSlug(node);
     if (!slug) return;
+    stopPresFrameSpeak();
     var alreadyView = itemViewActive();
     if (open) hideOverlayKeepPaused();
     presOpen = true;

@@ -317,6 +317,17 @@ html[data-theme="light"] .sl-speak-stop{
   background:var(--accent);color:#fff;border-color:var(--accent);
 }
 .sl-speak-stop:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sl-speak-status{
+  position:fixed;left:1rem;right:1rem;bottom:4.75rem;z-index:46;
+  margin:0 auto;max-width:28rem;padding:.55rem .8rem;border-radius:10px;
+  background:color-mix(in srgb, var(--card) 92%, transparent);
+  color:var(--ink);border:1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  font:600 .82rem/1.35 var(--font-ui, system-ui, sans-serif);text-align:center;
+  box-shadow:0 8px 24px color-mix(in srgb, #000 18%, transparent);
+}
+html[data-theme="dark"] .sl-speak-status{
+  background:color-mix(in srgb, #122018 92%, transparent);
+}
 .sl-speak-start{right:max(.75rem,env(safe-area-inset-right))}
 .settings-reset{
   margin-top:.35rem;padding:.45rem 0;cursor:pointer;

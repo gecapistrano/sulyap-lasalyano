@@ -1,5 +1,5 @@
 import { catalogCodeKeys, findArtifact } from './catalog-file.mjs?v=2'
-import { setCatalogTranslations } from './catalog-translate.mjs?v=3'
+import { setCatalogTranslations } from './catalog-translate.mjs?v=4'
 
 const URL = '/public/data/catalog.json'
 let pending = null

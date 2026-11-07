@@ -4,7 +4,7 @@
  */
 import { slugifyPresident, shortPresidentLabel } from './catalog-graph.mjs?v=8'
 import { loadCatalog } from './catalog-data.mjs?v=2'
-import { localizePresidentName } from './catalog-translate.mjs?v=3'
+import { localizePresidentName } from './catalog-translate.mjs?v=4'
 
 const PHOTO_V = '3'
 /** Hall portraits on disk. Catalog rows without a photo stay off the marquee. */

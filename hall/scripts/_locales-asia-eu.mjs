@@ -200,6 +200,8 @@ export function buildRest(locale) {
     'pres.historyBody':
       'Une courte biographie et bibliographie apparaîtront ici. [Texte provisoire en attente de recherche curatoriale.]',
     'pres.references': 'Références',
+    'pres.bioSoon': 'Biographie à venir.',
+    'pres.bioMissing': 'Traduction indisponible pour cette langue.',
     'pres.memories': 'Memorabilia',
     'pres.memoriesEmpty': 'Aucun souvenir enregistré pour ce président pour le moment.',
     'pres.memoriesLoading': 'Chargement de la memorabilia…',
@@ -422,6 +424,7 @@ export function buildRest(locale) {
       '此处将呈现简短传记与书目。[策展研究完成前的占位说明。]',
     'pres.references': '参考文献',
     'pres.bioSoon': '传记即将推出。',
+    'pres.bioMissing': '此语言暂无译文。',
     'pres.memories': '纪念品',
     'pres.memoriesEmpty': '这位校长尚无登记的纪念品。',
     'pres.memoriesLoading': '正在载入纪念品…',
@@ -452,6 +455,7 @@ export function buildRest(locale) {
     'settings.speed': '语速',
     'settings.reset': '重置设置',
     'settings.stopReading': '停止朗读',
+    'settings.voiceMissing': '未安装匹配此语言的语音。',
     'settings.language': '语言',
     'settings.lang.en': '英语',
     'settings.lang.fil': '菲律宾语',
@@ -694,6 +698,8 @@ export function buildRest(locale) {
     'pres.historyBody':
       '짧은 전기와 문헌 목록이 여기에 표시됩니다. [큐레이터 연구 대기 중인 자리 표시.]',
     'pres.references': '참고문헌',
+    'pres.bioSoon': '전기가 곧 공개됩니다.',
+    'pres.bioMissing': '이 언어의 번역이 없습니다.',
     'pres.memories': '기념품',
     'pres.memoriesEmpty': '이 총장으로 등록된 기념품이 아직 없습니다.',
     'pres.memoriesLoading': '기념품을 불러오는 중…',
@@ -915,6 +921,8 @@ export function buildRest(locale) {
     'pres.historyBody':
       '短い伝記と文献リストがここに表示されます。[キュレーター調査待ちのプレースホルダー。]',
     'pres.references': '参考文献',
+    'pres.bioSoon': '伝記は近日公開です。',
+    'pres.bioMissing': 'この言語の翻訳はありません。',
     'pres.memories': '記念品',
     'pres.memoriesEmpty': 'この学長に登録された記念品はまだありません。',
     'pres.memoriesLoading': '記念品を読み込み中…',

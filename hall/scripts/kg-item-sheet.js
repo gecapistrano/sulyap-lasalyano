@@ -10,7 +10,7 @@ import {
   cachedCatalogTranslation,
   localizePresidentName,
   translateCatalogFields,
-} from './catalog-translate.mjs?v=3'
+} from './catalog-translate.mjs?v=4'
 
 export function createItemSheet(opts) {
   var t = opts.t || function (_k, fallback) { return fallback; };

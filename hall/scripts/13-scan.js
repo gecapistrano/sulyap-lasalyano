@@ -19,7 +19,7 @@ import {
   cachedCatalogTranslation,
   localizePresidentName,
   translateCatalogFields,
-} from './catalog-translate.mjs?v=3'
+} from './catalog-translate.mjs?v=4'
 
 const MIN_CANDIDATE_CONFIDENCE = 0.25
 const POSSIBLE_MATCH_WAIT_MS = 3000

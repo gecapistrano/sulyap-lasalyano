@@ -7,7 +7,8 @@ import {
   cachedCatalogTranslation,
   localizePresidentName,
   translateCatalogText,
-} from './catalog-translate.mjs?v=3';
+  presidentBioTranslation,
+} from './catalog-translate.mjs?v=4';
 
 (function () {
   var FALLBACK = '/';
@@ -215,7 +216,6 @@ import {
   var catalogPromise = null;
   var orderedIds = [];
   var navLock = false;
-  var copyGen = 0;
   var speakGen = 0;
   var searchQuery = '';
   var searchOpen = false;
@@ -1061,18 +1061,11 @@ import {
     if (!refs.length) return null;
     var wrap = document.createElement('div');
     wrap.className = 'pres-refs';
-    var heading = document.createElement('button');
-    heading.type = 'button';
+    var heading = document.createElement('h4');
     heading.className = 'pres-refs-title';
     heading.setAttribute('data-i', 'pres.references');
     heading.textContent = t('pres.references', 'References');
     heading.setAttribute('aria-label', t('pres.references', 'References'));
-    heading.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      if (typeof window.slSpeak !== 'function') return;
-      if (typeof window.slSpeakOn === 'function' && !window.slSpeakOn()) return;
-      window.slSpeak(refs.join('. '), { lang: 'en' });
-    });
     var ol = document.createElement('ol');
     ol.className = 'pres-refs-list';
     for (var i = 0; i < refs.length; i += 1) {
@@ -1085,16 +1078,13 @@ import {
     return wrap;
   }
 
-  function contentVoiceLang(displayed, source) {
-    var ui = currentLang();
-    if (ui === 'en') return 'en';
-    var shown = text(displayed);
-    var src = text(source);
-    if (src && shown && shown === src) return 'en';
-    return ui;
+  function localizedBio(source) {
+    var lang = currentLang();
+    if (lang === 'en') return text(source);
+    return text(presidentBioTranslation(source, lang));
   }
 
-  function queuePresidentSpeak(sourceBio) {
+  function queuePresidentSpeak() {
     var gen = (speakGen += 1);
     var id = currentId;
     window.requestAnimationFrame(function () {
@@ -1104,16 +1094,29 @@ import {
       var nameEl = document.getElementById('presDisplay');
       var nickEl = document.getElementById('presNickname');
       var yearsEl = document.getElementById('presYears');
+      var histHeading = document.getElementById('presHistoryHeading');
       var hist = document.getElementById('presHistory');
       var body = hist && hist.querySelector('.pres-info-body');
-      var bio = body ? text(body.textContent) : text(hist && hist.textContent);
-      if (hist && hist.querySelector('.pres-refs') && !body) bio = '';
+      var bio = body ? text(body.textContent) : '';
+      var refs = [];
+      if (hist) {
+        hist.querySelectorAll('.pres-refs-list li').forEach(function (li) {
+          var line = text(li.textContent);
+          if (line) refs.push(line);
+        });
+      }
+      var refsHeading = hist && hist.querySelector('.pres-refs-title');
       window.slSpeakPresident({
         name: text(nameEl && nameEl.textContent),
         nickname: nickEl && !nickEl.getAttribute('data-i') ? text(nickEl.textContent) : '',
         years: text(yearsEl && yearsEl.textContent),
+        historyHeading: text(histHeading && histHeading.textContent) || t('pres.history', 'Information'),
         bio: bio,
-        lang: contentVoiceLang(bio, sourceBio)
+        referencesHeading: refs.length
+          ? text(refsHeading && refsHeading.textContent) || t('pres.references', 'References')
+          : '',
+        references: refs,
+        lang: currentLang()
       });
     });
   }
@@ -1129,7 +1132,7 @@ import {
     if (!source || source === placeholder) {
       el.setAttribute('data-i', 'pres.bioSoon');
       el.textContent = t('pres.bioSoon', 'Biography coming soon.');
-      if (speak) queuePresidentSpeak(source);
+      if (speak) queuePresidentSpeak();
       return;
     }
     el.removeAttribute('data-i');
@@ -1137,28 +1140,19 @@ import {
     body.className = 'pres-info-body';
     var refsNode = paintReferences(refs);
     var lang = currentLang();
-    if (lang === 'en') {
-      body.textContent = source;
+    var shown = lang === 'en' ? source : localizedBio(source);
+    if (!shown) {
+      body.setAttribute('data-i', 'pres.bioMissing');
+      body.textContent = t('pres.bioMissing', 'Translation unavailable for this language.');
       el.appendChild(body);
       if (refsNode) el.appendChild(refsNode);
-      if (speak) queuePresidentSpeak(source);
+      if (speak) queuePresidentSpeak();
       return;
     }
-    var cached = cachedCatalogTranslation(source);
-    body.textContent = cached || source;
+    body.textContent = shown;
     el.appendChild(body);
     if (refsNode) el.appendChild(refsNode);
-    if (speak) queuePresidentSpeak(source);
-    if (cached) return;
-    var gen = (copyGen += 1);
-    translateCatalogText(source).then(function (out) {
-      if (gen !== copyGen) return;
-      if (currentLang() !== lang) return;
-      var next = out || source;
-      if (text(body.textContent) === text(next)) return;
-      body.textContent = next;
-      if (speak) queuePresidentSpeak(source);
-    });
+    if (speak) queuePresidentSpeak();
   }
 
   function termStartYear(value) {

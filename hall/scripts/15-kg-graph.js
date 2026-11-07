@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { buildCatalogGraph } from './catalog-graph.mjs?v=8';
 import { loadCatalog } from './catalog-data.mjs?v=2';
-import { createItemSheet } from './kg-item-sheet.js?v=30';
+import { createItemSheet } from './kg-item-sheet.js?v=31';
 import { catalogLightUrl, catalogModelSrc } from './catalog-models.js?v=9';
 import { CATALOG_GLB_CODES } from './catalog-glb-ids.js?v=2';
 import { loadCatalogGlb, prefetchCatalogModel } from './scan/model-stage.js?v=26';

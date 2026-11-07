@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildCatalogGraph, slugifyPresident } from './catalog-graph.mjs'
+import { missingPresidentBioTranslations, presidentBioTranslation, setCatalogTranslations } from './catalog-translate.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const catalog = JSON.parse(readFileSync(join(root, 'public/data/catalog.json'), 'utf8'))
@@ -28,6 +29,20 @@ for (const [match, service, nickname, refs] of TERMS) {
   assert.equal(row.nickname, nickname, row.name)
   assert.equal((row.references || []).length, refs, row.name)
   assert.ok(String(row.biography || '').trim(), `${row.name} biography`)
+}
+
+const missingBios = missingPresidentBioTranslations(catalog)
+assert.deepEqual(missingBios, [], `missing president translations: ${JSON.stringify(missingBios)}`)
+
+setCatalogTranslations(catalog.translations)
+globalThis.window = globalThis.window || {}
+for (const row of catalog.presidents) {
+  for (const ui of ['fil', 'es', 'zh']) {
+    window.pmLang = () => ui
+    const out = presidentBioTranslation(row.biography, ui)
+    assert.ok(out && out !== row.biography, `${row.name} ${ui} Information`)
+    assert.match(out, /(?:\(|（)[A-Za-zÀ-ÖØ-öø-ÿ].+,\s*\d{4}/, `${row.name} ${ui} keeps citation`)
+  }
 }
 
 const francisco = catalog.presidents.find((p) => /dela rosa/i.test(p.name))

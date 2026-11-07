@@ -81,7 +81,7 @@ export function localizePresidentName(name) {
   const s = String(name || '').trim()
   if (!s) return s
   const rules = {
-    es: [[/^Br\.\s+/i, 'Hno. '], [/^Brother\s+/i, 'Hermano ']],
+    es: [[/^Br\.\s+/i, 'Hermano '], [/^Brother\s+/i, 'Hermano ']],
     fr: [[/^Br\.\s+/i, 'F. '], [/^Brother\s+/i, 'Frère ']],
     fil: [[/^Brother\s+/i, 'Kapatid na ']],
     zh: [[/^Br\.\s+/i, '修士 '], [/^Brother\s+/i, '修士 '], [/^Dr\.\s+/i, '博士 ']],
@@ -93,4 +93,35 @@ export function localizePresidentName(name) {
     if (re.test(s)) return s.replace(re, rep)
   }
   return s
+}
+
+export function presidentBioTranslation(source, lang) {
+  const text = String(source || '').trim()
+  if (!text) return ''
+  const ui = lang || currentLang()
+  if (ui === 'en') return text
+  const target = TRANSLATE_LANG[ui] || ui
+  if (target === 'en') return text
+  const bag = baked[target]
+  const hit = bag && typeof bag[source] === 'string' ? sanitizeTranslation(source, bag[source]) : ''
+  return hit || ''
+}
+
+export function missingPresidentBioTranslations(doc) {
+  const presidents = Array.isArray(doc?.presidents) ? doc.presidents : []
+  const translations = doc?.translations && typeof doc.translations === 'object' ? doc.translations : {}
+  const missing = []
+  for (const row of presidents) {
+    const bio = String(row?.biography || '').trim()
+    if (!bio) {
+      missing.push({ name: row?.name || '', lang: 'en', reason: 'empty-biography' })
+      continue
+    }
+    for (const [ui, code] of [['fil', 'tl'], ['es', 'es'], ['zh', 'zh-CN']]) {
+      const bag = translations[code]
+      const hit = bag && typeof bag[bio] === 'string' ? String(bag[bio]).trim() : ''
+      if (!hit) missing.push({ name: row?.name || '', lang: ui, reason: 'missing-translation' })
+    }
+  }
+  return missing
 }

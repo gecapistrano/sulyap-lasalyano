@@ -44,7 +44,7 @@ assert.equal(await translateCatalogText(source), source)
 assert.equal(fetched, false)
 
 window.pmLang = () => 'es'
-assert.equal(localizePresidentName('Br. Rafael S. Donato FSC'), 'Hno. Rafael S. Donato FSC')
+assert.equal(localizePresidentName('Br. Rafael S. Donato FSC'), 'Hermano Rafael S. Donato FSC')
 window.pmLang = () => 'en'
 assert.equal(localizePresidentName('Br. Rafael S. Donato FSC'), 'Br. Rafael S. Donato FSC')
 

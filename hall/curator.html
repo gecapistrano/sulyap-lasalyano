@@ -129,7 +129,9 @@ function paintForm() {
     formEl.append(
       field('name', 'Name', row.name),
       field('service', 'Years of service', row.service),
-      field('biography', 'Biography', row.biography, true),
+      field('nickname', 'Nickname', row.nickname),
+      field('biography', 'Information', row.biography, true),
+      field('references', 'References (one per line)', (row.references || []).join('\n'), true),
     )
   } else {
     formEl.append(
@@ -173,7 +175,12 @@ function readForm() {
   if (selected.kind === 'president') {
     row.name = String(data.get('name') || '')
     row.service = String(data.get('service') || '')
+    row.nickname = String(data.get('nickname') || '')
     row.biography = String(data.get('biography') || '')
+    row.references = String(data.get('references') || '')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
     return
   }
   row.id_code = String(data.get('id_code') || '')
@@ -234,7 +241,7 @@ document.getElementById('save').addEventListener('click', async () => {
 
 document.getElementById('addPresident').addEventListener('click', () => {
   readForm()
-  const row = { id: nextId(doc.presidents), name: 'New president', service: '', icon: '👤', biography: '', photo_url: '' }
+  const row = { id: nextId(doc.presidents), name: 'New president', service: '', nickname: '', icon: '👤', biography: '', references: [], photo_url: '' }
   doc.presidents.push(row)
   selected = { kind: 'president', id: row.id }
   paintList()

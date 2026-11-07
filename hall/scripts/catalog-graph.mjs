@@ -10,13 +10,13 @@ export const CATALOG_GRAPH_LIMIT = 2000
 
 /** Accession prefix → canonical president name (must match catalog rows). Longest prefix first. */
 export const OWNER_BY_PREFIX = {
-  RDI: 'Br. Rolando V. Dizon FSC',
+  RDI: 'Br. Rolando R. Dizon FSC',
   RD: 'Br. Rafael S. Donato FSC',
   XAG: 'Br. Andrew B. Gonzalez FSC',
   AG: 'Br. Andrew B. Gonzalez FSC',
-  AB: 'Br. Gus Boquer FSC',
-  FDR: 'Br. Francisco "Sockie" dela Rosa VI FSC',
-  IR: 'Br. Iñigo Riola FSC',
+  AB: 'Br. Augustine L. Boquer FSC, EdD',
+  FDR: 'Br. Francisco dela Rosa VI',
+  IR: 'Br. Iñigo R. Riola, FSC EdD',
 }
 
 const KNOWN_SLUGS = {
@@ -24,25 +24,40 @@ const KNOWN_SLUGS = {
   'br. rafael s. donato fsc': 'br-donato',
   'br. gus boquer, fsc': 'br-gus',
   'br. gus boquer fsc': 'br-gus',
+  'br. augustine l. boquer, fsc, edd': 'br-gus',
+  'br. augustine l. boquer fsc, edd': 'br-gus',
+  'br. augustine l. boquer fsc edd': 'br-gus',
   'br. andrew b. gonzalez, fsc': 'br-andrew',
   'br. andrew b. gonzalez fsc': 'br-andrew',
   'br. andrew b. gonzales, fsc': 'br-andrew',
   'br. andrew b. gonzales fsc': 'br-andrew',
   'br. rolando v. dizon, fsc': 'br-rolly',
   'br. rolando v. dizon fsc': 'br-rolly',
+  'br. rolando r. dizon, fsc': 'br-rolly',
+  'br. rolando r. dizon fsc': 'br-rolly',
   'br. armin a. luistro, fsc': 'br-armin',
   'br. armin a. luistro fsc': 'br-armin',
   'dr. carmelita r. quebengco': 'dr-quebengco',
+  'dr. carmelita i. quebengco': 'dr-quebengco',
   'br. geminiano m. buenaventura, fsc': 'br-mawel',
   'br. geminiano m. buenaventura fsc': 'br-mawel',
+  'br. manuel r. pajarillo, fsc': 'br-mawel',
+  'br. manuel r. pajarillo fsc': 'br-mawel',
   'br. francisco "sockie" dela rosa vi, fsc': 'br-sockie',
   'br. francisco "sockie" dela rosa vi fsc': 'br-sockie',
   'br. francisco sockie dela rosa vi, fsc': 'br-sockie',
   'br. francisco sockie dela rosa vi fsc': 'br-sockie',
+  'br. francisco dela rosa vi': 'br-sockie',
+  'br. francisco dela rosa vi, fsc': 'br-sockie',
+  'br. francisco dela rosa vi fsc': 'br-sockie',
   'br. iñigo riola, fsc': 'br-inigo',
   'br. iñigo riola fsc': 'br-inigo',
   'br. inigo riola, fsc': 'br-inigo',
   'br. inigo riola fsc': 'br-inigo',
+  'br. iñigo r. riola, fsc edd': 'br-inigo',
+  'br. iñigo r. riola fsc edd': 'br-inigo',
+  'br. inigo r. riola, fsc edd': 'br-inigo',
+  'br. inigo r. riola fsc edd': 'br-inigo',
 }
 
 const KNOWN_SHORT = {
@@ -236,7 +251,11 @@ export function buildCatalogGraph(presidentsInput, artifactsInput) {
       termStart,
       termEnd,
       photo: presidentPhoto(row, slug),
+      nickname: text(row.nickname),
       biography: text(row.biography),
+      references: Array.isArray(row.references)
+        ? row.references.map((item) => text(item)).filter(Boolean)
+        : [],
       service: text(row.service),
       catalogId: row.id ?? null,
     }

@@ -15,7 +15,7 @@ export const OWNER_BY_PREFIX = {
   XAG: 'Br. Andrew B. Gonzalez FSC',
   AG: 'Br. Andrew B. Gonzalez FSC',
   AB: 'Br. Augustine L. Boquer FSC, EdD',
-  FDR: 'Br. Francisco dela Rosa VI',
+  FDR: 'Br. Francisco dela Rosa VI FSC',
   IR: 'Br. Iñigo R. Riola, FSC EdD',
 }
 

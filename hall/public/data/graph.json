@@ -14,34 +14,66 @@
       "displayName": "Br. Rafael S. Donato FSC",
       "termStart": "1991",
       "termEnd": "1994",
-      "photo": "/assets/presidents/br-donato.jpg"
+      "photo": "/assets/catalog/presidents/br-donato.jpg",
+      "slug": "br-donato",
+      "nickname": "Rafe",
+      "biography": "Br. Rafael S. Donato, FSC, was born on October 12, 1937, in Vigan, Ilocos Sur, and became a De La Salle Brother in 1956. He went on to be the first Filipino president of La Salle Green Hills and La Salle College Bacolod (Abut-Tanaw, 2007). He was installed as the 17th president of De La Salle University on May 15, 1991 (DLSU-EAC Newsette, 1991) and turned over the post to Br. Andrew Gonzalez in a ceremony on May 14, 1994 (DLSU-Aguinaldo Newsette, 1994).",
+      "references": [
+        "Abut-Tanaw. (2007, January). Br. Rafael Donato FSC joins the Creator at 69. Abut-Tanaw, 33(1), 2.",
+        "DLSU-Aguinaldo Newsette. (1994, April-May). Bro. Rafe turns over post. DLSU-Aguinaldo Newsette, 2.",
+        "DLSU-EAC Newsette. (1991, May). Bro. Rafael installed as 17th DLSU president. The DLSU-EAC Newsette, 1(22), 1."
+      ]
     },
     {
       "id": "pres:br-gus",
       "type": "president",
-      "label": "Br. Gus Boquer FSC",
-      "displayName": "Br. Gus Boquer FSC",
-      "termStart": "1994",
-      "termEnd": "1999",
-      "photo": "/assets/presidents/br-gus.jpg"
+      "label": "Br. Augustine L. Boquer FSC, EdD",
+      "displayName": "Br. Augustine L. Boquer FSC, EdD",
+      "termStart": "2007",
+      "termEnd": "2022",
+      "photo": "/assets/catalog/presidents/br-gus.jpg",
+      "slug": "br-gus",
+      "nickname": "Gus",
+      "biography": "Br. Augustine L. Boquer, FSC, earned his bachelor's degree in education from DLSU-Manila in 1966 and his doctor of education from the University of St. La Salle in 1998, and he received an honorary doctorate from Saint Mary's University in Minnesota in 2006 (Newsette, 2007). He assumed the DLSU-D presidency on May 16, 2007, and was installed as the eighth president of DLSU-D and De La Salle-Health Sciences Campus on July 18, 2007 (Heraldo Filipino, 2007; Newsette, 2007).",
+      "references": [
+        "Heraldo Filipino. (2007, June-July). DLSU-D welcomes Bro. Gus. Heraldo Filipino, 22(1), 1.",
+        "Newsette. (2007, June 1-8). A Gus of wind: Br. Gus Boquer FSC assumes DLSU-D's lead post. De La Salle University-Dasmariñas Newsette, 17(1), 1, 6."
+      ]
     },
     {
       "id": "pres:br-andrew",
       "type": "president",
       "label": "Br. Andrew B. Gonzalez FSC",
       "displayName": "Br. Andrew B. Gonzalez FSC",
-      "termStart": "1978",
-      "termEnd": "1991",
-      "photo": "/assets/presidents/br-andrew.jpg"
+      "termStart": "1987",
+      "termEnd": "1991; 1994",
+      "photo": "/assets/catalog/presidents/br-andrew.jpg",
+      "slug": "br-andrew",
+      "nickname": "Andy",
+      "biography": "Br. Andrew Gonzalez, FSC, entered the Brothers' novitiate in Baguio in 1955 and later earned his Ph.D. in Linguistics at the University of California, Berkeley (Synergy, 2002). He served as De La Salle University president for 12 years from 1979 until 1991 (DLSU-EAC Newsette, 1991), was conferred the title of academician by the National Academy of Science and Technology by 1996 (Cuarto & Espiritu, 1996), and in 1998, while DLSU System president, was appointed DECS Secretary by President Estrada (Academics Update, 1998; Demisana, 1998).",
+      "references": [
+        "Academics Update. (1998, June). System prepares for new year; Bro. Andrew is the new DECS head. Academics Update, 1(2), 1.",
+        "Cuarto, V., & Espiritu, M. (1996, September). Highest academic honor conferred to Bro. Andrew. Heraldo Filipino, 11(2), 1.",
+        "Demisana, F. L. (1998, July). Br. Andrew accepts Sec post. Heraldo Filipino, 13(1), 1.",
+        "DLSU-EAC Newsette. (1991, January). Bro. Andrew ends his term. The DLSU-EAC Newsette, 1(18), 1.",
+        "Synergy. (2002, July). Brother Andrew Gonzalez, FSC. Synergy, 1(1), 8."
+      ]
     },
     {
       "id": "pres:br-rolly",
       "type": "president",
-      "label": "Br. Rolando V. Dizon FSC",
-      "displayName": "Br. Rolando V. Dizon FSC",
+      "label": "Br. Rolando R. Dizon FSC",
+      "displayName": "Br. Rolando R. Dizon FSC",
       "termStart": "1998",
       "termEnd": "2003",
-      "photo": "/assets/presidents/br-rolly.jpg"
+      "photo": "/assets/catalog/presidents/br-rolly.jpg",
+      "slug": "br-rolly",
+      "nickname": "Roly",
+      "biography": "Br. Rolando R. Dizon, FSC, earned his Doctor of Philosophy in International Development Education from Stanford University and served as president of La Salle Green Hills from 1979 to 1986 (DLSU-Dasmariñas Newsette, 1998). The Board of Trustees elected him President of the De La Salle University System on September 8, 1998, and he assumed office the same day (DLSU-Dasmariñas Newsette, 1998). In October 2002, as System President, he was installed as the 12th president of De La Salle-Araneta University (Synergy, 2002).",
+      "references": [
+        "DLSU-Dasmariñas Newsette. (1998, September 1-15). Bro. Dizon is new System prexy. DLSU-Dasmariñas Newsette, 9(7), 1.",
+        "Synergy. (2002, October). Investiture rites held. Synergy, 1(4), 4."
+      ]
     },
     {
       "id": "pres:br-armin",
@@ -49,44 +81,78 @@
       "label": "Br. Armin A. Luistro FSC",
       "displayName": "Br. Armin A. Luistro FSC",
       "termStart": "2004",
-      "termEnd": "2010",
-      "photo": "/assets/presidents/br-armin.jpg"
+      "termEnd": "2006",
+      "photo": "/assets/catalog/presidents/br-armin.jpg",
+      "slug": "br-armin",
+      "nickname": "BAL",
+      "biography": "Br. Armin A. Luistro, FSC, was formally installed as the 20th Brother President of the DLSU System on August 13, 2004. He had held office since April 1 of that year and was then its youngest president ever (De La Salle-Dasmariñas Newsette, 2004). In June 2020, Amnesty International Philippines named him a \"Distinguished Filipino Human Rights Defender\" through its Ignite Awards for Human Rights (Newsette, 2020).",
+      "references": [
+        "De La Salle-Dasmariñas Newsette. (2004, August 30-September 4). DLSU System instates new president. De La Salle-Dasmariñas Newsette, 14(14), 1.",
+        "Newsette. (2020, June). Br. Armin named \"Distinguished Filipino Human Rights Defender\" by Amnesty International. Newsette, 28(10), 6."
+      ]
     },
     {
       "id": "pres:dr-quebengco",
       "type": "president",
-      "label": "Dr. Carmelita R. Quebengco",
-      "displayName": "Dr. Carmelita R. Quebengco",
+      "label": "Dr. Carmelita I. Quebengco",
+      "displayName": "Dr. Carmelita I. Quebengco",
       "termStart": "2003",
       "termEnd": "2004",
-      "photo": "/assets/presidents/dr-quebengco.jpg"
+      "photo": "/assets/catalog/presidents/dr-quebengco.jpg",
+      "slug": "dr-quebengco",
+      "nickname": "Dr. Q",
+      "biography": "Dr. Carmelita I. Quebengco earned an EdD in Educational Management from DLSU-Manila and served as its Executive Vice President from 1995 to 2003 (Synergy, 2002a). She is recognized as the first lay and female Interim President of the DLSU System (Teehankee & Lazo, 2005) and served as System Officer-in-Charge in 2002 while the Brother President was on medical leave (Synergy, 2002b).",
+      "references": [
+        "Synergy. (2002a, July). Meet the DLSU System EVPs. Synergy, 1(1), 5.",
+        "Synergy. (2002b, August). Dr. Quebengco is System OIC. Synergy, 1(2), 13.",
+        "Teehankee, Y., & Lazo, G. (2005, June-July). [Feature article on Dr. Carmelita I. Quebengco]. Philippine Lasallian Famili, 7(1), 8-9."
+      ]
     },
     {
       "id": "pres:br-mawel",
       "type": "president",
-      "label": "Br. Geminiano M. Buenaventura FSC",
-      "displayName": "Br. Geminiano M. Buenaventura FSC",
-      "termStart": "2016",
-      "termEnd": "2019",
-      "photo": "/assets/presidents/br-mawel.jpg"
+      "label": "Br. Manuel R. Pajarillo FSC",
+      "displayName": "Br. Manuel R. Pajarillo FSC",
+      "termStart": "2006",
+      "termEnd": "2007",
+      "photo": "/assets/catalog/presidents/br-mawel.jpg",
+      "slug": "br-mawel",
+      "nickname": "Mawel",
+      "biography": "Br. Manuel R. Pajarillo, FSC, was born on May 5, 1960, in Malate, Manila, and earned his master's in theology and his doctorate in sacred theology at Katholieke Universiteit te Leuven in Belgium (Heraldo Filipino, 2006). He was installed as the seventh president of DLSU-D and De La Salle-Health Sciences Campus on June 28, 2006 (Heraldo Filipino, 2006; Newsette, 2006).",
+      "references": [
+        "Heraldo Filipino. (2006, June-July). The real deal on Br. Mawel Pajarillo. Heraldo Filipino, 21(1), 3.",
+        "Newsette. (2006, June). Br. Mawel vows to carry on with the Lasallian vision-mission. De La Salle-Dasmariñas Newsette, 16(1), 1, 4."
+      ]
     },
     {
       "id": "pres:br-sockie",
       "type": "president",
-      "label": "Br. Francisco \"Sockie\" dela Rosa VI FSC",
-      "displayName": "Br. Francisco \"Sockie\" dela Rosa VI FSC",
-      "termStart": "2019",
-      "termEnd": "2024",
-      "photo": "/assets/presidents/br-sockie.jpg"
+      "label": "Br. Francisco dela Rosa VI",
+      "displayName": "Br. Francisco dela Rosa VI",
+      "termStart": "2022",
+      "termEnd": "2025",
+      "photo": "/assets/catalog/presidents/br-sockie.jpg",
+      "slug": "br-sockie",
+      "nickname": "Sockie",
+      "biography": "Br. Francisco dela Rosa VI, FSC, fondly called Br. Sockie, is the ninth president of De La Salle University-Dasmariñas, and he moved up to the post from serving as Chancellor (Rotunda, 2024). As president, he makes pastoral visits to campus offices and departments, because he believes genuine communication and servant leadership build a strong sense of community (Rotunda, 2024).",
+      "references": [
+        "Rotunda. (2024, May). Sparks of hope: DLSU-D's transformation under Br. Sockie's vision. Rotunda, 6-7."
+      ]
     },
     {
       "id": "pres:br-inigo",
       "type": "president",
-      "label": "Br. Iñigo Riola FSC",
-      "displayName": "Br. Iñigo Riola FSC",
-      "termStart": "2024",
-      "termEnd": "present",
-      "photo": "/assets/presidents/br-inigo.jpg"
+      "label": "Br. Iñigo R. Riola, FSC EdD",
+      "displayName": "Br. Iñigo R. Riola, FSC EdD",
+      "termStart": "2025",
+      "termEnd": "Present",
+      "photo": "/assets/catalog/presidents/br-inigo.jpg",
+      "slug": "br-inigo",
+      "nickname": "BIR",
+      "biography": "Br. Iñigo R. Riola, FSC, made his first profession of vows as a De La Salle Brother on June 12, 2010, after about five years of journeying with the Brothers (Riola, 2010). The ceremony, held on Philippine Independence Day, also formally accepted 12 new postulants (Riola, 2010).",
+      "references": [
+        "Riola, I. R. (2010, July-September). Genuine freedom: Response of Br. Iñigo Riola FSC, first profession of vows, June 12, 2010. Philippine Lasallian Famili, 12(1), 44-45."
+      ]
     },
     {
       "id": "art:AG001",

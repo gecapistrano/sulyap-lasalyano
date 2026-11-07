@@ -6,6 +6,8 @@ const LIMITS = {
   service: 80,
   icon: 16,
   biography: 20000,
+  nickname: 80,
+  reference: 2000,
   title: 200,
   description: 20000,
   id_code: 32,
@@ -56,8 +58,13 @@ export function sanitizeCatalog(input) {
     id: requireId(row && row.id),
     name: clip(row && row.name, LIMITS.name).trim(),
     service: clip(row && row.service, LIMITS.service).trim(),
+    nickname: clip(row && row.nickname, LIMITS.nickname).trim(),
     icon: clip(row && row.icon, LIMITS.icon).trim() || '👤',
     biography: clip(row && row.biography, LIMITS.biography).trim(),
+    references: (Array.isArray(row && row.references) ? row.references : [])
+      .map((item) => clip(item, LIMITS.reference).trim())
+      .filter(Boolean)
+      .slice(0, 40),
     photo_url: localUrl(row && row.photo_url, IMAGE_URL, 'photo'),
   }))
   if (presidents.some((row) => !row.name)) throw new Error('President name is required')

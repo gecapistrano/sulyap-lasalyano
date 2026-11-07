@@ -288,6 +288,25 @@
   text-transform:uppercase;
   color:var(--accent);
 }
+.pres-refs{
+  margin:1.1rem 0 0;
+}
+.pres-refs-title{
+  margin:0 0 .55rem;
+  font-family:var(--font-display, "Cormorant Garamond", Georgia, serif);
+  font-size:1.05rem;
+  font-weight:600;
+  letter-spacing:.02em;
+}
+.pres-refs-list{
+  margin:0;
+  padding-left:1.2rem;
+  display:grid;
+  gap:.55rem;
+}
+.pres-refs-list li{
+  padding-left:.15rem;
+}
 .pres-prose{
   max-width:42rem;
   font-size:clamp(0.98rem, 2.4vw, 1.08rem);

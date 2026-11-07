@@ -7,9 +7,9 @@ import vm from 'vm';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const src = fs.readFileSync(path.join(dir, '02-i18n.js'), 'utf8');
 const start = src.indexOf('window.T = ');
-const end = src.indexOf(';\n\n  var LANGS');
+const end = src.indexOf('\n\n  var I18N_ENABLED');
 if (start < 0 || end < 0) throw new Error('Could not locate window.T block');
-const block = src.slice(start, end + 1);
+const block = src.slice(start, end) + ';';
 const sandbox = { window: {} };
 vm.runInNewContext(block, sandbox);
 const T = sandbox.window.T;
@@ -38,6 +38,7 @@ const must = [
   'pres.back',
   'pres.realName',
   'pres.history',
+  'pres.references',
   'pres.memories',
   'pres.memoriesEmpty',
   'pres.search',

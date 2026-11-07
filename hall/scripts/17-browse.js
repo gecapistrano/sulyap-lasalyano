@@ -2,7 +2,7 @@
  * Home marquee browse — live catalog presidents (same source as Scan / KG).
  * Falls back to the static HTML portraits when the catalog is unreachable.
  */
-import { slugifyPresident, shortPresidentLabel } from './catalog-graph.mjs?v=7'
+import { slugifyPresident, shortPresidentLabel } from './catalog-graph.mjs?v=8'
 import { loadCatalog } from './catalog-data.mjs?v=2'
 import { localizePresidentName } from './catalog-translate.mjs?v=3'
 

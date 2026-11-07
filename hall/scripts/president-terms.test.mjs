@@ -2,28 +2,37 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildCatalogGraph } from './catalog-graph.mjs'
+import { buildCatalogGraph, slugifyPresident } from './catalog-graph.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const catalog = JSON.parse(readFileSync(join(root, 'public/data/catalog.json'), 'utf8'))
 
 const TERMS = [
-  [/gonzalez|gonzales/i, '1978 - 1991'],
-  [/donato/i, '1991 - 1994'],
-  [/dizon/i, '1998 - 2003'],
-  [/quebengco/i, '2003 - 2004'],
-  [/luistro/i, '2004 - 2010'],
+  [/gonzalez|gonzales/i, '1987 - 1991; 1994 - 1998', 'Andy', 5],
+  [/donato/i, '1991 - 1994', 'Rafe', 3],
+  [/dizon/i, '1998 - 2003', 'Roly', 2],
+  [/quebengco/i, '2003 - 2004', 'Dr. Q', 3],
+  [/luistro/i, '2004 - 2006', 'BAL', 2],
+  [/pajarillo/i, '2006 - 2007', 'Mawel', 2],
+  [/boquer/i, '2007 - 2022', 'Gus', 2],
+  [/dela rosa/i, '2022 - 2025', 'Sockie', 1],
+  [/riola/i, '2025 - Present', 'BIR', 1],
 ]
 
-for (const [match, service] of TERMS) {
+assert.equal(catalog.presidents.length, 9)
+
+for (const [match, service, nickname, refs] of TERMS) {
   const row = catalog.presidents.find((p) => match.test(p.name))
   assert.ok(row, `catalog must include ${match}`)
   assert.equal(row.service, service, row.name)
+  assert.equal(row.nickname, nickname, row.name)
+  assert.equal((row.references || []).length, refs, row.name)
+  assert.ok(String(row.biography || '').trim(), `${row.name} biography`)
 }
 
-for (const row of catalog.presidents) {
-  assert.doesNotMatch(row.name, /,(?=\s*(?:FSC|Jr\.?)\b)/, row.name)
-}
+const francisco = catalog.presidents.find((p) => /dela rosa/i.test(p.name))
+assert.equal(francisco.name, 'Br. Francisco dela Rosa VI')
+assert.match(francisco.biography, /FSC/)
 
 const graph = buildCatalogGraph(catalog.presidents, [])
 const starts = graph.nodes
@@ -34,6 +43,19 @@ assert.deepEqual(
   [...starts].sort((a, b) => a - b),
   'timeline presidents must follow term-start order',
 )
-assert.equal(starts[0], 1978, 'earliest presidency on the timeline is 1978')
+assert.equal(starts[0], 1987, 'earliest presidency on the timeline is 1987')
+
+const slugs = catalog.presidents.map((row) => slugifyPresident(row.name)).sort()
+assert.deepEqual(slugs, [
+  'br-andrew',
+  'br-armin',
+  'br-donato',
+  'br-gus',
+  'br-inigo',
+  'br-mawel',
+  'br-rolly',
+  'br-sockie',
+  'dr-quebengco',
+])
 
 console.log('ok')

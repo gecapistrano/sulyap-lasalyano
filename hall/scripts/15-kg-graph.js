@@ -1,6 +1,6 @@
 /* Knowledge Graph — 3D constellation (orbit / pan / zoom / select / layouts). */
 import * as THREE from 'three';
-import { buildCatalogGraph } from './catalog-graph.mjs?v=7';
+import { buildCatalogGraph } from './catalog-graph.mjs?v=8';
 import { loadCatalog } from './catalog-data.mjs?v=2';
 import { createItemSheet } from './kg-item-sheet.js?v=29';
 import { catalogLightUrl, catalogModelSrc } from './catalog-models.js?v=9';

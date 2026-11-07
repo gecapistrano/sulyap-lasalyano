@@ -19,25 +19,40 @@ import {
     'br. rafael s. donato fsc': 'br-donato',
     'br. gus boquer, fsc': 'br-gus',
     'br. gus boquer fsc': 'br-gus',
+    'br. augustine l. boquer, fsc, edd': 'br-gus',
+    'br. augustine l. boquer fsc, edd': 'br-gus',
+    'br. augustine l. boquer fsc edd': 'br-gus',
     'br. andrew b. gonzalez, fsc': 'br-andrew',
     'br. andrew b. gonzalez fsc': 'br-andrew',
     'br. andrew b. gonzales, fsc': 'br-andrew',
     'br. andrew b. gonzales fsc': 'br-andrew',
     'br. rolando v. dizon, fsc': 'br-rolly',
     'br. rolando v. dizon fsc': 'br-rolly',
+    'br. rolando r. dizon, fsc': 'br-rolly',
+    'br. rolando r. dizon fsc': 'br-rolly',
     'br. armin a. luistro, fsc': 'br-armin',
     'br. armin a. luistro fsc': 'br-armin',
     'dr. carmelita r. quebengco': 'dr-quebengco',
+    'dr. carmelita i. quebengco': 'dr-quebengco',
     'br. geminiano m. buenaventura, fsc': 'br-mawel',
     'br. geminiano m. buenaventura fsc': 'br-mawel',
+    'br. manuel r. pajarillo, fsc': 'br-mawel',
+    'br. manuel r. pajarillo fsc': 'br-mawel',
     'br. francisco "sockie" dela rosa vi, fsc': 'br-sockie',
     'br. francisco "sockie" dela rosa vi fsc': 'br-sockie',
     'br. francisco sockie dela rosa vi, fsc': 'br-sockie',
     'br. francisco sockie dela rosa vi fsc': 'br-sockie',
+    'br. francisco dela rosa vi': 'br-sockie',
+    'br. francisco dela rosa vi, fsc': 'br-sockie',
+    'br. francisco dela rosa vi fsc': 'br-sockie',
     'br. iñigo riola, fsc': 'br-inigo',
     'br. iñigo riola fsc': 'br-inigo',
     'br. inigo riola, fsc': 'br-inigo',
-    'br. inigo riola fsc': 'br-inigo'
+    'br. inigo riola fsc': 'br-inigo',
+    'br. iñigo r. riola, fsc edd': 'br-inigo',
+    'br. iñigo r. riola fsc edd': 'br-inigo',
+    'br. inigo r. riola, fsc edd': 'br-inigo',
+    'br. inigo r. riola fsc edd': 'br-inigo'
   };
 
   /**
@@ -46,65 +61,65 @@ import {
    */
   var PRESIDENTS = {
     'br-inigo': {
-      display: 'Br. Inigo',
-      fullName: 'Br. Iñigo Riola FSC',
-      nickname: 'Inigo',
+      display: 'Br. Iñigo',
+      fullName: 'Br. Iñigo R. Riola, FSC EdD',
+      nickname: 'BIR',
       file: 'br-inigo.jpg',
-      years: '2024–present'
+      years: '2025–Present'
     },
     'br-andrew': {
       display: 'Br. Andrew',
       fullName: 'Br. Andrew B. Gonzalez FSC',
-      nickname: 'Andrew',
+      nickname: 'Andy',
       file: 'br-andrew.jpg',
-      years: '1978–1991'
+      years: '1987–1991; 1994–1998'
     },
     'br-armin': {
       display: 'Br. Armin',
       fullName: 'Br. Armin A. Luistro FSC',
-      nickname: 'Armin',
+      nickname: 'BAL',
       file: 'br-armin.jpg',
-      years: '2004–2010'
+      years: '2004–2006'
     },
     'br-donato': {
       display: 'Br. Donato',
       fullName: 'Br. Rafael S. Donato FSC',
-      nickname: 'Donato',
+      nickname: 'Rafe',
       file: 'br-donato.jpg',
       years: '1991–1994'
     },
     'br-gus': {
       display: 'Br. Gus',
-      fullName: 'Br. Gus Boquer FSC',
+      fullName: 'Br. Augustine L. Boquer FSC, EdD',
       nickname: 'Gus',
       file: 'br-gus.jpg',
-      years: '1994–1999'
+      years: '2007–2022'
     },
     'br-mawel': {
       display: 'Br. Mawel',
-      fullName: 'Br. Geminiano M. Buenaventura FSC',
+      fullName: 'Br. Manuel R. Pajarillo FSC',
       nickname: 'Mawel',
       file: 'br-mawel.jpg',
-      years: '2016–2019'
+      years: '2006–2007'
     },
     'br-rolly': {
-      display: 'Br. Rolly',
-      fullName: 'Br. Rolando V. Dizon FSC',
-      nickname: 'Rolly',
+      display: 'Br. Roly',
+      fullName: 'Br. Rolando R. Dizon FSC',
+      nickname: 'Roly',
       file: 'br-rolly.jpg',
       years: '1998–2003'
     },
     'br-sockie': {
       display: 'Br. Sockie',
-      fullName: 'Br. Francisco "Sockie" dela Rosa VI FSC',
+      fullName: 'Br. Francisco dela Rosa VI',
       nickname: 'Sockie',
       file: 'br-sockie.jpg',
-      years: '2019–2024'
+      years: '2022–2025'
     },
     'dr-quebengco': {
       display: 'Dr. Quebengco',
-      fullName: 'Dr. Carmelita R. Quebengco',
-      nickname: 'Quebengco',
+      fullName: 'Dr. Carmelita I. Quebengco',
+      nickname: 'Dr. Q',
       file: 'dr-quebengco.jpg',
       years: '2003–2004'
     }
@@ -1038,30 +1053,60 @@ import {
     return localizePresidentName(pres.fullName || pres.realName || pres.display);
   }
 
-  function paintHistory(bio) {
+  function paintReferences(list) {
+    var refs = Array.isArray(list) ? list.map(text).filter(Boolean) : [];
+    if (!refs.length) return null;
+    var wrap = document.createElement('div');
+    wrap.className = 'pres-refs';
+    var heading = document.createElement('h4');
+    heading.className = 'pres-refs-title';
+    heading.setAttribute('data-i', 'pres.references');
+    heading.textContent = t('pres.references', 'References');
+    var ol = document.createElement('ol');
+    ol.className = 'pres-refs-list';
+    for (var i = 0; i < refs.length; i += 1) {
+      var li = document.createElement('li');
+      li.textContent = refs[i];
+      ol.appendChild(li);
+    }
+    wrap.appendChild(heading);
+    wrap.appendChild(ol);
+    return wrap;
+  }
+
+  function paintHistory(bio, refs) {
     var el = document.getElementById('presHistory');
     if (!el) return;
     var source = text(bio);
     var placeholder =
       'A short biography and bibliography will appear here. [Placeholder pending curatorial research.]';
+    el.replaceChildren();
     if (!source || source === placeholder) {
       el.setAttribute('data-i', 'pres.bioSoon');
       el.textContent = t('pres.bioSoon', 'Biography coming soon.');
       return;
     }
     el.removeAttribute('data-i');
+    var body = document.createElement('p');
+    body.className = 'pres-info-body';
+    var refsNode = paintReferences(refs);
     var lang = currentLang();
     if (lang === 'en') {
-      el.textContent = source;
+      body.textContent = source;
+      el.appendChild(body);
+      if (refsNode) el.appendChild(refsNode);
       return;
     }
     var cached = cachedCatalogTranslation(source);
+    body.textContent = cached || source;
+    el.appendChild(body);
+    if (refsNode) el.appendChild(refsNode);
+    if (cached) return;
     var gen = (copyGen += 1);
-    el.textContent = cached || t('scan.translating', 'Translating…');
     translateCatalogText(source).then(function (out) {
       if (gen !== copyGen) return;
       if (currentLang() !== lang) return;
-      el.textContent = out || source;
+      body.textContent = out || source;
     });
   }
 
@@ -1314,9 +1359,8 @@ import {
     currentId = id;
     currentPresident = pres;
     currentArtifacts = artifacts || [];
-    setText('presRealName', headingName(pres));
     setText('presNickname', pres.nickname);
-    paintHistory(pres.biography);
+    paintHistory(pres.biography, pres.references);
     updateNavChrome();
     if (!firstPaint) playSlide(dir);
 
@@ -1365,18 +1409,22 @@ import {
         photo: photoUrl(fallback.file),
         realName: fallback.fullName || '',
         biography: '',
+        references: [],
         catalogId: null
       };
     }
     return {
       display: fallback.display,
       fullName: text(row.name) || fallback.fullName || fallback.display,
-      nickname: fallback.nickname || '',
+      nickname: text(row.nickname) || fallback.nickname || '',
       file: fallback.file,
       years: text(row.service) || fallback.years,
       photo: (text(row.photo_url).charAt(0) === '/' ? text(row.photo_url) : '') || photoUrl(fallback.file),
       realName: text(row.name) || fallback.fullName || '',
       biography: text(row.biography),
+      references: Array.isArray(row.references)
+        ? row.references.map(text).filter(Boolean)
+        : [],
       catalogId: row.id
     };
   }
@@ -1488,9 +1536,8 @@ import {
       if (!currentPresident) return;
       var display = document.getElementById('presDisplay');
       if (display) display.textContent = headingName(currentPresident);
-      setText('presRealName', headingName(currentPresident));
       setText('presNickname', currentPresident.nickname);
-      paintHistory(currentPresident.biography);
+      paintHistory(currentPresident.biography, currentPresident.references);
       itemTiles.forEach(translateItemTile);
       var empty = document.getElementById('presEmpty');
       if (empty && !empty.hidden) {

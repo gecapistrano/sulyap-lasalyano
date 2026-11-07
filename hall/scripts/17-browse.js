@@ -3,8 +3,8 @@
  * Falls back to the static HTML portraits when the catalog is unreachable.
  */
 import { slugifyPresident, shortPresidentLabel } from './catalog-graph.mjs?v=8'
-import { loadCatalog } from './catalog-data.mjs?v=2'
-import { localizePresidentName } from './catalog-translate.mjs?v=4'
+import { loadCatalog } from './catalog-data.mjs?v=5'
+import { localizePresidentName } from './catalog-translate.mjs?v=6'
 
 const PHOTO_V = '3'
 /** Hall portraits on disk. Catalog rows without a photo stay off the marquee. */

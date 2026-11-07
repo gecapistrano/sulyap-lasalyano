@@ -4,13 +4,13 @@
  */
 import { createModelStage, prefetchCatalogModel } from './scan/model-stage.js?v=26'
 import { catalogModelSrc } from './catalog-models.js?v=9'
-import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=13'
+import { relatedGroups, paintOwnerYear, renderRelatedSection } from './related-panel.js?v=14'
 import { previousView, recordView } from './kg-item-nav.mjs?v=1'
 import {
   cachedCatalogTranslation,
   localizePresidentName,
   translateCatalogFields,
-} from './catalog-translate.mjs?v=4'
+} from './catalog-translate.mjs?v=6'
 
 export function createItemSheet(opts) {
   var t = opts.t || function (_k, fallback) { return fallback; };

@@ -4,7 +4,7 @@
  */
 import { presidentPortraitSrc as hallPortraitSrc, shortPresidentLabel } from './catalog-graph.mjs?v=8'
 import { catalogModelSrc, hasVendoredCatalogModel } from './catalog-models.js?v=9'
-import { localizePresidentName } from './catalog-translate.mjs?v=4'
+import { localizePresidentName } from './catalog-translate.mjs?v=6'
 
 export const RELATED_LIMIT = 3
 

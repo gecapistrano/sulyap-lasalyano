@@ -81,7 +81,7 @@ export function localizePresidentName(name) {
   const s = String(name || '').trim()
   if (!s) return s
   const rules = {
-    es: [[/^Br\.\s+/i, 'Hermano '], [/^Brother\s+/i, 'Hermano ']],
+    es: [[/^Hno\.?\s+/i, 'Hermano '], [/^Br\.\s+/i, 'Hermano '], [/^Brother\s+/i, 'Hermano ']],
     fr: [[/^Br\.\s+/i, 'F. '], [/^Brother\s+/i, 'Frère ']],
     fil: [[/^Brother\s+/i, 'Kapatid na ']],
     zh: [[/^Br\.\s+/i, '修士 '], [/^Brother\s+/i, '修士 '], [/^Dr\.\s+/i, '博士 ']],
@@ -103,7 +103,7 @@ export function presidentBioTranslation(source, lang) {
   const target = TRANSLATE_LANG[ui] || ui
   if (target === 'en') return text
   const bag = baked[target]
-  const hit = bag && typeof bag[source] === 'string' ? sanitizeTranslation(source, bag[source]) : ''
+  const hit = bag && typeof bag[text] === 'string' ? sanitizeTranslation(text, bag[text]) : ''
   return hit || ''
 }
 

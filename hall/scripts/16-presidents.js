@@ -111,7 +111,7 @@ import {
     },
     'br-sockie': {
       display: 'Br. Sockie',
-      fullName: 'Br. Francisco dela Rosa VI',
+      fullName: 'Br. Francisco dela Rosa VI FSC',
       nickname: 'Sockie',
       file: 'br-sockie.jpg',
       years: '2022–2025'

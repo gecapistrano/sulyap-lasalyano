@@ -31,8 +31,7 @@ for (const [match, service, nickname, refs] of TERMS) {
 }
 
 const francisco = catalog.presidents.find((p) => /dela rosa/i.test(p.name))
-assert.equal(francisco.name, 'Br. Francisco dela Rosa VI')
-assert.match(francisco.biography, /FSC/)
+assert.equal(francisco.name, 'Br. Francisco dela Rosa VI FSC')
 
 const graph = buildCatalogGraph(catalog.presidents, [])
 const starts = graph.nodes

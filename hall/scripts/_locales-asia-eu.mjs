@@ -454,6 +454,7 @@ export function buildRest(locale) {
     'settings.reset': '重置设置',
     'settings.stopReading': '停止朗读',
     'settings.voiceMissing': '未安装匹配此语言的语音。',
+    'settings.voiceFallback': '未安装匹配此语言的语音；正在使用其他语音。',
     'settings.language': '语言',
     'settings.lang.en': '英语',
     'settings.lang.fil': '菲律宾语',

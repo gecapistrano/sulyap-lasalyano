@@ -16,7 +16,11 @@ assert.match(themeSrc, /function voicesList/)
 assert.match(themeSrc, /voiceschanged/)
 assert.match(themeSrc, /clearVoiceWait/)
 assert.match(themeSrc, /voiceMissingSticky/)
-assert.match(themeSrc, /u\.lang = prefer/)
+assert.match(themeSrc, /showVoiceFallback/)
+assert.match(themeSrc, /settings\.voiceFallback/)
+assert.match(themeSrc, /u\.lang = voice\.lang/)
+assert.match(themeSrc, /langVoice/)
+assert.match(themeSrc, /voices\[i\]\.default/)
 assert.match(themeSrc, /normalized:\s*true/)
 assert.match(themeSrc, /\\bHno\\\.\?/)
 assert.match(themeSrc, /Hermano/)
@@ -138,24 +142,40 @@ assert.equal(uttered.length, frozen, 'stale callbacks must not continue after ca
 uttered = []
 let voices = []
 let missingShown = []
+let fallbackShown = []
 let delayedResumed = false
 let statusHiddenWhileMissing = false
 let voiceMissingSticky = false
+let stopVisible = false
 function pickVoice(preferred, strict) {
-  const keys = [String(preferred || '').toLowerCase(), String(preferred || '').toLowerCase().split('-')[0]]
-  const hit = voices.find((v) => keys.some((k) => String(v.lang || '').toLowerCase().indexOf(k) === 0))
+  const prefer = String(preferred || '').toLowerCase().replace('_', '-')
+  const keys = [prefer, prefer.split('-')[0]]
+  if (prefer.indexOf('fil') === 0 || prefer.indexOf('tl') === 0) {
+    keys.push('fil-ph', 'fil', 'tl-ph', 'tl')
+  }
+  const hit = voices.find((v) => {
+    const vl = String(v.lang || '').toLowerCase().replace('_', '-')
+    return keys.some((k) => k && (vl === k || vl.indexOf(k + '-') === 0))
+  })
   if (hit) return hit
-  return strict ? null : voices[0] || null
+  if (strict) return null
+  const def = voices.find((v) => v.default)
+  if (def) return def
+  return voices.find((v) => String(v.lang || '').toLowerCase().indexOf('en') === 0) || voices[0] || null
 }
 function showVoiceMissing(lang) {
   missingShown.push(lang)
+  voiceMissingSticky = true
+}
+function showVoiceFallback(lang) {
+  fallbackShown.push(lang)
   voiceMissingSticky = true
 }
 function hideVoiceStatus() {
   if (voiceMissingSticky) return
   statusHiddenWhileMissing = true
 }
-function speakNextStrict(watch) {
+function speakNextWithFallback(watch) {
   if (watch !== speakWatch) return
   if (!queue.length) return
   if (!voices.length) {
@@ -163,22 +183,35 @@ function speakNextStrict(watch) {
     return
   }
   const chunk = queue.shift()
-  const voice = pickVoice(chunk.lang, true)
-  if (!voice) {
-    showVoiceMissing(chunk.lang)
-    speakNextStrict(watch)
+  const prefer = chunk.lang
+  const langVoice = prefer ? pickVoice(prefer, true) : null
+  const voice = langVoice || pickVoice(prefer, false)
+  if (prefer && !langVoice && voice) {
+    if (!voiceMissingSticky) showVoiceFallback(prefer)
+  } else if (!prefer || langVoice) {
+    hideVoiceStatus()
+  }
+  if (prefer && !voice) {
+    showVoiceMissing(prefer)
+    stopVisible = queue.length > 0
+    speakNextWithFallback(watch)
     return
   }
-  hideVoiceStatus()
-  uttered.push({ text: chunk.text, lang: chunk.lang, voice: voice.lang })
-  speakNextStrict(watch)
+  stopVisible = true
+  uttered.push({
+    text: chunk.text,
+    requestLang: prefer,
+    lang: voice.lang,
+    voice: voice.lang,
+  })
+  speakNextWithFallback(watch)
 }
 function onVoicesChanged(watch) {
   if (watch !== speakWatch) return
   if (!voices.length) return
   if (queue.length) {
     delayedResumed = true
-    speakNextStrict(speakWatch)
+    speakNextWithFallback(speakWatch)
   }
 }
 
@@ -189,13 +222,18 @@ queue = [
   { text: 'Bio.', lang: 'es-ES' },
   { text: 'Ref one', lang: 'en-US' },
 ]
-speakNextStrict(speakWatch)
+speakNextWithFallback(speakWatch)
 assert.equal(uttered.length, 0, 'must wait when voices are still loading')
 assert.equal(missingShown.length, 0, 'empty voice list is not a missing-language notice')
+assert.equal(fallbackShown.length, 0)
 voices = [{ lang: 'es-ES' }, { lang: 'en-US' }]
 onVoicesChanged(waitWatch)
 assert.equal(delayedResumed, true)
 assert.equal(uttered.length, 3)
+assert.deepEqual(
+  uttered.map((u) => u.requestLang),
+  ['es-ES', 'es-ES', 'en-US'],
+)
 assert.deepEqual(
   uttered.map((u) => u.lang),
   ['es-ES', 'es-ES', 'en-US'],
@@ -211,19 +249,54 @@ assert.equal(delayedResumed, false, 'cancelled readings must not resume on later
 assert.equal(queue.length, 1)
 
 speakWatch += 1
-queue = [{ text: 'Impormasyon', lang: 'fil-PH' }, { text: 'Ref', lang: 'en-US' }]
+queue = [
+  { text: 'Buong pangalan', lang: 'fil-PH' },
+  { text: 'Palayaw Nick', lang: 'fil-PH' },
+  { text: 'Impormasyon', lang: 'fil-PH' },
+  { text: 'Unang pangungusap.', lang: 'fil-PH' },
+  { text: 'Mga Sanggunian', lang: 'fil-PH' },
+  { text: 'Ref', lang: 'en-US' },
+]
 uttered = []
 missingShown = []
+fallbackShown = []
 statusHiddenWhileMissing = false
 voiceMissingSticky = false
-voices = [{ lang: 'en-US' }]
-speakNextStrict(speakWatch)
-assert.deepEqual(missingShown, ['fil-PH'])
-assert.equal(statusHiddenWhileMissing, false, 'English refs must not clear missing-language notice')
+stopVisible = false
+voices = [{ lang: 'en-US', default: true }]
+speakNextWithFallback(speakWatch)
+assert.deepEqual(fallbackShown, ['fil-PH'])
+assert.deepEqual(missingShown, [])
+assert.equal(statusHiddenWhileMissing, false, 'fallback note must stay while English refs play')
+assert.equal(stopVisible, true, 'Stop must remain available during fallback')
 assert.deepEqual(
   uttered.map((u) => u.text),
-  ['Ref'],
+  ['Buong pangalan', 'Palayaw Nick', 'Impormasyon', 'Unang pangungusap.', 'Mga Sanggunian', 'Ref'],
 )
+assert.ok(uttered.every((u) => u.lang === 'en-US'))
+
+speakWatch += 1
+queue = [{ text: 'Impormasyon', lang: 'fil-PH' }, { text: 'Ref', lang: 'en-US' }]
+uttered = []
+fallbackShown = []
+missingShown = []
+voiceMissingSticky = false
+voices = [{ lang: 'fil-PH' }, { lang: 'en-US', default: true }]
+speakNextWithFallback(speakWatch)
+assert.deepEqual(fallbackShown, [])
+assert.deepEqual(missingShown, [])
+assert.equal(uttered[0].lang, 'fil-PH')
+assert.equal(uttered[0].voice, 'fil-PH')
+assert.equal(uttered[1].lang, 'en-US')
+
+speakWatch += 1
+queue = [{ text: 'Impormasyon', lang: 'fil-PH' }]
+uttered = []
+fallbackShown = []
+voices = [{ lang: 'tl-PH' }, { lang: 'en-US' }]
+speakNextWithFallback(speakWatch)
+assert.deepEqual(fallbackShown, [])
+assert.equal(uttered[0].lang, 'tl-PH')
 
 speakWatch += 1
 queue = []

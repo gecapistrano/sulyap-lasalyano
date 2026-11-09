@@ -168,6 +168,11 @@
     var hit = best(matched, true) || best(matched, false);
     if(hit) return hit;
     if(strict) return null;
+    var i, def = null;
+    for(i = 0; i < voices.length; i++){
+      if(voices[i] && voices[i].default){ def = voices[i]; break; }
+    }
+    if(def) return def;
     return best(voices.filter(function(v){ return String(v.lang || '').toLowerCase().indexOf('en') === 0; }), true)
       || best(voices.filter(function(v){ return String(v.lang || '').toLowerCase().indexOf('en') === 0; }), false)
       || best(voices, true)
@@ -261,6 +266,15 @@
     ensureVoiceStatus();
     if(!voiceStatusEl) return;
     var msg = t('settings.voiceMissing', 'No matching voice is installed for this language.');
+    voiceStatusEl.textContent = msg + (lang ? ' (' + lang + ')' : '');
+    voiceStatusEl.hidden = false;
+    voiceMissingSticky = true;
+  }
+
+  function showVoiceFallback(lang){
+    ensureVoiceStatus();
+    if(!voiceStatusEl) return;
+    var msg = t('settings.voiceFallback', 'No matching voice is installed for this language; using another voice.');
     voiceStatusEl.textContent = msg + (lang ? ' (' + lang + ')' : '');
     voiceStatusEl.hidden = false;
     voiceMissingSticky = true;
@@ -400,20 +414,28 @@
       speakNext(watch);
       return;
     }
-    var strict = !!prefer;
-    var voice = pickVoice(prefer, strict);
-    if(strict && !voice){
+    var langVoice = prefer ? pickVoice(prefer, true) : null;
+    var voice = langVoice || pickVoice(prefer, false);
+    if(prefer && !langVoice && voice){
+      if(!voiceMissingSticky) showVoiceFallback(prefer);
+    }else if(!prefer || langVoice){
+      hideVoiceStatus();
+    }
+    if(prefer && !voice){
       showVoiceMissing(prefer);
       ensureStopBtn();
       if(stopBtn && speakQueue.length) stopBtn.hidden = false;
       speakNext(watch);
       return;
     }
-    hideVoiceStatus();
     var u = new SpeechSynthesisUtterance(raw);
     u.rate = voiceRateNum();
-    u.lang = prefer || (voice && voice.lang) || document.documentElement.lang || 'en';
-    if(voice) u.voice = voice;
+    if(voice){
+      u.voice = voice;
+      u.lang = voice.lang || prefer || document.documentElement.lang || 'en';
+    }else{
+      u.lang = prefer || document.documentElement.lang || 'en';
+    }
     u.onend = function(){
       if(watch !== speakWatch || utterance !== u) return;
       utterance = null;

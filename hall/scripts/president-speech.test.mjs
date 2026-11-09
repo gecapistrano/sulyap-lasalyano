@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { setTimeout as delay } from 'node:timers/promises'
 
 const hall = join(dirname(fileURLToPath(import.meta.url)), '..')
 const themeSrc = readFileSync(join(hall, 'scripts/06-theme.js'), 'utf8')
@@ -10,6 +11,7 @@ const presidentsSrc = readFileSync(join(hall, 'scripts/16-presidents.js'), 'utf8
 assert.match(themeSrc, /speakQueue/)
 assert.match(themeSrc, /function speakChunks/)
 assert.match(themeSrc, /function speakNext/)
+assert.match(themeSrc, /function buildPresidentSpeakChunks/)
 assert.match(themeSrc, /speakWatch \+= 1/)
 assert.match(themeSrc, /function waitForVoices/)
 assert.match(themeSrc, /function voicesList/)
@@ -20,6 +22,7 @@ assert.match(themeSrc, /showVoiceFallback/)
 assert.match(themeSrc, /settings\.voiceFallback/)
 assert.match(themeSrc, /u\.lang = voice\.lang/)
 assert.match(themeSrc, /langVoice/)
+assert.match(themeSrc, /forceFallback/)
 assert.match(themeSrc, /voices\[i\]\.default/)
 assert.match(themeSrc, /normalized:\s*true/)
 assert.match(themeSrc, /\\bHno\\\.\?/)
@@ -38,6 +41,7 @@ assert.match(themeSrc, /zh-CN/)
 assert.match(themeSrc, /window\.slSpeakArtifact\s*=\s*speakArtifact/)
 assert.match(themeSrc, /window\.slSpeakStop\s*=\s*stopSpeak/)
 assert.match(themeSrc, /function speakArtifact\(title,\s*desc\)/)
+assert.doesNotMatch(themeSrc, /speakQueue = \[\];\s*utterance = null;\s*hideSpeakChrome\(\);\s*showVoiceMissing/)
 assert.match(presidentsSrc, /references:\s*refs/)
 assert.match(presidentsSrc, /historyHeading/)
 assert.match(presidentsSrc, /presidentBioTranslation/)
@@ -55,6 +59,12 @@ assert.match(
 const normalize = extractFn(themeSrc, 'speakNormalize')
 const split = extractFn(themeSrc, 'splitSpeakSentences')
 const speechLangTag = extractFn(themeSrc, 'speechLangTag')
+const buildPresidentSpeakChunks = extractFn(themeSrc, 'buildPresidentSpeakChunks', {
+  speechLangTag,
+  splitSpeakSentences: split,
+  speakNormalize: normalize,
+  window: { pmLang: () => 'en' },
+})
 
 assert.equal(speechLangTag('fil'), 'fil-PH')
 assert.equal(speechLangTag('tl'), 'fil-PH')
@@ -96,6 +106,83 @@ for (const row of catalog.presidents) {
 
 const gonzalez = catalog.presidents.find((p) => /Gonzalez/i.test(p.name))
 assert.equal(gonzalez.references.length, 5)
+
+const langCases = [
+  {
+    lang: 'en',
+    tag: 'en-US',
+    nick: 'Nickname Andy',
+    years: 'Years of presidency 1987-1991; 1994-1998',
+    info: 'Information',
+    refsHeading: 'References',
+  },
+  {
+    lang: 'fil',
+    tag: 'fil-PH',
+    nick: 'Palayaw Andy',
+    years: 'Mga Taon ng Pagkapangulo 1987-1991; 1994-1998',
+    info: 'Impormasyon',
+    refsHeading: 'Mga Sanggunian',
+  },
+  {
+    lang: 'es',
+    tag: 'es-ES',
+    nick: 'Apodo Andy',
+    years: 'Años de presidencia 1987-1991; 1994-1998',
+    info: 'Información',
+    refsHeading: 'Referencias',
+  },
+  {
+    lang: 'zh',
+    tag: 'zh-CN',
+    nick: '昵称 Andy',
+    years: '校长任期 1987-1991; 1994-1998',
+    info: '简介',
+    refsHeading: '参考文献',
+  },
+]
+
+for (const L of langCases) {
+  const chunks = buildPresidentSpeakChunks({
+    name: 'Br. Andrew B. Gonzalez FSC',
+    nickname: L.nick,
+    years: L.years,
+    historyHeading: L.info,
+    bio: 'First sentence. Second sentence.',
+    referencesHeading: L.refsHeading,
+    references: gonzalez.references,
+    lang: L.lang,
+  })
+  const texts = chunks.map((c) => c.text)
+  const nameSpoken = normalize('Br. Andrew B. Gonzalez FSC', L.tag)
+  assert.equal(texts[0], nameSpoken, L.lang + ' name first')
+  assert.equal(texts[1], L.nick, L.lang + ' nickname second')
+  assert.equal(texts[2], L.years, L.lang + ' years third')
+  assert.equal(texts[3], L.info, L.lang + ' information heading fourth')
+  assert.ok(texts.includes('First sentence.'), L.lang + ' bio sentences')
+  assert.ok(texts.includes('Second sentence.'), L.lang + ' bio sentences')
+  const infoAt = texts.indexOf(L.info)
+  const firstBioAt = texts.indexOf('First sentence.')
+  const secondBioAt = texts.indexOf('Second sentence.')
+  const refsAt = texts.indexOf(L.refsHeading)
+  assert.ok(infoAt === 3, L.lang + ' information heading position')
+  assert.ok(firstBioAt > infoAt && secondBioAt === firstBioAt + 1, L.lang + ' bio after information')
+  assert.ok(refsAt === secondBioAt + 1, L.lang + ' references after information body')
+  assert.ok(refsAt + 1 < texts.length, L.lang + ' has reference lines')
+  const joinedRefs = texts.slice(refsAt + 1).join(' ')
+  for (const ref of gonzalez.references) {
+    const needle = normalize(ref, 'en-US').replace(/\s+/g, ' ').trim()
+    assert.ok(joinedRefs.includes(needle.split('.')[0]), L.lang + ' keeps reference content in order')
+  }
+  assert.ok(
+    chunks.slice(0, refsAt + 1).every((c) => c.lang === L.tag),
+    L.lang + ' UI chunks use selected language tag',
+  )
+  assert.ok(
+    chunks.slice(refsAt + 1).every((c) => c.lang === 'en-US'),
+    L.lang + ' reference lines stay English',
+  )
+}
 
 let speakWatch = 0
 let queue = []
@@ -147,12 +234,15 @@ let delayedResumed = false
 let statusHiddenWhileMissing = false
 let voiceMissingSticky = false
 let stopVisible = false
+let skipped = []
 function pickVoice(preferred, strict) {
   const prefer = String(preferred || '').toLowerCase().replace('_', '-')
   const keys = [prefer, prefer.split('-')[0]]
   if (prefer.indexOf('fil') === 0 || prefer.indexOf('tl') === 0) {
     keys.push('fil-ph', 'fil', 'tl-ph', 'tl')
   }
+  if (prefer.indexOf('es') === 0) keys.push('es-es', 'es')
+  if (prefer.indexOf('zh') === 0) keys.push('zh-cn', 'zh')
   const hit = voices.find((v) => {
     const vl = String(v.lang || '').toLowerCase().replace('_', '-')
     return keys.some((k) => k && (vl === k || vl.indexOf(k + '-') === 0))
@@ -175,7 +265,7 @@ function hideVoiceStatus() {
   if (voiceMissingSticky) return
   statusHiddenWhileMissing = true
 }
-function speakNextWithFallback(watch) {
+function speakNextWithFallback(watch, opts = {}) {
   if (watch !== speakWatch) return
   if (!queue.length) return
   if (!voices.length) {
@@ -184,7 +274,8 @@ function speakNextWithFallback(watch) {
   }
   const chunk = queue.shift()
   const prefer = chunk.lang
-  const langVoice = prefer ? pickVoice(prefer, true) : null
+  const forceFallback = !!chunk.forceFallback
+  const langVoice = (!forceFallback && prefer) ? pickVoice(prefer, true) : null
   const voice = langVoice || pickVoice(prefer, false)
   if (prefer && !langVoice && voice) {
     if (!voiceMissingSticky) showVoiceFallback(prefer)
@@ -192,19 +283,28 @@ function speakNextWithFallback(watch) {
     hideVoiceStatus()
   }
   if (prefer && !voice) {
-    showVoiceMissing(prefer)
-    stopVisible = queue.length > 0
-    speakNextWithFallback(watch)
+    if (!voiceMissingSticky) showVoiceFallback(prefer)
+    // never skip — speak with browser default lang tag
+  }
+  if (opts.failLangs && opts.failLangs.includes(prefer) && !forceFallback) {
+    skipped.push(chunk.text)
+    queue.unshift({
+      text: chunk.text,
+      lang: prefer,
+      forceFallback: true,
+      retried: true,
+    })
+    speakNextWithFallback(watch, opts)
     return
   }
   stopVisible = true
   uttered.push({
     text: chunk.text,
     requestLang: prefer,
-    lang: voice.lang,
-    voice: voice.lang,
+    lang: (voice && voice.lang) || 'en-US',
+    voice: voice && voice.lang,
   })
-  speakNextWithFallback(watch)
+  speakNextWithFallback(watch, opts)
 }
 function onVoicesChanged(watch) {
   if (watch !== speakWatch) return
@@ -238,6 +338,7 @@ assert.deepEqual(
   uttered.map((u) => u.lang),
   ['es-ES', 'es-ES', 'en-US'],
 )
+assert.equal(uttered[0].text, 'Nombre', 'late voices must start at item 1')
 
 speakWatch += 1
 const cancelledWatch = speakWatch - 1
@@ -247,6 +348,61 @@ delayedResumed = false
 onVoicesChanged(cancelledWatch)
 assert.equal(delayedResumed, false, 'cancelled readings must not resume on later voiceschanged')
 assert.equal(queue.length, 1)
+
+for (const L of langCases) {
+  const presidentQueue = buildPresidentSpeakChunks({
+    name: 'Br. Andrew B. Gonzalez FSC',
+    nickname: L.nick,
+    years: L.years,
+    historyHeading: L.info,
+    bio: 'Talambuhay isa.',
+    referencesHeading: L.refsHeading,
+    references: ['Ref A', 'Ref B'],
+    lang: L.lang,
+  })
+
+  speakWatch += 1
+  queue = presidentQueue.map((c) => ({ ...c }))
+  uttered = []
+  missingShown = []
+  fallbackShown = []
+  statusHiddenWhileMissing = false
+  voiceMissingSticky = false
+  stopVisible = false
+  voices = [{ lang: 'en-US', default: true }]
+  speakNextWithFallback(speakWatch)
+  assert.equal(uttered[0].text, normalize('Br. Andrew B. Gonzalez FSC', L.tag), L.lang + ' order without installed voice')
+  assert.equal(uttered[1].text, L.nick)
+  assert.equal(uttered[2].text, L.years)
+  assert.equal(uttered[3].text, L.info)
+  assert.equal(uttered[4].text, 'Talambuhay isa.')
+  assert.equal(uttered[5].text, L.refsHeading)
+  assert.deepEqual(uttered.slice(6).map((u) => u.text), ['Ref A', 'Ref B'])
+  if (L.lang === 'en') {
+    assert.deepEqual(fallbackShown, [])
+  } else {
+    assert.deepEqual(fallbackShown, [L.tag])
+    assert.equal(statusHiddenWhileMissing, false, L.lang + ' fallback note stays')
+  }
+  assert.equal(stopVisible, true, L.lang + ' Stop remains')
+
+  speakWatch += 1
+  queue = presidentQueue.map((c) => ({ ...c }))
+  uttered = []
+  fallbackShown = []
+  missingShown = []
+  voiceMissingSticky = false
+  voices = [{ lang: L.tag }, { lang: 'en-US', default: true }]
+  speakNextWithFallback(speakWatch)
+  assert.deepEqual(fallbackShown, [])
+  assert.equal(uttered[0].lang, L.tag)
+  assert.equal(uttered[uttered.length - 1].lang, 'en-US')
+  assert.deepEqual(
+    uttered.map((u) => u.text),
+    presidentQueue.map((c) => c.text),
+    L.lang + ' order with installed voice',
+  )
+}
 
 speakWatch += 1
 queue = [
@@ -258,36 +414,16 @@ queue = [
   { text: 'Ref', lang: 'en-US' },
 ]
 uttered = []
-missingShown = []
+skipped = []
 fallbackShown = []
-statusHiddenWhileMissing = false
-voiceMissingSticky = false
-stopVisible = false
-voices = [{ lang: 'en-US', default: true }]
-speakNextWithFallback(speakWatch)
-assert.deepEqual(fallbackShown, ['fil-PH'])
-assert.deepEqual(missingShown, [])
-assert.equal(statusHiddenWhileMissing, false, 'fallback note must stay while English refs play')
-assert.equal(stopVisible, true, 'Stop must remain available during fallback')
+voices = [{ lang: 'fil-PH' }, { lang: 'en-US', default: true }]
+speakNextWithFallback(speakWatch, { failLangs: ['fil-PH'] })
 assert.deepEqual(
   uttered.map((u) => u.text),
   ['Buong pangalan', 'Palayaw Nick', 'Impormasyon', 'Unang pangungusap.', 'Mga Sanggunian', 'Ref'],
+  'failed preferred voice must retry with fallback instead of jumping to references',
 )
-assert.ok(uttered.every((u) => u.lang === 'en-US'))
-
-speakWatch += 1
-queue = [{ text: 'Impormasyon', lang: 'fil-PH' }, { text: 'Ref', lang: 'en-US' }]
-uttered = []
-fallbackShown = []
-missingShown = []
-voiceMissingSticky = false
-voices = [{ lang: 'fil-PH' }, { lang: 'en-US', default: true }]
-speakNextWithFallback(speakWatch)
-assert.deepEqual(fallbackShown, [])
-assert.deepEqual(missingShown, [])
-assert.equal(uttered[0].lang, 'fil-PH')
-assert.equal(uttered[0].voice, 'fil-PH')
-assert.equal(uttered[1].lang, 'en-US')
+assert.ok(skipped.length >= 1)
 
 speakWatch += 1
 queue = [{ text: 'Impormasyon', lang: 'fil-PH' }]
@@ -314,10 +450,38 @@ assert.deepEqual(
   [restartLang, restartLang, restartLang, restartLang, 'en-US'],
 )
 assert.match(themeSrc, /speakNormalize\(s,\s*tag\)|speakNormalize\(text,\s*prefer\)/)
+assert.match(themeSrc, /setTimeout\(function\(\)\{\s*if\(watch !== speakWatch\) return;\s*speakNext\(watch\);/)
+
+speakWatch += 1
+const lateWatch = speakWatch
+queue = buildPresidentSpeakChunks({
+  name: 'Nombre',
+  nickname: 'Apodo X',
+  years: 'Años 2000',
+  historyHeading: 'Información',
+  bio: 'Bio.',
+  referencesHeading: 'Referencias',
+  references: ['Ref'],
+  lang: 'es',
+})
+uttered = []
+voices = []
+speakNextWithFallback(lateWatch)
+assert.equal(uttered.length, 0)
+await delay(10)
+voices = [{ lang: 'en-US', default: true }]
+onVoicesChanged(lateWatch)
+assert.equal(uttered[0].text, 'Nombre')
+assert.equal(uttered[1].text, 'Apodo X')
+assert.equal(uttered[2].text, 'Años 2000')
+assert.equal(uttered[3].text, 'Información')
+assert.equal(uttered[4].text, 'Bio.')
+assert.equal(uttered[5].text, 'Referencias')
+assert.equal(uttered[6].text, 'Ref')
 
 console.log('ok')
 
-function extractFn(src, name) {
+function extractFn(src, name, scope = {}) {
   const re = new RegExp(`function ${name}\\([^)]*\\)\\{`)
   const start = src.search(re)
   assert.ok(start >= 0, name)
@@ -329,7 +493,9 @@ function extractFn(src, name) {
       depth--
       if (depth === 0) {
         const body = src.slice(start, i + 1)
-        return new Function(`return (${body});`)()
+        const keys = Object.keys(scope)
+        // eslint-disable-next-line no-new-func
+        return new Function(...keys, `return (${body});`)(...keys.map((k) => scope[k]))
       }
     }
   }

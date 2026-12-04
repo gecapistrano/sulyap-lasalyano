@@ -1,6 +1,5 @@
 {
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks",
     "dev": "node hall/serve.mjs",
     "dev:hall": "node hall/serve.mjs",
     "dev:static": "node hall/serve.mjs",
